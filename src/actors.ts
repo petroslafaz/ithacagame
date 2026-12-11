@@ -1,0 +1,373 @@
+import {
+  group,
+  scene,
+  box,
+  ball,
+  cyl,
+  stick,
+  faces,
+  bake,
+  shade,
+  r,
+  sin,
+  cos,
+  PI,
+  tau,
+} from "./art";
+import { top } from "./island";
+
+export function human(player = true) {
+  const root = group(scene),
+    torso = group(root),
+    body = group(torso),
+    head = group(torso, 0, 1.72, 0.12);
+  const legs: ReturnType<typeof group>[] = [],
+    arms: typeof legs = [];
+  const skin = "#db7d42",
+    tunic = player ? "#423880" : "#de6321",
+    hems = player ? "#242056" : "#a13917",
+    hair = player ? "#332438" : "#e4dbcb";
+  cyl(body, tunic, 0, 0.975, 0, 0.325, 0.463, 0.732, 11);
+  cyl(body, hems, 0, 0.634, 0, 0.457, 0.475, 0.074, 11);
+  cyl(body, "#f9b456", 0, 0.685, 0, 0.453, 0.457, 0.024, 11);
+  ball(body, tunic, 0, 1.245, 0.006, 0.442, 0.31, 0.331);
+  cyl(body, "#682f1e", 0, 0.974, 0, 0.402, 0.422, 0.133, 11);
+  box(body, "#e5a144", 0, 0.994, 0.4, 0.21, 0.135, 0.057);
+  ball(body, "#995428", -0.361, 0.913, 0.241, 0.16, 0.21, 0.12);
+  if (player) {
+    // Panels flare out behind him, with uneven gold-edged stitching
+    for (let i = 0; i < 10; i++) {
+      const point = (j: number, h: number): [number, number, number] => {
+        const a = (j / 10 - 0.5) * 3.76;
+        return [
+          sin(a) * (0.47 + h * 0.16),
+          1.413 - h * (1.02 + 0.093 * sin(j * 4)),
+          -cos(a) * (0.352 + h * 0.3) - h * 0.136,
+        ];
+      };
+      let A = point(i, 0),
+        B = point(i + 1, 0),
+        C = point(i, 1),
+        D = point(i + 1, 1);
+      faces(body, i % 3 == 1 ? "#31275d" : "#3b3277", [A, C, D, A, B, D]);
+      stick(body, "#c18943", C, D, 0.013);
+      if (i === 5)
+        for (let j = 0; j < 9; j++) {
+          const [x, y, z] = point(i, j / 10);
+          stick(
+            body,
+            "#e89c55",
+            [x - 0.044, y - 0.02, z - 0.024],
+            [x + 0.05, y + 0.02, z - 0.024],
+            0.01,
+          );
+        }
+    }
+  }
+  for (const s of [-1, 1]) {
+    let leg = group(root, s * 0.185, 0.74, 0),
+      arm = group(torso, s * 0.39, 1.32, 0);
+    cyl(leg, skin, 0, -0.318, 0, 0.134, 0.103, 0.553);
+    cyl(leg, "#713922", 0, -0.534, 0, 0.12, 0.104, 0.16);
+    cyl(leg, "#d89856", 0, -0.48, 0, 0.122, 0.117, 0.039);
+    ball(leg, "#522923", 0, -0.651, 0.045, 0.143, 0.102, 0.21);
+    ball(leg, skin, 0, -0.625, 0.115, 0.129, 0.069, 0.145);
+    box(leg, "#8d4728", 0, -0.57, 0.085, 0.244, 0.062, 0.076);
+    bake(leg, undefined, false);
+    legs.push(leg);
+    const reach = s == 1 && player ? 0.475 : 0.197;
+    stick(arm, skin, [0, 0, 0], [s * 0.114, -0.334, 0.076], 0.119, 0.108);
+    stick(
+      arm,
+      skin,
+      [s * 0.114, -0.334, 0.076],
+      [s * 0.137, -0.43, reach],
+      0.113,
+      0.081,
+    );
+    ball(arm, skin, s * 0.137, -0.43, reach, 0.122, 0.126, 0.12);
+    stick(arm, tunic, [0, 0.02, 0], [s * 0.07, -0.211, 0.047], 0.175, 0.15);
+    if (player && s == 1) {
+      stick(
+        arm,
+        "#783c21",
+        [0.145, -1.303, 0.56],
+        [0.145, 0.176, 0.44],
+        0.043,
+        0.051,
+      );
+      stick(
+        arm,
+        "#874b26",
+        [0.145, 0.14, 0.44],
+        [0.187, 0.31, 0.482],
+        0.057,
+        0.062,
+      );
+      stick(arm, "#efac53", [0.145, 0.018, 0.45], [0.145, 0.102, 0.444], 0.057);
+    } else if (!player && s == -1) {
+      const p = group(arm, -0.15, -0.85, 0.23);
+      cyl(p, "#9c542f", 0, 0, 0, 0.24, 0.192, 0.36);
+      cyl(p, "#653219", 0, 0.182, 0, 0.196, 0.19, 0.012);
+      for (let i of [-1, 1]) {
+        cyl(
+          p,
+          "#402e2b",
+          0,
+          0.11 * i,
+          0,
+          0.23 + 0.017 * i,
+          0.228 + 0.017 * i,
+          0.046,
+        );
+        stick(p, "#593522", [0.216 * i, 0.147, 0], [0, 0.42, 0], 0.026);
+      }
+    }
+    bake(arm, undefined, false);
+    arms.push(arm);
+  }
+  ball(
+    body,
+    player ? "#574b9d" : "#ffae30",
+    0,
+    1.432,
+    0.014,
+    0.524,
+    0.197,
+    0.464,
+  );
+  ball(body, "#f9c154", -0.285, 1.456, 0.368, 0.093);
+  ball(head, hair, 0, 0.03, -0.053, 0.446, 0.472, 0.427);
+  ball(head, skin, 0, -0.015, 0.093, 0.381, 0.403, 0.358);
+  ball(head, hair, 0, -0.242, 0.215, 0.379, 0.337, 0.302);
+  for (let s of [-1, 1]) {
+    ball(head, skin, s * 0.372, -0.006, 0.09, 0.086, 0.124, 0.079);
+    ball(head, "#211828", s * 0.157, 0.034, 0.41, 0.037, 0.065, 0.033);
+    ball(head, "#fff3c5", s * 0.16, 0.06, 0.436, 0.011);
+    ball(
+      head,
+      player ? hair : "#817060",
+      s * 0.161,
+      0.127,
+      0.399,
+      0.122,
+      0.044,
+      0.039,
+    ).rotation.z = 0.16 * s;
+    ball(
+      head,
+      player ? "#271c29" : "#ffedcb",
+      s * 0.088,
+      -0.154,
+      0.497,
+      0.143,
+      0.063,
+      0.066,
+    ).rotation.z = -0.27 * s;
+    for (let i = 0; i < 4; i++)
+      ball(
+        head,
+        hair,
+        s * (0.31 - i * 0.077),
+        -0.22 - i * 0.041,
+        0.322 + i * 0.037,
+        0.096,
+        0.16,
+        0.083,
+      );
+  }
+  ball(head, skin, 0, -0.059, 0.476, 0.087, 0.111, 0.103);
+  for (let i = 0; i < 11; i++)
+    ball(
+      head,
+      hair,
+      0.341 * sin(i * 2),
+      0.24 + 0.04 * sin(i * 4),
+      0.32 * cos(i * 2) + 0.026,
+      0.131,
+      0.159,
+      0.127,
+    );
+  if (player) {
+    ball(head, "#433581", 0, 0.09, -0.126, 0.521, 0.538, 0.501);
+    ball(head, "#564794", 0, 0.327, 0.04, 0.473, 0.236, 0.442);
+    for (let s of [-1, 1]) {
+      ball(
+        head,
+        "#4f408e",
+        s * 0.403,
+        0.026,
+        0.112,
+        0.109,
+        0.367,
+        0.197,
+      ).rotation.z = s * 0.25;
+    }
+    for (let i = 0; i < 10; i++)
+      stick(
+        head,
+        "#e5a04f",
+        [
+          -0.03,
+          0.084 + 0.531 * sin(i * 0.213),
+          -0.122 - 0.503 * cos(i * 0.213),
+        ],
+        [
+          0.048,
+          0.101 + 0.531 * sin(i * 0.213),
+          -0.118 - 0.503 * cos(i * 0.213),
+        ],
+        0.012,
+      );
+  } else cyl(head, "#b64621", 0, 0.21, 0, 0.443, 0.45, 0.108, 14);
+  bake(body, undefined, false);
+  bake(head, undefined, false);
+  const shadow = shade(0, 0, 0, 0.68, 0.51, 0.55);
+  let gait = 0;
+  function pose(t: number, moving: number) {
+    gait += moving * 3.44;
+    let beat = sin(gait),
+      walk = moving > 0 ? 1 : 0;
+    torso.position.y = 0.019 * sin(2.61 * t) + 0.053 * Math.abs(beat) * walk;
+    torso.rotation.x = player ? 0.059 : 0.006;
+    head.rotation.y = 0.124 * sin(t * 1.52);
+    head.rotation.x = 0.042 * cos(t * 2.38);
+    for (let i = 0; i < 2; i++) {
+      legs[i].rotation.x = (i ? 1 : -1) * beat * 0.59 * walk;
+      arms[i].rotation.x =
+        (i ? -1 : 1) * beat * (player && i ? 0.185 : 0.42) * walk;
+    }
+    shadow.position.copy(root.position);
+    shadow.position.y += 0.025;
+  }
+  return { root, pose };
+}
+export function pigs() {
+  return [
+    [10.5, -7.7],
+    [12, -9.22],
+    [13.41, -7.86],
+  ].map(([x, z], j) => {
+    const p = group(scene),
+      g = group(p),
+      head = group(p, 0, 0.49, 0.51);
+    const pink = j == 0 ? "#ffb680" : "#fc8a72";
+    ball(g, pink, 0, 0.494, 0, 0.384, 0.379, 0.62);
+    for (let s of [-1, 1]) {
+      for (let b of [-1, 1])
+        cyl(g, pink, s * 0.186, 0.17, b * 0.31, 0.103, 0.078, 0.31);
+      ball(head, "#30202b", 0.137 * s, 0.044, 0.245, 0.034);
+      ball(head, "#d5534c", 0.049 * s, -0.058, 0.36, 0.022, 0.041, 0.02);
+      cyl(
+        head,
+        "#df6057",
+        s * 0.208,
+        0.227,
+        0,
+        0.012,
+        0.119,
+        0.234,
+        4,
+      ).rotation.z = -0.42 * s;
+    }
+    ball(head, pink, 0, 0, 0, 0.312, 0.29, 0.283);
+    ball(head, "#ffac94", 0, -0.059, 0.301, 0.153, 0.106, 0.075);
+    if (!j)
+      for (let s of [-1, 1])
+        ball(g, "#814938", 0.243 * s, 0.67, 0.16 * s, 0.142, 0.169, 0.163);
+    bake(g, undefined, false);
+    bake(head, undefined, false);
+    const shadow = shade(x, top + 0.05, z, 0.615, 0.634);
+    return (t: number) => {
+      const a = t * 0.56 + j * 2;
+      p.position.set(x + 0.39 * sin(a), top + 0.05, z + 0.34 * cos(a));
+      p.rotation.y = a + PI / 2;
+      head.rotation.x = 0.24 + 0.37 * sin(a * 4);
+      shadow.position.x = p.position.x;
+      shadow.position.z = p.position.z;
+    };
+  });
+}
+
+// Each wing pivots independently around its root.
+export function wildlife() {
+  const butterflies = [
+    [-1.1, -1.7],
+    [5.9, -2.4],
+    [1.3, -5.54],
+    [10, -3.7],
+    [3.7, 4.9],
+  ].map(([x, z], i) => {
+    const p = group(scene),
+      wings = [-1, 1].map((s) => {
+        const wing = group(p);
+        ball(
+          wing,
+          i % 2 ? "#f78016" : "#fffcda",
+          s * 0.091,
+          0,
+          0.035,
+          0.083,
+          0.017,
+          0.102,
+        );
+        ball(wing, "#ffbc2a", s * 0.061, 0, -0.046, 0.06, 0.019, 0.061);
+        bake(wing, undefined, false);
+        return { wing, s };
+      });
+    return (t: number) => {
+      const a = t * 1.39 + i * 2;
+      p.position.set(
+        x + 0.49 * sin(a),
+        (i === 0 || i == 4 ? 0 : top) + 0.78 + 0.32 * cos(a * 1.5),
+        z + 0.29 * cos(a),
+      );
+      p.rotation.y = a + PI / 2;
+      for (let { s, wing } of wings)
+        wing.rotation.z = s * (0.35 + 0.88 * sin(t * 18 + i));
+    };
+  });
+  const gull = group(scene);
+  const body = group(gull);
+  ball(body, "#fff9ec", 0, 0, 0, 0.092, 0.095, 0.292);
+  ball(body, "#fff9ef", 0, 0.056, 0.196, 0.077, 0.08, 0.113);
+  stick(body, "#ffaf27", [0, 0.043, 0.26], [0, 0.04, 0.379], 0.04, 0.008);
+  bake(body, undefined, false);
+  const wings = [-1, 1].map((s) => {
+    const wing = group(gull);
+    const tip: [number, number, number] = [s * 0.56, 0.154, 0];
+    faces(wing, "#f3f3f2", [
+      [0, 0, -0.135],
+      [0, 0, 0.12],
+      tip,
+      [0, 0, -0.135],
+      tip,
+      [s * 0.45, 0.115, -0.17],
+      [s * 0.45, 0.115, -0.17],
+      tip,
+      [s * 0.92, 0.08, -0.145],
+    ]);
+    faces(wing, "#2e3946", [
+      tip,
+      [s * 0.92, 0.08, -0.145],
+      [s * 1.11, 0.04, -0.211],
+    ]);
+    bake(wing, undefined, false);
+    return { wing, s };
+  });
+  const shadow = shade(0, 0, 0, 0.94, 0.28, 0.19);
+  return (t: number) => {
+    butterflies.forEach((update) => update(t));
+    const a = t * 0.192 - 0.64;
+    gull.position.set(
+      -13 + 4.2 * cos(a),
+      2.2 + 0.5 * sin(2 * a),
+      -6 + 13 * sin(a),
+    );
+    gull.rotation.y = Math.atan2(-4.2 * sin(a), 13 * cos(a));
+    gull.rotation.z = 0.19 * sin(a);
+    for (const { wing, s } of wings)
+      wing.rotation.z = s * 0.45 * sin(6 * t) * Math.max(0, sin(t * 1.5));
+    shadow.position.set(gull.position.x + 0.5, 0.024, gull.position.z);
+  };
+}

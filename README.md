@@ -1,0 +1,26 @@
+# Ithaca
+
+This is the visual-first prototype of Odysseus’s return. Follow the coastal steps from Phorcys Bay to the farm and talk with Eumaeus. The journal records this short walk. The larger story, branching decisions and persistent progress are outside this build.
+
+## Play locally
+
+Use Node.js 22.12 or newer. Run `npm ci`, then `npm run dev` and open the local Vite URL in a WebGL 2 browser. For the production build, run `npm run build` followed by `npm run preview`. Serve the generated dist folder at the root of a web server.
+
+- Walk with WASD or the arrow keys. Click or tap a destination to walk there.
+- Click Eumaeus to approach him. Press E or tap a nearby action to interact.
+- Use J for the journal, M for ambient sound and Escape to close dialogue or pause.
+- Return to the beach from the pause menu to reset. Refreshing also resets progress.
+
+## Test
+
+Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
+
+## Implementation
+
+The island is laid out by hand. The Three.js scene uses original meshes, seeded scenery details, procedural surf and Web Audio. On software WebGL, fixed scenery is rendered once at the exploration angle to reduce GPU load. Foliage stays still in that mode. Actors, wildlife, the camera and ocean remain animated. Cinzel and DM Sans are bundled through Fontsource under the SIL Open Font License.
+
+## Publish on GitHub Pages
+
+Run `npm run standalone` to type-check the source and bundle the game, fonts and license notices into `docs/index.html`. The page is self-contained so it works under the repository subpath. Run `OFFLINE=1 npm test` to test the single-file build. Commit the updated page alongside the source.
+
+In Settings → Pages select **Deploy from a branch**, **main** and **/docs**. Once enabled, GitHub publishes changes to that directory on each push to main.

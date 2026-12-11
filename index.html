@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ithaca · The Homecoming</title>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no"
+    />
+    <meta name="theme-color" content="#162d37" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="vignette"></div>
+    <header>
+      <svg
+        viewBox="0 0 72 72"
+        class="sun"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      >
+        <circle
+          cx="36"
+          cy="36"
+          r="33"
+          fill="#102536"
+          fill-opacity=".89"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="36"
+          cy="36"
+          r="29.6"
+          stroke-opacity=".4"
+          stroke-width=".8"
+        />
+        <path d="M14 41h44M17 46h16m5 0h17m-33 5h20m5 0h3m-21 5h11" />
+        <path d="M24 38a12 12 0 0 1 24 0" fill="currentColor" stroke="none" />
+        <path
+          d="M36 22v-8m-6 9-2-5m-3 8-6-6m3 11-5-2m3 8h-7m39 0h7m-9-6 5-2m-8-3 6-6m-11 3 2-5"
+        />
+      </svg>
+      <div>
+        <small>ITHACA</small>
+        <h1 id="place">Phorcys Bay</h1>
+      </div>
+    </header>
+    <nav>
+      <button
+        id="audio"
+        title="Toggle ambient sound (M)"
+        aria-label="Ambient sound"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" />
+          <path class="off" d="m16 10 5 5m0-5-5 5" />
+          <path class="on" d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14" />
+        </svg>
+      </button>
+      <button id="journal" aria-label="Journal" title="Journal (J)">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+        </svg>
+      </button>
+      <button id="pause" aria-label="Pause" title="Pause (Esc)">
+        <svg viewBox="0 0 24 24">
+          <path stroke-width="3.6" d="M8 5v14M16 5v14" />
+        </svg>
+      </button>
+    </nav>
+    <div id="hint" class="pill">
+      <span class="keys"
+        ><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span
+      ><span
+        ><svg viewBox="0 0 20 24">
+          <rect x="3" y="2" width="14" height="20" rx="7" />
+          <path d="M10 6v4" /></svg
+        ><span class="click">Click to move</span
+        ><span class="tap">Tap to move</span></span
+      ><span class="keys"><kbd>E</kbd> Interact</span>
+    </div>
+    <button hidden class="pill" id="action"></button>
+    <aside hidden id="speech">
+      <small id="speaker"></small>
+      <p id="line"></p>
+      <button id="next">Continue ›</button>
+    </aside>
+    <dialog id="panel">
+      <button id="close" aria-label="Close">×</button><small>ITHACA</small>
+      <section id="notes">
+        <h2>Journal</h2>
+        <h3>Home after twenty years</h3>
+        <p id="story"></p>
+        <ol>
+          <li>Land at Phorcys Bay</li>
+          <li>Climb the limestone steps</li>
+          <li>Speak with Eumaeus</li>
+        </ol>
+      </section>
+      <section id="menu">
+        <h2>Paused</h2>
+        <p>
+          Walk with WASD or the arrow keys, or choose a spot on the ground.
+          Press E or tap a prompt to interact.
+        </p>
+        <button id="resume" class="wide">Resume</button>
+        <button id="restart" class="wide">Return to the beach</button>
+      </section>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
