@@ -1,0 +1,109 @@
+import * as T from "three";
+import { clamp } from "./art";
+
+export function followCamera(
+  cam: T.OrthographicCamera,
+  renderer: T.WebGLRenderer,
+  tap: (e: PointerEvent) => void,
+  enabled: () => boolean,
+) {
+  const target = new T.Vector3(),
+    goal = new T.Vector3(),
+    offset = new T.Vector3(0, 28, 31);
+  let zoom = 1,
+    span = 0,
+    gesture = false;
+  const fingers = new Map<number, T.Vector2>();
+  const canvas = renderer.domElement;
+  function resize() {
+    const aspect = innerWidth / innerHeight,
+      h = Math.max(16.95, 10.3 / aspect);
+    cam.left = (-aspect * h) / 2;
+    cam.right = -cam.left;
+    cam.top = h / 2;
+    cam.bottom = -cam.top;
+    cam.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+    renderer.setSize(innerWidth, innerHeight);
+  }
+  addEventListener("resize", resize);
+  resize();
+  function changeZoom(factor: number) {
+    if (enabled()) zoom = clamp(factor * zoom, 0.9, 1.88);
+  }
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      changeZoom(Math.exp(-e.deltaY * 0.0012));
+    },
+    { passive: false },
+  );
+  function separation() {
+    const [a, b] = fingers.values();
+    return a && b ? Math.max(1, a.distanceTo(b)) : 0;
+  }
+  canvas.onpointerdown = (e) => {
+    if (e.button || !enabled()) return;
+    canvas.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, new T.Vector2(e.clientX, e.clientY));
+    if (fingers.size > 1) {
+      gesture = true;
+      span = separation();
+    }
+  };
+  canvas.addEventListener("pointermove", (e) => {
+    const finger = fingers.get(e.pointerId);
+    if (!finger) return;
+    finger.set(e.clientX, e.clientY);
+    if (fingers.size === 2 && span) {
+      const next = separation();
+      changeZoom(next / span);
+      span = next;
+    }
+  });
+  function release(e: PointerEvent) {
+    if (!fingers.delete(e.pointerId)) return;
+    if (!gesture && e.type === "pointerup" && enabled()) tap(e);
+    if (!fingers.size) gesture = false;
+    span = separation();
+  }
+  canvas.onpointerup =
+    canvas.onpointercancel =
+    canvas.onlostpointercapture =
+      release;
+  function reset() {
+    zoom = cam.zoom = 1;
+    target.set(0, 1.1, -1.66);
+  }
+  reset();
+  function update(pos: T.Vector3, dt: number, subject?: T.Vector3) {
+    let framing = zoom;
+    if (subject) {
+      // Put the midpoint of the scene above the dialogue panel at any aspect ratio.
+      framing = Math.min(
+        2.38,
+        (cam.right * 1.64) / (Math.abs(pos.x - subject.x) + 2.45),
+        (cam.top * 1.14) / (Math.abs(pos.z - subject.z) * 0.67 + 2.54),
+      );
+      goal.copy(pos).lerp(subject, 0.5);
+      goal.y += 1.03 - (cam.top * 0.24) / framing;
+    } else {
+      const ahead = clamp(1 - (2.68 - pos.z) * 0.21) / zoom;
+      goal.set(
+        pos.x + 0.68 * ahead,
+        pos.y + 0.75 + 0.35 * ahead,
+        pos.z - 1.25 - 3.09 * ahead,
+      );
+      // Tight views should always keep the hero inside the lower edge.
+      goal.z = Math.max(goal.z, pos.z - 4.55 / zoom);
+    }
+    const ease = 1 - Math.exp(-dt * (subject ? 4.7 : 6));
+    target.lerp(goal, ease);
+    cam.position.copy(target).add(offset);
+    cam.lookAt(target);
+    cam.zoom += (framing - cam.zoom) * ease;
+    cam.updateProjectionMatrix();
+  }
+  return { update, reset, changeZoom };
+}

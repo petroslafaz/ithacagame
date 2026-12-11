@@ -1,3 +1,4 @@
+import { dusk } from "./lighting";
 import * as T from "three";
 import {
   land,
@@ -77,12 +78,12 @@ export function allowed(x: number, z: number) {
 function water() {
   const geo = new T.PlaneGeometry(90, 86);
   const mat = new T.ShaderMaterial({
-    uniforms: { t: time },
+    uniforms: { t: time, dusk },
     vertexShader: `
  varying vec2 p;
  void main(){p=(modelMatrix*vec4(position,1.)).xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
- varying vec2 p;uniform float t;
+ varying vec2 p;uniform float t,dusk;
  float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 x){vec2 i=floor(x);vec2 f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){
@@ -94,16 +95,24 @@ function water() {
  float sand=noise(p*2.)*.04+noise(p*22.)*.05;
  vec3 c=vec3(.99,.803,.52)+sand-.05*noise(p);
  c=mix(c,vec3(.89,.68,.45)+sand,smoothstep(-1.05,-.27,d+n*.12));
+ c*=mix(vec3(1.),vec3(.39,.47,.78),dusk);
  if(f>0.){
  float h=d*.133+.22*(n-.8);
  c=mix(vec3(.67,.92,.76),vec3(.078,.799,.789),smoothstep(.0,.41,h));
  c=mix(c,vec3(.015,.405,.638),smoothstep(.34,1.2,h));
  c+=.085*(noise(vec2(p.x*2.,p.y*6.)+.2*t)+noise(p*.7)-1.);
+ // Shafts of light cross the contours of the shallows.
+ float refraction=noise(p*2.+n*.69+t*.12);
+ c+=vec3(.055,.065,.04)*(1.-smoothstep(.0,.09,abs(refraction-.49)))*(1.-smoothstep(1.,4.,d));
+ c*=mix(vec3(1.),vec3(.32,.35,.65),dusk);
  float glint=noise(vec2(p.x*3.+.6*t,p.y*20.+n*3.));
  c+=.26*smoothstep(.84,.99,glint);
  float streak=sin(f*5.-n*3.+sin(z*1.3)+t*1.6);
- float foam=(1.-smoothstep(.07,.21+.095*n,f))+.91*smoothstep(.89,1.,streak)*smoothstep(.6,.95,n)* (1.-smoothstep(.1,3.,d));
- c=mix(c,vec3(.98,1.,.99),clamp(foam+smoothstep(.89,.998,glint)*.8,0.,1.));
+ float reef=min(length(p-vec2(-8.,-5.6))-1.32,min(length(p-vec2(-6.,7.))-1.96,length(p-vec2(-11.,2.))-.86)) + .26*(n-.5);
+ c=mix(c,vec3(.28,.86,.83)*(1.-.6*dusk),.54*(1.-smoothstep(.1,1.2,reef)));
+ float breaker=(1.-smoothstep(.0,.16,abs(reef-.25-.13*sin(t*2.+n*5.))))*smoothstep(.44,.9,n);
+ float foam=breaker+(1.-smoothstep(.07,.21+.095*n,f))+.91*smoothstep(.89,1.,streak)*smoothstep(.6,.95,n)* (1.-smoothstep(.1,3.,d));
+ c=mix(c,mix(vec3(.98,1.,.99),vec3(.48,.76,1.),dusk),clamp(foam+smoothstep(.89,.998,glint)*.8,0.,1.));
  }
  gl_FragColor=vec4(c,1.);
  }

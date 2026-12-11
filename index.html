@@ -13,35 +13,55 @@
   <body>
     <div id="vignette"></div>
     <header>
-      <svg
-        viewBox="0 0 72 72"
-        class="sun"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.65"
-        stroke-linecap="round"
+      <button
+        id="sky"
+        title="Switch to dusk (T)"
+        aria-label="Dusk"
+        aria-pressed="false"
       >
-        <circle
-          cx="36"
-          cy="36"
-          r="33"
-          fill="#102536"
-          fill-opacity=".89"
-          stroke-width="1.4"
-        />
-        <circle
-          cx="36"
-          cy="36"
-          r="29.6"
-          stroke-opacity=".4"
-          stroke-width=".8"
-        />
-        <path d="M14 41h44M17 46h16m5 0h17m-33 5h20m5 0h3m-21 5h11" />
-        <path d="M24 38a12 12 0 0 1 24 0" fill="currentColor" stroke="none" />
-        <path
-          d="M36 22v-8m-6 9-2-5m-3 8-6-6m3 11-5-2m3 8h-7m39 0h7m-9-6 5-2m-8-3 6-6m-11 3 2-5"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 72 72"
+          class="sun"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linecap="round"
+        >
+          <circle
+            cx="36"
+            cy="36"
+            r="33"
+            fill="#102536"
+            fill-opacity=".89"
+            stroke-width="1.4"
+          />
+          <circle
+            cx="36"
+            cy="36"
+            r="29.6"
+            stroke-opacity=".4"
+            stroke-width=".8"
+          />
+          <g class="on">
+            <path
+              d="M42 17a18 18 0 1 0 12 28A21 21 0 0 1 42 17Z"
+              fill="currentColor"
+            />
+            <path d="M49 24v9m-4-4h8M38 43v4m-2-2h4" />
+          </g>
+          <g class="off">
+            <path d="M14 41h44M17 46h16m5 0h17m-33 5h20m5 0h3m-21 5h11" />
+            <path
+              d="M24 38a12 12 0 0 1 24 0"
+              fill="currentColor"
+              stroke="none"
+            />
+            <path
+              d="M36 22v-8m-6 9-2-5m-3 8-6-6m3 11-5-2m3 8h-7m39 0h7m-9-6 5-2m-8-3 6-6m-11 3 2-5"
+            />
+          </g>
+        </svg>
+      </button>
       <div>
         <small>ITHACA</small>
         <h1 id="place">Phorcys Bay</h1>
@@ -71,6 +91,17 @@
         </svg>
       </button>
     </nav>
+    <button id="hound" hidden aria-label="Approach the old hound">
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <g fill="currentColor" stroke="none">
+          <ellipse cx="8.6" cy="5.5" rx="2.1" ry="3" />
+          <ellipse cx="15.4" cy="5.5" rx="2.1" ry="3" />
+          <ellipse cx="3.9" cy="10.5" rx="2" ry="2.8" />
+          <ellipse cx="20.1" cy="10.5" rx="2" ry="2.8" />
+          <path d="M12 10c-3 0-7 5-7 8 0 4 5 2 7 2s7 2 7-2c0-3-4-8-7-8" />
+        </g>
+      </svg>
+    </button>
     <div id="hint" class="pill">
       <span class="keys"
         ><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span
@@ -98,13 +129,17 @@
           <li>Land at Phorcys Bay</li>
           <li>Climb the limestone steps</li>
           <li>Speak with Eumaeus</li>
+          <li>Whistle to the hound on the shore</li>
+          <li>Visit Eumaeus with Argos</li>
         </ol>
       </section>
       <section id="menu">
         <h2>Paused</h2>
+        <small>VERSION 0.2</small>
         <p>
           Walk with WASD or the arrow keys, or choose a spot on the ground.
-          Press E or tap a prompt to interact.
+          Press E or tap a prompt to interact. Pinch or scroll to zoom. Tap the
+          sun or moon to change the light.
         </p>
         <button id="resume" class="wide">Resume</button>
         <button id="restart" class="wide">Return to the beach</button>

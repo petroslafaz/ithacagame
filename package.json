@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "test": "node test.mjs",
     "standalone": "npm run build && node standalone.mjs",
-    "deploy": "npm run standalone && node deploy.mjs"
+    "deploy": "npm run standalone && node deploy.mjs",
+    "test:argos": "node encounter.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

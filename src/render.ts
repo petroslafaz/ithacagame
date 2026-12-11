@@ -1,3 +1,4 @@
+import { dusk } from "./lighting";
 import * as T from "three";
 import { scene } from "./art";
 
@@ -36,6 +37,7 @@ export function prepare(
       continue;
     backdrop.add(child);
   }
+  let cacheTint: T.Color | undefined;
   if (software) {
     const width = 60,
       height = 42,
@@ -73,6 +75,7 @@ export function prepare(
         depthWrite: false,
       }),
     );
+    cacheTint = baked.material.color;
     baked.position.copy(center);
     baked.quaternion.copy(camera.quaternion);
     backdrop.clear();
@@ -85,7 +88,36 @@ export function prepare(
   const ocean = new T.Scene();
   ocean.add(scene.getObjectByName("sea")!);
   renderer.autoClear = false;
+  const sky = scene.children.find(
+    (obj) => obj instanceof T.HemisphereLight,
+  ) as T.HemisphereLight;
+  const ambient = backdrop.children.find(
+    (obj) => obj instanceof T.HemisphereLight,
+  ) as T.HemisphereLight | undefined;
+  const day = sun.color.clone(),
+    night = new T.Color(0x989fee);
+  const mid = sky.color.clone(),
+    twilight = new T.Color(0x777dd5);
   return () => {
+    const d = dusk.value;
+    sun.color.copy(day).lerp(night, d);
+    sun.intensity = 2.28 - 1.01 * d;
+    sky.color.copy(mid).lerp(twilight, d);
+    sky.intensity = 1.73 - 0.49 * d;
+    if (cacheTint)
+      cacheTint.setRGB(1 - 0.865 * d, 1 - 0.802 * d, 1 - 0.419 * d);
+    if (ambient) {
+      sunlight.color.copy(sun.color);
+      sunlight.intensity = sun.intensity * 0.96;
+      ambient.color.copy(sky.color);
+      ambient.intensity = sky.intensity * (1 - 0.24 * d);
+      ambient.groundColor.setRGB(
+        1 - 0.93 * d,
+        0.64 - 0.56 * d,
+        0.52 - 0.31 * d,
+      );
+    }
+
     renderer.clear();
     renderer.render(ocean, cam);
     if (!software && !sunlight.shadow.map)

@@ -21,6 +21,8 @@ export function human(player = true) {
     torso = group(root),
     body = group(torso),
     head = group(torso, 0, 1.72, 0.12);
+  const cloak = group(torso, 0, 1.41, 0),
+    fabric = group(cloak, 0, -1.41, 0);
   const legs: ReturnType<typeof group>[] = [],
     arms: typeof legs = [];
   const skin = "#db7d42",
@@ -49,13 +51,13 @@ export function human(player = true) {
         B = point(i + 1, 0),
         C = point(i, 1),
         D = point(i + 1, 1);
-      faces(body, i % 3 == 1 ? "#31275d" : "#3b3277", [A, C, D, A, B, D]);
-      stick(body, "#c18943", C, D, 0.013);
+      faces(fabric, i % 3 == 1 ? "#31275d" : "#3b3277", [A, C, D, A, B, D]);
+      stick(fabric, "#c18943", C, D, 0.013);
       if (i === 5)
         for (let j = 0; j < 9; j++) {
           const [x, y, z] = point(i, j / 10);
           stick(
-            body,
+            fabric,
             "#e89c55",
             [x - 0.044, y - 0.02, z - 0.024],
             [x + 0.05, y + 0.02, z - 0.024],
@@ -64,6 +66,7 @@ export function human(player = true) {
         }
     }
   }
+  if (player) bake(fabric, undefined, false);
   for (const s of [-1, 1]) {
     let leg = group(root, s * 0.185, 0.74, 0),
       arm = group(torso, s * 0.39, 1.32, 0);
@@ -223,19 +226,48 @@ export function human(player = true) {
   bake(body, undefined, false);
   bake(head, undefined, false);
   const shadow = shade(0, 0, 0, 0.68, 0.51, 0.55);
-  let gait = 0;
-  function pose(t: number, moving: number) {
+  let gait = 0,
+    walk = 0,
+    speaking = 0;
+  function pose(
+    t: number,
+    moving: number,
+    dt: number,
+    talking = false,
+    greeting = false,
+  ) {
+    const ease = 1 - Math.exp(-dt * 14);
     gait += moving * 3.44;
-    let beat = sin(gait),
-      walk = moving > 0 ? 1 : 0;
-    torso.position.y = 0.019 * sin(2.61 * t) + 0.053 * Math.abs(beat) * walk;
-    torso.rotation.x = player ? 0.059 : 0.006;
-    head.rotation.y = 0.124 * sin(t * 1.52);
-    head.rotation.x = 0.042 * cos(t * 2.38);
+    walk += (Number(moving > 0) - walk) * ease;
+    speaking += (Number(talking) - speaking) * ease;
+    const beat = sin(gait);
+    const lift = cos(gait);
+    torso.position.y = 0.018 * sin(2.61 * t) + 0.061 * Math.abs(lift) * walk;
+    torso.rotation.x = player ? 0.084 + 0.062 * walk : 0.007;
+    torso.rotation.y = 0.07 * beat * walk;
+    torso.rotation.z = 0.027 * beat * walk;
+    head.rotation.y = 0.124 * sin(t * 1.52) * (1 - speaking);
+    head.rotation.x =
+      0.042 * cos(t * 2.38) + speaking * 0.105 * sin(t * 7) - walk * 0.074;
+    cloak.rotation.x =
+      0.067 + 0.21 * walk + 0.053 * sin(t * 3) + 0.053 * lift * walk;
+    cloak.rotation.z = 0.047 * sin(3 * t) + 0.088 * beat * walk;
     for (let i = 0; i < 2; i++) {
-      legs[i].rotation.x = (i ? 1 : -1) * beat * 0.59 * walk;
+      const side = i ? 1 : -1;
+      legs[i].rotation.x = side * beat * 0.59 * walk;
+      legs[i].position.y =
+        0.74 +
+        0.097 * Math.max(0, -lift * side) * walk -
+        0.083 * beat * beat * walk;
+      const free = player ? i === 0 : i === 1;
+      const gesture = free ? speaking * (0.8 + 0.33 * sin(4 * t)) : 0;
       arms[i].rotation.x =
-        (i ? -1 : 1) * beat * (player && i ? 0.185 : 0.42) * walk;
+        -side * beat * (free ? 0.43 : 0.154) * walk - gesture;
+      arms[i].rotation.z = side * gesture * 0.32;
+    }
+    if (greeting) {
+      const wave = 0.5 + 0.5 * sin(t * 2);
+      arms[1].rotation.z += wave * (2.25 + 0.24 * sin(t * 10));
     }
     shadow.position.copy(root.position);
     shadow.position.y += 0.025;
@@ -370,4 +402,45 @@ export function wildlife() {
       wing.rotation.z = s * 0.45 * sin(6 * t) * Math.max(0, sin(t * 1.5));
     shadow.position.set(gull.position.x + 0.5, 0.024, gull.position.z);
   };
+}
+
+// A small rotating pool of sandal prints leaves the recent route visible.
+export function footsteps() {
+  const marks = Array.from({ length: 22 }, () => ({
+    mesh: shade(0, 0, 0, 0.105, 0.216, 0.45),
+    at: -100,
+  }));
+  let count = 0,
+    distance = 0;
+  function reset() {
+    for (const m of marks) m.at = -100;
+    count = 0;
+    distance = 0;
+  }
+  function update(t: number, step: number, hero: ReturnType<typeof human>) {
+    distance += step;
+    if (distance > 0.78) {
+      distance %= 0.78;
+      const { position, rotation } = hero.root;
+      if (position.y === 0) {
+        const m = marks[count % marks.length],
+          l = count % 2 ? 0.18 : -0.18;
+        count++;
+        m.at = t;
+        m.mesh.position.set(
+          position.x + l * cos(rotation.y) - 0.23 * sin(rotation.y),
+          0.033,
+          position.z - l * sin(rotation.y) - 0.23 * cos(rotation.y),
+        );
+        m.mesh.rotation.order = "YXZ";
+        m.mesh.rotation.y = rotation.y;
+      }
+    }
+    for (const m of marks) {
+      const f = Math.min(1, Math.max(0, (11 - t + m.at) * 0.25));
+      m.mesh.visible = f > 0;
+      if (f) m.mesh.scale.set(0.11 * f, 0.235 * f, 1);
+    }
+  }
+  return { reset, update };
 }

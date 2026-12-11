@@ -341,3 +341,84 @@ aside p {
     font-size: 14px;
   }
 }
+#sky {
+  pointer-events: auto;
+  border-radius: 50%;
+  display: flex;
+}
+#sky[aria-pressed="true"] .sun {
+  color: #dfe8ff;
+}
+#hound {
+  position: fixed;
+  left: 0;
+  top: 0;
+  translate: -50% -100%;
+  color: var(--gold);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #15283eea;
+  border: 1px solid #ffd688;
+  box-shadow: 0 2px 7px #38211755;
+  display: grid;
+  place-items: center;
+}
+#hound svg {
+  width: 19px;
+  height: 19px;
+}
+#hound:after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  border-top: 5px solid var(--gold);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+#hound:before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+@media (max-height: 500px) {
+  #hound {
+    width: 26px;
+    height: 26px;
+  }
+  #hound svg {
+    width: 16px;
+    height: 16px;
+  }
+  dialog {
+    max-height: 95dvh;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+}
+#sky svg {
+  height: auto;
+  stroke-width: 1.65;
+}
+#hound {
+  transition: none;
+}
+@media (max-width: 360px) {
+  header {
+    left: 8px;
+  }
+  header h1 {
+    font-size: 13px;
+  }
+  .sun {
+    width: 36px;
+  }
+  nav {
+    right: 7px;
+    gap: 4px;
+  }
+  nav button {
+    width: 35px;
+    height: 35px;
+  }
+}

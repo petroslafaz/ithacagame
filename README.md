@@ -2,7 +2,14 @@
 
 [Play Ithaca](https://petroslafaz.github.io/ithacagame/) in a phone or desktop browser.
 
-This is the visual-first prototype of Odysseus’s return. Follow the coastal steps from Phorcys Bay to the farm and talk with Eumaeus. The journal records this short walk. The larger story, branching decisions and persistent progress are outside this build.
+This is the visual-first prototype of Odysseus’s return. Follow the coastal steps from Phorcys Bay to the farm and talk with Eumaeus. The journal records this short walk. The larger story and persistent progress are outside this build.
+
+## Version 0.2 • Argos
+
+Tap the paw on the beach to whistle for Argos. Turn the sound on first to hear the whistle. Follow the steps up to Eumaeus together, or go alone to hear a different conversation. The pause menu lets you return to the beach and try both visits.
+
+- Tap the sun or moon, or press T, to switch between daylight and dusk. This changes the lighting without advancing story time.
+- Pinch, use the scroll wheel or press + and − to zoom. Conversations automatically frame the speakers and restore the exploration view afterwards.
 
 ## Play locally
 
@@ -16,6 +23,8 @@ Use Node.js 22.12 or newer. Run `npm ci`, then `npm run dev` and open the local 
 ## Test
 
 Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
+
+Run `npm run test:argos` after `npm run standalone` for the encounter, lighting, portrait, landscape and pinch gesture checks. To test a deployed release, set `GAME_URL` to the release URL.
 
 ## Implementation
 
