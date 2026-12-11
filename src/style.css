@@ -321,3 +321,23 @@ aside p {
     padding: 2px;
   }
 }
+/* Leave the characters visible above dialogue on landscape phones. */
+@media (max-height: 500px) {
+  aside {
+    bottom: 8px;
+    width: min(680px, 94vw);
+    padding: 13px 22px;
+  }
+  aside p {
+    font-size: 14px;
+    line-height: 1.35;
+    margin: 5px 0;
+  }
+  #next {
+    position: absolute;
+    top: 4px;
+    right: 12px;
+    padding: 7px;
+    font-size: 14px;
+  }
+}

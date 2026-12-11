@@ -7,7 +7,9 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({
-    viewport: { width: 1210, height: 736 },
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -27,28 +29,25 @@ try {
   };
   await page.waitForTimeout(750);
   await shot("beach-final");
-  await page.mouse.click(952, 184);
+  // Tap beside Eumaeus so the walk and the conversation are separate actions.
+  await page.touchscreen.tap(576, 121);
   await page.waitForFunction(() =>
     document.querySelector("#place").innerText.includes("Farm"),
   );
-  await page.waitForFunction(
-    () =>
-      !document.querySelector("#speech").hidden ||
-      !document.querySelector("#action").hidden,
-  );
-  if (!(await page.isVisible("#speech"))) await page.keyboard.press("e");
+  await page.locator("#action").filter({ hasText: "Talk to Eumaeus" }).tap();
   assert.equal(await page.textContent("#speaker"), "Eumaeus");
   await page.waitForTimeout(850);
   await shot("farm-final");
-  for (let i = 0; i < 3; i++) await page.keyboard.press("e");
-  await page.click("#journal");
+  for (let i = 0; i < 3; i++) await page.tap("#next");
+  await page.tap("#journal");
   assert.equal(await page.locator(".done").count(), 3);
-  await page.click("#close");
-  await page.click("#pause");
-  await page.click("#restart");
+  await page.tap("#close");
+  await page.tap("#pause");
+  await page.tap("#restart");
   await page.waitForFunction(() =>
     document.querySelector("#place").innerText.includes("Bay"),
   );
+  await page.setViewportSize({ width: 1210, height: 736 });
   await page.keyboard.down("w");
   await page.waitForFunction(() =>
     document.querySelector("#place").innerText.includes("Farm"),

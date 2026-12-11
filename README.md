@@ -1,5 +1,7 @@
 # Ithaca
 
+[Play Ithaca](https://petroslafaz.github.io/ithacagame/) in a phone or desktop browser.
+
 This is the visual-first prototype of Odysseus’s return. Follow the coastal steps from Phorcys Bay to the farm and talk with Eumaeus. The journal records this short walk. The larger story, branching decisions and persistent progress are outside this build.
 
 ## Play locally
@@ -23,4 +25,6 @@ The island is laid out by hand. The Three.js scene uses original meshes, seeded 
 
 Run `npm run standalone` to type-check the source and bundle the game, fonts and license notices into `docs/index.html`. The page is self-contained so it works under the repository subpath. Run `OFFLINE=1 npm test` to test the single-file build. Commit the updated page alongside the source.
 
-In Settings → Pages select **Deploy from a branch**, **main** and **/docs**. Once enabled, GitHub publishes changes to that directory on each push to main.
+Run `npm run deploy` on a clean main branch. It checks the build and pushes the source to main and changed game files to gh-pages together. GitHub Pages automatically publishes the root of gh-pages. Plain pushes to main only update the source.
+
+Run `GAME_URL=https://petroslafaz.github.io/ithacagame/ npm test` to verify the live deployment in a fresh browser.
