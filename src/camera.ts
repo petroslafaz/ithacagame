@@ -77,9 +77,17 @@ export function followCamera(
     target.set(0, 1.1, -1.66);
   }
   reset();
-  function update(pos: T.Vector3, dt: number, subject?: T.Vector3) {
+  function update(
+    pos: T.Vector3,
+    dt: number,
+    subject?: T.Vector3,
+    channel = false,
+  ) {
     let framing = zoom;
-    if (subject) {
+    if (channel && subject) {
+      goal.copy(subject);
+      framing = Math.min(cam.right / 8.38, cam.top / 4.24);
+    } else if (subject) {
       // Put the midpoint of the scene above the dialogue panel at any aspect ratio.
       framing = Math.min(
         2.38,

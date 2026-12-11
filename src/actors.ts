@@ -16,7 +16,7 @@ import {
 } from "./art";
 import { top } from "./island";
 
-export function human(player = true) {
+export function human(player = true, scout = false) {
   const root = group(scene),
     torso = group(root),
     body = group(torso),
@@ -26,9 +26,9 @@ export function human(player = true) {
   const legs: ReturnType<typeof group>[] = [],
     arms: typeof legs = [];
   const skin = "#db7d42",
-    tunic = player ? "#423880" : "#de6321",
+    tunic = scout ? "#b91417" : player ? "#423880" : "#de6321",
     hems = player ? "#242056" : "#a13917",
-    hair = player ? "#332438" : "#e4dbcb";
+    hair = scout ? "#321d26" : player ? "#332438" : "#e4dbcb";
   cyl(body, tunic, 0, 0.975, 0, 0.325, 0.463, 0.732, 11);
   cyl(body, hems, 0, 0.634, 0, 0.457, 0.475, 0.074, 11);
   cyl(body, "#f9b456", 0, 0.685, 0, 0.453, 0.457, 0.024, 11);
@@ -108,7 +108,7 @@ export function human(player = true) {
         0.062,
       );
       stick(arm, "#efac53", [0.145, 0.018, 0.45], [0.145, 0.102, 0.444], 0.057);
-    } else if (!player && s == -1) {
+    } else if (!player && !scout && s == -1) {
       const p = group(arm, -0.15, -0.85, 0.23);
       cyl(p, "#9c542f", 0, 0, 0, 0.24, 0.192, 0.36);
       cyl(p, "#653219", 0, 0.182, 0, 0.196, 0.19, 0.012);
@@ -131,7 +131,7 @@ export function human(player = true) {
   }
   ball(
     body,
-    player ? "#574b9d" : "#ffae30",
+    scout ? "#f13517" : player ? "#574b9d" : "#ffae30",
     0,
     1.432,
     0.014,
@@ -149,7 +149,7 @@ export function human(player = true) {
     ball(head, "#fff3c5", s * 0.16, 0.06, 0.436, 0.011);
     ball(
       head,
-      player ? hair : "#817060",
+      player || scout ? hair : "#817060",
       s * 0.161,
       0.127,
       0.399,
@@ -159,7 +159,7 @@ export function human(player = true) {
     ).rotation.z = 0.16 * s;
     ball(
       head,
-      player ? "#271c29" : "#ffedcb",
+      player || scout ? "#271c29" : "#ffedcb",
       s * 0.088,
       -0.154,
       0.497,
@@ -223,6 +223,10 @@ export function human(player = true) {
         0.012,
       );
   } else cyl(head, "#b64621", 0, 0.21, 0, 0.443, 0.45, 0.108, 14);
+  if (scout) {
+    ball(body, "#a4121d", 0, 0.95, -0.334, 0.47, 0.73, 0.205);
+    cyl(head, "#e89934", 0, 0.22, 0, 0.45, 0.454, 0.058, 14);
+  }
   bake(body, undefined, false);
   bake(head, undefined, false);
   const shadow = shade(0, 0, 0, 0.68, 0.51, 0.55);

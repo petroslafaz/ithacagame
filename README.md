@@ -2,7 +2,14 @@
 
 [Play Ithaca](https://petroslafaz.github.io/ithacagame/) in a phone or desktop browser.
 
-This is the visual-first prototype of Odysseus’s return. Follow the coastal steps from Phorcys Bay to the farm and talk with Eumaeus. The journal records this short walk. The larger story and persistent progress are outside this build.
+## Version 0.3 • A sail for Telemachus
+
+Athena has news of Odysseus’s son. Meet her at Phorcys Bay, investigate the skiff and seek help at the farm. Eumaeus makes rounds between the house and pig pen. Keep an eye on the man in red.
+
+- Tap the objective under the location to walk to it, or explore freely. The dog and the boat can provide different ways to earn trust.
+- Decide whether to reveal your name to Eumaeus. Tap an answer or press 1 or 2. If he doubts you, return with evidence.
+- Raise your signal from the skiff. Look for the ship in the channel and check your journal. This chapter has two outcomes.
+- The chapter ends with the warning. The palace and persistent saves are outside this build.
 
 ## Version 0.2 • Argos
 
@@ -21,6 +28,8 @@ Use Node.js 22.12 or newer. Run `npm ci`, then `npm run dev` and open the local 
 - Return to the beach from the pause menu to reset. Refreshing also resets progress.
 
 ## Test
+
+Run `npm run test:story` to check the story transitions, then `npm run standalone && npm run test:chapter` to play through both outcomes with simulated touch input. These scripts use Node 22.12+ with TypeScript stripping and the same Chromium executable as the tests below.
 
 Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
 

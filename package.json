@@ -9,7 +9,9 @@
     "test": "node test.mjs",
     "standalone": "npm run build && node standalone.mjs",
     "deploy": "npm run standalone && node deploy.mjs",
-    "test:argos": "node encounter.mjs"
+    "test:argos": "node encounter.mjs",
+    "test:chapter": "node chapter.mjs",
+    "test:story": "node --experimental-strip-types story.test.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

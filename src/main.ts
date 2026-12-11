@@ -1,3 +1,17 @@
+import { athena } from "./athena";
+import { homecoming } from "./return";
+import { routines } from "./routines";
+import {
+  freshChapter,
+  goddess,
+  swineherd,
+  skiffLines,
+  decide,
+  goal,
+  notes,
+  type Dialogue,
+  type Line,
+} from "./story";
 import { followCamera } from "./camera";
 import { argos } from "./argos";
 import { evening } from "./lighting";
@@ -59,19 +73,25 @@ const route = navigator(),
 const prints = footsteps(),
   dog = argos(route),
   illuminate = evening();
+const guide = athena(),
+  ship = homecoming(),
+  villagers = routines(farmer);
+let chapter = freshChapter(),
+  sentAt = -1,
+  choicePending = false,
+  approach = -1;
 const start = pos.clone(),
   farmPos = farmer.root.position;
 let path: { x: number; z: number }[] = [];
 let night = false,
   dogSeen = false,
-  approachDog = false;
+  traveling = false;
 let focus: T.Vector3 | undefined;
 let reached = false,
   met = false,
-  autoTalk = false,
   last = performance.now(),
   t = 0;
-let script: string[][] = [],
+let script: Line[] = [],
   index = 0;
 const cursor = new T.Mesh(
   new T.RingGeometry(0.207, 0.25, 36),
@@ -85,23 +105,48 @@ const waypoints = [
   { name: "Farmhouse", spot: new T.Vector3(3.23, top, -7.3) },
   { name: "Pig pen", spot: new T.Vector3(12, top, -6.72) },
   { name: "Argos", spot: dog.spot },
+  { name: "Athena", spot: guide.root.position },
 ];
-function nearby() {
-  return waypoints.findIndex(
-    ({ spot }, i) =>
-      dist(spot, pos) < [2.34, 1.94, 1.52, 1.94, dog.following ? 0 : 1.72][i] &&
-      Math.abs(spot.y - pos.y) < 0.52,
+function near(i: number) {
+  if (i === 5 && !guide.root.visible) return false;
+  const spot = waypoints[i].spot;
+  return (
+    dist(spot, pos) <
+      [2.34, 2.06, 1.52, 1.94, dog.following ? 0 : 1.72, 1.87][i] &&
+    Math.abs(spot.y - pos.y) < 0.52
   );
+}
+function nearby() {
+  if (chapter.signal && !chapter.sent && near(1)) return 1;
+  if (!chapter.warned && near(5)) return 5;
+  return waypoints.findIndex((_, i) => near(i));
 }
 function stop() {
   held.clear();
   path = [];
-  autoTalk = approachDog = false;
+  approach = -1;
+  traveling = false;
 }
+function speak(d: Dialogue) {
+  choicePending = !!d.decision;
+  script = d.lines;
+  index = 0;
+  showLine();
+}
+const choosing = () => choicePending && index === script.length - 1;
+function chooseName(reveal: boolean) {
+  if (choosing()) speak(decide(chapter, reveal, dog.following));
+}
+el("name").onclick = () => chooseName(true);
+el("stranger").onclick = () => chooseName(false);
 function showLine() {
   const line = script[index];
+  el("choices").hidden = !choosing();
+  el("next").hidden = choosing();
+  el("speech").classList.toggle("asking", choosing());
   if (!line) {
     el("speech").hidden = true;
+    choicePending = false;
     focus = undefined;
     script = [];
     return;
@@ -112,14 +157,15 @@ function showLine() {
   el("next").textContent =
     index == script.length - 1 ? "Back to exploring ›" : "Continue ›";
 }
-function interact() {
-  if (panel.open) return;
+function interact(requested = nearby()) {
+  if (panel.open || choosing()) return;
   if (script.length) {
+    if (focus === ship.view && t - sentAt < 1.45) return;
     index++;
     showLine();
     return;
   }
-  const i = approachDog && dist(pos, dog.spot) < 1.72 ? 4 : nearby();
+  const i = requested;
   if (i < 0) return;
   stop();
   index = 0;
@@ -164,6 +210,18 @@ function interact() {
       ];
     }
     met = true;
+    speak(swineherd(chapter, dog.following, script));
+    return;
+  } else if (i === 5) {
+    speak({ lines: goddess(chapter) });
+    return;
+  } else if (i === 1) {
+    if (chapter.signal) {
+      if (!chapter.sent) sentAt = t;
+      focus = ship.view;
+    }
+    speak({ lines: skiffLines(chapter) });
+    return;
   } else if (i === 4) {
     dog.call();
     whistle();
@@ -171,7 +229,9 @@ function interact() {
       ["Odysseus", "Argos? Do you still remember our whistle?"],
       [
         "Odysseus",
-        "Easy, old friend. You’re the first to know me. Walk with me to the farm.",
+        chapter.named
+          ? "There you are, old friend. Walk with me."
+          : "Easy, old friend. You’re the first to know me. Walk with me to the farm.",
       ],
     ];
   } else {
@@ -180,7 +240,7 @@ function interact() {
         "Odysseus",
         [
           "",
-          "Fresh nets. Someone was here before dawn.",
+          "",
           "The smell of olive wood. I’d know it anywhere.",
           "I count three. In my day this pen was full.",
         ][i],
@@ -197,24 +257,33 @@ function menu(journal: boolean) {
   stop();
   el("menu").hidden = journal;
   el("notes").hidden = !journal;
-  el("story").textContent = met
-    ? "Eumaeus still sets a place for me. For now he sees only a stranger in a torn cloak."
-    : reached
-      ? "The swineherd still tends his flock. Will he welcome a stranger?"
-      : "I know these waters. Above the steps lies the farm of Eumaeus, my old swineherd.";
-  if (dog.following)
-    el("story").textContent = dogSeen
-      ? "Argos knew me before I spoke. Eumaeus heard our old whistle and lowered his voice. I wonder how much he guessed."
-      : "Argos remembers my whistle. I’ll bring him to Eumaeus and see what the swineherd makes of us.";
+  el("episode").textContent = chapter.sent
+    ? chapter.signal === "private"
+      ? "The hidden cove"
+      : "A warning witnessed"
+    : "A sail for Telemachus";
+  el("story").textContent = notes(chapter, dog.following);
+  el("identity").textContent = chapter.named
+    ? chapter.signal
+      ? "Eumaeus knows your name"
+      : "Eumaeus doubts your claim"
+    : "Disguised as a beggar";
+  const checks = [
+    true,
+    reached,
+    met,
+    dog.following,
+    dogSeen,
+    chapter.warned,
+    chapter.orders,
+    !!chapter.signal,
+    chapter.sent,
+  ];
   document
     .querySelectorAll("li")
-    .forEach((l, i) =>
-      l.classList.toggle(
-        "done",
-        [true, reached, met, dog.following, dogSeen][i],
-      ),
-    );
+    .forEach((l, i) => l.classList.toggle("done", checks[i]));
   panel.showModal();
+  panel.scrollTop = 0;
 }
 el("journal").onclick = () => menu(true);
 el("pause").onclick = () => menu(false);
@@ -224,6 +293,9 @@ el("restart").onclick = () => {
   camera.reset();
   prints.reset();
   dog.reset();
+  chapter = freshChapter();
+  sentAt = -1;
+  villagers.reset();
   dogSeen = false;
   hero.root.rotation.y = 0.69;
   script = [];
@@ -233,7 +305,12 @@ el("restart").onclick = () => {
   t = 0;
   panel.close();
 };
-el("next").onclick = el("action").onclick = interact;
+el("next").onclick = el("action").onclick = () => interact();
+el("goal").onclick = () => {
+  const task = goal(chapter, dog.following);
+  if (task.id < 0) menu(true);
+  else approachTarget(task.id);
+};
 el("sky").onclick = () => {
   night = !night;
   el("sky").setAttribute("aria-pressed", String(night));
@@ -244,6 +321,10 @@ el("audio").onclick = () =>
 addEventListener("keydown", (e) => {
   if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   const key = e.key.toLowerCase();
+  if (!panel.open && choosing() && (key === "1" || key === "2")) {
+    chooseName(key === "1");
+    return;
+  }
   if (key == "escape") {
     e.preventDefault();
     if (!panel.open && script.length) {
@@ -271,7 +352,8 @@ addEventListener("keydown", (e) => {
     ].includes(key)
   ) {
     path = [];
-    autoTalk = approachDog = false;
+    approach = -1;
+    traveling = false;
     held.add(key);
   }
 });
@@ -288,37 +370,47 @@ function hit(e: PointerEvent, point: T.Vector3, offset: number) {
     ) < Math.max(16, ((innerHeight * cam.zoom) / cam.top) * 0.39)
   );
 }
-function callHound() {
+function approachTarget(id: number) {
+  if (script.length || panel.open) return;
   stop();
-  approachDog = true;
-  if (dist(pos, dog.spot) < 1.72) interact();
-  else path = route(pos, dog.spot);
+  if (near(id)) {
+    interact(id);
+    return;
+  }
+  approach = id;
+  const a = waypoints[id].spot;
+  path = route(pos, id === 1 ? { x: -2.57, z: 0.94 } : a);
+  traveling = true;
 }
-el("hound").onclick = callHound;
+el("hound").onclick = () => approachTarget(4);
+function targetAt(e: PointerEvent) {
+  if (hit(e, farmPos, 1.24)) return 0;
+  if (!dog.following && hit(e, dog.spot, 0.72)) return 4;
+  if (guide.root.visible && hit(e, guide.root.position, 1.29)) return 5;
+  if (
+    hit(e, waypoints[1].spot, 0.58) ||
+    hit(e, mast, 1.2) ||
+    hit(e, stern, 0.5)
+  )
+    return 1;
+  return -1;
+}
+const mast = new T.Vector3(-4.68, 0, 0.035),
+  stern = new T.Vector3(-5.95, 0, 0.89);
 renderer.domElement.onpointermove = (e) => {
-  renderer.domElement.style.cursor =
-    hit(e, farmPos, 1.2) || (!dog.following && hit(e, dog.spot, 0.72))
-      ? "pointer"
-      : "crosshair";
+  renderer.domElement.style.cursor = targetAt(e) >= 0 ? "pointer" : "crosshair";
 };
 const camera = followCamera(
   cam,
   renderer,
   (e) => {
-    if (!dog.following && hit(e, dog.spot, 0.72)) {
-      callHound();
+    const id = targetAt(e);
+    if (id >= 0) {
+      approachTarget(id);
       return;
     }
-    approachDog = false;
-    autoTalk = hit(e, farmPos, 1.24);
-    if (autoTalk && nearby() === 0) {
-      interact();
-      return;
-    }
-    path = route(
-      pos,
-      autoTalk ? { x: 7.06, z: -4.85 } : pick(cam, e.clientX, e.clientY),
-    );
+    stop();
+    path = route(pos, pick(cam, e.clientX, e.clientY));
   },
   () => !panel.open && !script.length,
 );
@@ -371,6 +463,13 @@ function walk(dt: number) {
     const next = { x: pos.x + dx, z: pos.z + dz };
     if (dist(next, farmPos) < 1.1 && dist(pos, farmPos) > dist(next, farmPos))
       continue;
+    if (
+      guide.root.visible &&
+      dist(next, guide.root.position) < 0.86 &&
+      dist(next, guide.root.position) < dist(pos, guide.root.position) &&
+      !path.length
+    )
+      continue;
     if (!pass(pos, next)) continue;
     pos.x = next.x;
     pos.z = next.z;
@@ -385,20 +484,32 @@ function walk(dt: number) {
   return 0;
 }
 function updateUI() {
+  const sailing = focus === ship.view && t - sentAt < 1.45;
+  el("next").toggleAttribute("disabled", sailing);
+  const task = goal(chapter, dog.following);
+  const button = el("goal");
+  button.hidden = !!script.length;
+  if (!button.hidden) {
+    const title = traveling ? "Walking…" : task.title;
+    if (el("objective").textContent !== title)
+      el("objective").textContent = title;
+    button.classList.toggle("finished", chapter.sent);
+  }
   const i = nearby(),
     label = el("action");
   label.hidden = i < 0 || !!script.length;
   el("hint").hidden = !label.hidden || !!script.length;
-  if (!label.hidden && label.dataset.target !== String(i)) {
-    label.dataset.target = String(i);
+  if (!label.hidden && label.dataset.target !== i + task.title) {
+    label.dataset.target = i + task.title;
     label.innerHTML =
       "<kbd>E</kbd> " +
       [
         "Talk to Eumaeus",
-        "Inspect boat",
+        chapter.signal && !chapter.sent ? "Raise the signal" : "Inspect boat",
         "Look inside",
         "Watch pigs",
         "Whistle to the hound",
+        "Talk to Athena",
       ][i];
   }
   const place =
@@ -422,31 +533,31 @@ function render(now: number) {
   let moved = 0;
   if (!script.length) {
     for (let d = dt; d > 0; d -= 0.025) moved += walk(Math.min(d, 0.025));
-    if (
-      (autoTalk && nearby() === 0) ||
-      (approachDog && dist(pos, dog.spot) < 1.72)
-    )
-      interact();
-    if (dist(farmPos, pos) > 2.34 || farmPos.y == 0) {
-      farmPos.set(
-        7.83 + 0.49 * cos(t * 0.54),
-        top,
-        -5.21 + 0.49 * sin(t * 0.54),
-      );
-      farmer.root.rotation.y = -0.66 + sin(t * 0.54) * 1.01;
-    } else
-      farmer.root.rotation.y = Math.atan2(pos.x - farmPos.x, pos.z - farmPos.z);
+    if (approach >= 0 && near(approach)) interact(approach);
+    else if (!path.length) {
+      approach = -1;
+      traveling = false;
+    }
   }
-  const range = dist(pos, farmPos);
+  villagers.update(
+    t,
+    dt,
+    pos,
+    script[index]?.[0] === "Eumaeus",
+    met,
+    approach === 0 || focus === farmPos,
+    chapter.signal === "public",
+  );
+  guide.update(
+    t,
+    pos,
+    script[index]?.[0] === "Athena",
+    (chapter.warned || chapter.signal !== null) &&
+      focus !== guide.root.position,
+  );
+  ship.update(t, sentAt < 0 ? -1 : t - sentAt, chapter.signal);
   prints.update(t, moved, hero);
   hero.pose(t, moved, dt, script[index]?.[0] === "Odysseus");
-  farmer.pose(
-    t,
-    script.length || range < 2.34 ? 0 : dt * 0.29,
-    dt,
-    script[index]?.[0] === "Eumaeus",
-    !met && range > 2.35 && range < 5.2,
-  );
   dog.update(t, dt, pos, focus === dog.spot);
   illuminate(t, dt, night, pos);
   for (let move of animals) move(t);
@@ -457,7 +568,7 @@ function render(now: number) {
     cursor.position.set(x, height(x, z) + 0.06, z);
     cursor.scale.setScalar(1 + 0.15 * sin(t * 5));
   }
-  camera.update(pos, dt, focus);
+  camera.update(pos, dt, focus, focus === ship.view);
   cam.updateMatrixWorld();
   dogMarker();
   distanceToSea(pos.x);
