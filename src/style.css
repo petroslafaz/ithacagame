@@ -686,20 +686,19 @@ details strong {
     padding: 0 0 4px;
   }
 }
-#enterMorning,
-#enterMorning[hidden] + #enterNight,
-#enterNight[hidden] + #enterPalace,
-#enterPalace[hidden] + #depart {
+.wide.continue {
   display: block;
   background: #ffd688;
   color: #173442;
   margin: 6px auto 12px;
 }
-#enterMorning:hover,
-#enterMorning[hidden] + #enterNight:hover,
-#enterNight[hidden] + #enterPalace:hover,
-#enterPalace[hidden] + #depart:hover {
+.wide.continue:hover {
   background: #ffebbf;
+}
+@media (max-height: 500px) {
+  #speech:has(#next:not([hidden])) #voice {
+    padding-right: 112px;
+  }
 }
 #routes button[data-id="door"],
 #routes button[data-id="side"],
@@ -750,4 +749,47 @@ details strong {
 }
 #routes button[data-id="banquet"] {
   background: #1e5855;
+}
+#voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+#role {
+  font: 500 13px "DM Sans";
+  color: #a7e4d7;
+}
+#notice {
+  position: fixed;
+  bottom: calc(9% + 54px);
+  left: 50%;
+  translate: -50%;
+  max-width: 90vw;
+  width: max-content;
+  padding: 9px 16px;
+  border: 1px solid #ffd99596;
+  background: #102938e8;
+  color: #ffedc7;
+  text-align: center;
+  font: 600 14px/1.35 "DM Sans";
+  border-radius: 15px;
+  pointer-events: none;
+}
+@media (max-height: 500px) {
+  #notice {
+    bottom: 12px;
+    font-size: 13px;
+  }
+  body:has(#action:not([hidden])) #notice {
+    bottom: 80px;
+  }
+}
+#cast summary,
+#recap summary {
+  padding: 10px 0;
+}
+#routes button[data-id="road"],
+#routes button[data-id="dais"] {
+  border-color: #e4b16e;
 }

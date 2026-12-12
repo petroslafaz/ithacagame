@@ -47,6 +47,7 @@ export function palaceState(v: Village) {
     stage: "argos" as "argos" | "yard" | "hall" | "insult" | "reply" | "end",
     wine: "none" as "none" | "held" | "gift" | "decoy",
     herald: false,
+    uninvited: false,
     route: null as null | "door" | "side",
     song: true,
     verse: false,
@@ -252,17 +253,20 @@ export function courtChoices(p: Palace) {
         p.wine === "held" ? "Offer the jug" : "Claim hospitality",
         "Risk",
       );
-    if (serving(p))
-      add(
-        "side",
-        "Kitchen",
-        "Use the service passage",
-        "Enter with the staff",
-        "The servants",
-        "The last dishes are going in. Come with us if you mean to help.",
-        "Join the servants",
-        "Enter hall",
-      );
+    add(
+      "side",
+      "Kitchen",
+      "Use the service passage",
+      serving(p)
+        ? "Enter with the staff"
+        : "Without an invitation you’ll draw attention",
+      "The servants",
+      serving(p)
+        ? "The last dishes are going in. Come with us if you mean to help."
+        : "No basket? No invitation? They’ll all see you slip inside.",
+      serving(p) ? "Join the servants" : "Risk being seen",
+      "Enter hall",
+    );
     add(
       "door",
       "Hall",
@@ -317,7 +321,7 @@ export function courtChoices(p: Palace) {
         p.song ? "Song ends" : "In silence",
       );
     if (
-      (p.route === "side" && (p.herald || p.verse)) ||
+      (p.route === "side" && !p.uninvited && (p.herald || p.verse)) ||
       (p.support && invitation(p))
     )
       add(
@@ -410,7 +414,12 @@ export function decideCourt(
     case "side":
       p.route = id;
       p.stage = "hall";
-      if (id === "side") {
+      if (id === "side" && !serving(p)) {
+        p.uninvited = true;
+        p.attention += 2;
+        text =
+          "The servants call after you. Antinous turns to watch the passage.";
+      } else if (id === "side") {
         p.attention = Math.max(0, p.attention - 1);
         text =
           "You enter among the servants. Phemius is singing. A quiet word might go unheard.";
@@ -508,9 +517,11 @@ export function account07(p: Palace) {
     adaptation:
       "The layout, wine errand, timing of the song and private routes are inventions. In Homer, Medon has already warned Penelope of the plot in Book 4. The game lets you change whom the suitors notice. The farewell to Argos is fixed.",
     journey: p.fate
-      ? (p.route === "side"
-          ? "You joined the kitchen staff. "
-          : "You crossed the ash threshold. ") +
+      ? (p.uninvited
+          ? "You slipped through the kitchen in full view. "
+          : p.route === "side"
+            ? "You joined the kitchen staff. "
+            : "You crossed the ash threshold. ") +
         (p.fate === "quiet" || p.fate === "family"
           ? "You slipped away before facing Antinous. "
           : "") +

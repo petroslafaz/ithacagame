@@ -1,3 +1,19 @@
+import { role, dramatis } from "./people";
+import { makeAssembly } from "./assembly";
+import {
+  stops21,
+  phase21,
+  warning21,
+  contestState,
+  scene21,
+  choices21,
+  decide21,
+  results21,
+  notes21,
+  account21,
+  type Place21,
+  type TrialOption,
+} from "./contest";
 import { makeYard } from "./yard";
 import {
   morningState,
@@ -40,6 +56,7 @@ import {
   scene07,
   stations,
   exploring,
+  serving,
   courtChoices,
   decideCourt,
   proceed,
@@ -55,6 +72,7 @@ import {
   choices,
   act,
   clock,
+  passSpring,
   atSpring,
   newVillage,
   comparison,
@@ -78,6 +96,8 @@ import { athena } from "./athena";
 import { homecoming } from "./return";
 import { routines } from "./routines";
 import {
+  climbAhead,
+  takeRoad,
   freshChapter,
   episode,
   advance,
@@ -153,13 +173,15 @@ const islandRoute = navigator(),
   hearthPath = navigator("hearth"),
   yardPath = navigator("yard"),
   route: ReturnType<typeof navigator> = (a, b) =>
-    (chapter.morning
-      ? yardPath
-      : chapter.audience
-        ? hearthPath
-        : chapter.palace
-          ? courtPath
-          : islandRoute)(a, b),
+    (chapter.contest
+      ? courtPath
+      : chapter.morning
+        ? yardPath
+        : chapter.audience
+          ? hearthPath
+          : chapter.palace
+            ? courtPath
+            : islandRoute)(a, b),
   held = new Set<string>(),
   pos = hero.root.position;
 const prints = footsteps(),
@@ -172,6 +194,7 @@ const prints = footsteps(),
   props = farmProps(),
   locals = townspeople(beggar),
   court = makeCourt(beggar);
+let assembly: ReturnType<typeof makeAssembly> | undefined;
 let yard: ReturnType<typeof makeYard> | undefined;
 let hearth: ReturnType<typeof makeHearth> | undefined;
 let chapter = freshChapter(),
@@ -197,6 +220,12 @@ const villagePoints = Object.fromEntries(
 ) as Record<Place, T.Vector3>;
 const points: Record<Target, T.Vector3> = {
   ...villagePoints,
+  ...(Object.fromEntries(
+    Object.entries(stops21).map(([id, [x, z]]) => [
+      id,
+      new T.Vector3(x, top, z),
+    ]),
+  ) as Record<Place21, T.Vector3>),
   ...(Object.fromEntries(
     Object.entries(stops20).map(([id, [x, z]]) => [
       id,
@@ -250,28 +279,37 @@ const scenery: [T.Vector3, string, string][] = [
   ],
 ];
 type Option =
-  Opportunity | VillageChoice | CourtOption | NightOption | MorningOption;
+  | Opportunity
+  | VillageChoice
+  | CourtOption
+  | NightOption
+  | MorningOption
+  | TrialOption;
 let available: Option[] = [],
   selected: Option | undefined;
 const inSquare = () =>
   !chapter.palace && !!chapter.village?.response && !chapter.village.arrival;
 const free = () =>
-  chapter.morning
-    ? planning20(chapter.morning)
-    : chapter.audience
-      ? chapter.audience.stage === "prepare"
-      : chapter.palace
-        ? exploring(chapter.palace)
-        : chapter.stage === "farm" || inSquare();
+  chapter.contest
+    ? !chapter.contest.ending
+    : chapter.morning
+      ? planning20(chapter.morning)
+      : chapter.audience
+        ? chapter.audience.stage === "prepare"
+        : chapter.palace
+          ? exploring(chapter.palace)
+          : chapter.stage === "farm" || inSquare();
 const finished = () =>
-  chapter.morning
-    ? chapter.morning.stage === "end"
-    : chapter.audience
-      ? chapter.audience.stage === "end"
-      : chapter.palace
-        ? chapter.palace.stage === "end"
-        : chapter.stage === "end" &&
-          (!chapter.village || !!chapter.village.arrival);
+  chapter.contest
+    ? !!chapter.contest.ending
+    : chapter.morning
+      ? chapter.morning.stage === "end"
+      : chapter.audience
+        ? chapter.audience.stage === "end"
+        : chapter.palace
+          ? chapter.palace.stage === "end"
+          : chapter.stage === "end" &&
+            (!chapter.village || !!chapter.village.arrival);
 
 const nearAction = () =>
   available
@@ -279,27 +317,31 @@ const nearAction = () =>
     .sort((a, b) => dist(points[a.id], pos) - dist(points[b.id], pos))[0];
 const badge: Partial<Record<Option["id"], HTMLButtonElement>> = {};
 function refresh() {
-  task = chapter.morning
-    ? scene20(chapter.morning)
-    : chapter.audience
-      ? scene19(chapter.audience)
-      : chapter.palace
-        ? scene07(chapter.palace)
-        : chapter.village
-          ? villageScene(chapter.village)
-          : episode(chapter);
+  task = chapter.contest
+    ? scene21(chapter.contest)
+    : chapter.morning
+      ? scene20(chapter.morning)
+      : chapter.audience
+        ? scene19(chapter.audience)
+        : chapter.palace
+          ? scene07(chapter.palace)
+          : chapter.village
+            ? villageScene(chapter.village)
+            : episode(chapter);
   selected = undefined;
-  available = chapter.morning
-    ? choices20(chapter.morning)
-    : chapter.audience
-      ? choices19(chapter.audience)
-      : chapter.palace
-        ? courtChoices(chapter.palace)
-        : chapter.village
-          ? choices(chapter.village)
-          : free()
-            ? options(chapter)
-            : [];
+  available = chapter.contest
+    ? choices21(chapter.contest)
+    : chapter.morning
+      ? choices20(chapter.morning)
+      : chapter.audience
+        ? choices19(chapter.audience)
+        : chapter.palace
+          ? courtChoices(chapter.palace)
+          : chapter.village
+            ? choices(chapter.village)
+            : free()
+              ? options(chapter)
+              : [];
   points.shoreline =
     chapter.turn === 0 ? new T.Vector3(9.26, top, -4.42) : boat;
   el("places").replaceChildren();
@@ -326,13 +368,34 @@ function refresh() {
     const row = document.createElement("button");
     row.dataset.id = o.id;
     const hint = document.createElement("span");
-    hint.textContent = o.hint;
+    const who = role(
+      "speaker" in o ? o.speaker : o.id === "farmer" ? "Eumaeus" : "",
+    );
+    hint.textContent =
+      (who && !who.startsWith("You ·") ? who + " · " : "") + o.hint;
     row.append(o.name, hint);
     row.onclick = () => {
       panel.close();
       select(o);
     };
     el("routes").append(row);
+  }
+  if (chapter.stage === "farm") {
+    const road = document.createElement("button");
+    road.dataset.id = "road";
+    road.innerHTML =
+      "Walk to town<span>Leave now and miss the reunion with your son</span>";
+    road.onclick = () => {
+      panel.close();
+      stop();
+      path = route(pos, { x: 18.7, z: -5.16 });
+    };
+    el("routes").append(road);
+  }
+  if (chapter.contest) {
+    el("clock").textContent = phase21(chapter.contest);
+    el("warning").textContent = warning21(chapter.contest);
+    return;
   }
   if (chapter.morning) {
     const m = chapter.morning;
@@ -352,7 +415,7 @@ function refresh() {
       ? p.song
         ? "Speak under cover of the music. Begging at the tables or waiting ends the song."
         : "Every voice carries. Choose whether to risk being heard."
-      : "There’s just one jug of wine. Once you enter the hall, the servants shut the doors.";
+      : "There’s just one jug of wine. Go straight inside or use the jug to win a friend first.";
     return;
   }
   if (chapter.village) {
@@ -383,13 +446,15 @@ function select(o: Option) {
   }
   selected = o;
   task = {
-    book: chapter.morning
-      ? 20
-      : chapter.audience
-        ? 19
-        : chapter.village
-          ? 17
-          : 14,
+    book: chapter.contest
+      ? 21
+      : chapter.morning
+        ? 20
+        : chapter.audience
+          ? 19
+          : chapter.village
+            ? 17
+            : 14,
     title: o.name,
     target: o.id,
     lines: [
@@ -414,6 +479,10 @@ function farmMarkers() {
     const b = badge[id]!,
       point = points[id].clone();
     point.y += [
+      "signal",
+      "appeal",
+      "herds",
+      "delay",
       "mill",
       "heir",
       "drover",
@@ -446,7 +515,11 @@ function farmMarkers() {
     const x = ((point.x + 1) * innerWidth) / 2;
     let y = ((1 - point.y) * innerHeight) / 2;
     while (
-      occupied.some((a) => Math.abs(a.x - x) < 76 && Math.abs(a.y - y) < 36)
+      occupied.some(
+        (a) =>
+          Math.abs(a.x - x) < (id === "signal" ? 68 : 76) &&
+          Math.abs(a.y - y) < 36,
+      )
     )
       y -= 37;
     b.hidden =
@@ -462,7 +535,7 @@ function farmMarkers() {
     }
   }
 }
-const slot = "ithaca-09";
+const slot = "ithaca-010";
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,
   save: Chapter | undefined,
@@ -470,6 +543,7 @@ let farmSave: Chapter | undefined,
 try {
   const data = JSON.parse(
     localStorage.getItem(slot) ||
+      localStorage.getItem("ithaca-09") ||
       localStorage.getItem("ithaca-08") ||
       localStorage.getItem("ithaca-07") ||
       localStorage.getItem("ithaca-06") ||
@@ -511,24 +585,36 @@ function restore(c: Chapter) {
   stop();
   camera.reset(
     c.palace ? 33 : c.village ? (c.village.response ? 30 : 17) : 0,
-    c.morning
-      ? c.morning.stage === "yard" || c.morning.stage === "lead"
-        ? -108
-        : -116
-      : c.audience
-        ? -82
-        : c.palace
-          ? c.palace.route
-            ? -56
-            : -46
-          : undefined,
+    c.contest
+      ? -54
+      : c.morning
+        ? c.morning.stage === "yard" || c.morning.stage === "lead"
+          ? -108
+          : -116
+        : c.audience
+          ? -82
+          : c.palace
+            ? c.palace.route
+              ? -56
+              : -46
+            : undefined,
   );
   prints.reset();
   dogs.forEach((d) => d.reset());
   villagers.reset();
   chapter = structuredClone(c);
   refresh();
-  if (chapter.morning) {
+  noticeUntil = 0;
+  if (chapter.contest) {
+    assembly ??= makeAssembly();
+    pos.set(
+      33.4,
+      top,
+      chapter.contest.away && !chapter.contest.turn ? -50 : -54.1,
+    );
+    if (!chapter.contest.ending)
+      notify("Penelope will marry the winner. Your son looks to you first.", 5);
+  } else if (chapter.morning) {
     yard ??= makeYard(beggar);
     const m = chapter.morning;
     if (m.stage === "lead") pos.set(34.14, top, -106.45);
@@ -587,6 +673,7 @@ function palaceEntry(source?: Chapter) {
   }
   delete c.audience;
   delete c.morning;
+  delete c.contest;
   c.palace = palaceState(c.village);
   return c;
 }
@@ -604,10 +691,11 @@ function nightEntry(source?: Chapter) {
     proceed(p, false);
   }
   delete c.morning;
+  delete c.contest;
   c.audience = audienceState(p);
   return c;
 }
-function startMorning(source?: Chapter) {
+function morningEntry(source?: Chapter) {
   const c = source?.audience?.ending
     ? structuredClone(source)
     : nightEntry(source);
@@ -618,7 +706,30 @@ function startMorning(source?: Chapter) {
     advance19(a, false);
     advance19(a, false);
   }
+  delete c.contest;
   c.morning = morningState(a);
+  return c;
+}
+function startContest(source?: Chapter) {
+  const c = source?.morning?.ending
+    ? structuredClone(source)
+    : morningEntry(source);
+  const m = c.morning!;
+  if (!m.ending) {
+    decide20(m, "drover");
+    decide20(m, "banquet");
+    advance20(m, false);
+    advance20(m, false);
+  }
+  c.contest = contestState(c);
+  restore(c);
+  checkpoint();
+}
+el("enterContest").onclick = () => startContest(chapter);
+el("jumpContest").onclick = () =>
+  startContest(chapter.morning?.ending ? chapter : save);
+function startMorning(source?: Chapter) {
+  const c = morningEntry(source);
   restore(c);
   checkpoint();
 }
@@ -654,7 +765,8 @@ function startVillage(source?: Chapter) {
   delete c.palace;
   delete c.audience;
   delete c.morning;
-  c.village = newVillage(c.result!);
+  delete c.contest;
+  c.village = newVillage(c.result!, c.word === "spread");
   restore(c);
   checkpoint();
 }
@@ -678,7 +790,24 @@ el("load").onclick = () => {
 el("resumeSave").onclick = () => {
   if (save) restore(save);
 };
+function detour() {
+  if (!active() || selected) return;
+  if (chapter.stage === "shore" || chapter.stage === "gifts")
+    return { text: "Climb now · Leave the gifts", point: points.stairs };
+  if (chapter.village && !chapter.village.response)
+    return { text: "Walk past the goatherd", point: { x: 25.5, z: -5 } };
+  if (["message", "visit", "cloak"].includes(chapter.stage))
+    return {
+      text: "Leave for town · Miss the reunion",
+      point: { x: 18.7, z: -5.16 },
+    };
+}
 el("leave").onclick = () => {
+  const other = detour();
+  if (other) {
+    stop();
+    path = route(pos, other.point);
+  }
   script = [];
   focus = undefined;
   refresh();
@@ -739,7 +868,9 @@ const choice = () =>
 const waiting = () => active() && t - began < (task.delay ?? 0);
 function paint() {
   el("speech").hidden = !script.length;
-  el("leave").hidden = !(free() && selected?.second && active());
+  const other = detour();
+  el("leave").hidden = !other && !(free() && selected?.second && active());
+  el("leave").textContent = other?.text || "Keep exploring";
   if (script.length) {
     el("places").hidden = true;
     el("action").hidden = true;
@@ -766,21 +897,24 @@ function paint() {
               ? "Free"
               : "1 action")
       : "");
+  el("role").textContent = role(speaker);
   el("line").textContent = line;
   el("next").textContent =
     index < script.length - 1
       ? "Continue ›"
-      : !active()
-        ? "Explore ›"
-        : chapter.stage === "disguise"
-          ? "Accept disguise ›"
-          : chapter.stage === "gifts"
-            ? "Roll the stone ›"
-            : chapter.stage === "visit"
-              ? "Watch him leave ›"
-              : chapter.stage === "return"
-                ? "Finish chapter ›"
-                : "Continue ›";
+      : chapter.contest?.ending
+        ? "Journal ›"
+        : !active()
+          ? "Explore ›"
+          : chapter.stage === "disguise"
+            ? "Accept disguise ›"
+            : chapter.stage === "gifts"
+              ? "Roll the stone ›"
+              : chapter.stage === "visit"
+                ? "Watch him leave ›"
+                : chapter.stage === "return"
+                  ? "Finish chapter ›"
+                  : "Continue ›";
   lock();
 }
 function lock() {
@@ -831,6 +965,22 @@ function progress(second?: boolean) {
     old = focus;
   script = [];
   focus = undefined;
+  if (chapter.contest) {
+    if (main && selected && "contest" in selected) {
+      const feedback = decide21(chapter.contest, selected.id, !!second);
+      refresh();
+      checkpoint();
+      if (chapter.contest.ending === "secret") thunder();
+      if (feedback.length) {
+        speak(feedback, old!);
+        return;
+      }
+    }
+    paint();
+    updateUI();
+    if (chapter.contest.ending) menu(true);
+    return;
+  }
   if (chapter.morning || chapter.audience) {
     const m = chapter.morning,
       a = chapter.audience!,
@@ -908,7 +1058,8 @@ function progress(second?: boolean) {
       "cost" in selected &&
       !("court" in selected) &&
       !("night" in selected) &&
-      !("morning" in selected)
+      !("morning" in selected) &&
+      !("contest" in selected)
     )
       feedback = act(v, selected.id, !!second);
     else if (!v.response) {
@@ -1037,16 +1188,24 @@ function journal() {
   if (a?.ending) books.push(account19(a));
   const m = chapter.morning;
   if (m?.ending) books.push(account20(m));
-  el("enterMorning").hidden = !a?.ending || (!!m && !m.ending);
+  const trial = chapter.contest;
+  if (trial?.ending) books.push(account21(trial));
+  const playing = !!trial && !trial.ending;
+  el("enterContest").hidden = !m?.ending || playing;
+  el("enterContest").textContent = trial
+    ? "Replay the contest"
+    : "Continue to the contest ›";
+  el("enterMorning").hidden = playing || !a?.ending || (!!m && !m.ending);
   el("enterMorning").textContent = m
     ? "Replay the morning"
     : "Continue to dawn ›";
   el("enterNight").hidden =
-    (!!m && !m.ending) || !p?.fate || (!!a && !a.ending);
+    playing || (!!m && !m.ending) || !p?.fate || (!!a && !a.ending);
   el("enterNight").textContent = a
     ? "Replay nightfall"
     : "Continue to nightfall ›";
   el("enterPalace").hidden =
+    playing ||
     (!!m && !m.ending) ||
     (!!a && !a.ending) ||
     !village?.arrival ||
@@ -1055,6 +1214,7 @@ function journal() {
     ? "Replay the palace"
     : "Continue to the palace ›";
   el("depart").hidden =
+    playing ||
     (!!m && !m.ending) ||
     (!!a && !a.ending) ||
     (!!p && !p.fate) ||
@@ -1107,6 +1267,7 @@ function journal() {
         : task.title;
   }
   el("retry").hidden =
+    playing ||
     (!!m && !m.ending) ||
     (!!a && !a.ending) ||
     (!!p && !p.fate) ||
@@ -1114,33 +1275,86 @@ function journal() {
     (!!village && !village.arrival);
   el("retry").textContent =
     "Replay the farm · " + completed.size + " of 5 found";
+  if (trial) {
+    el("episode").textContent = phase21(trial);
+    el("story").textContent = trial.ending
+      ? results21[trial.ending][1]
+      : warning21(trial);
+    if (trial.ending === "open")
+      el("identity").textContent = "Recognised as Odysseus";
+  }
+  const recap: string[][] = [];
+  if (chapter.result)
+    recap.push([
+      "The farm",
+      chapter.earlyRoad
+        ? "You took the road without telling your son who you are."
+        : endings[chapter.result][1],
+    ]);
+  if (village?.arrival)
+    recap.push(["The village", outcomes[village.arrival][1]]);
+  if (p?.fate) recap.push(["The feast", endings07[p.fate][1]]);
+  if (a?.ending) recap.push(["The interview", outcomes19[a.ending][1]]);
+  if (m?.ending) recap.push(["Dawn", results20[m.ending][1]]);
+  if (trial?.ending) recap.push(["The contest", results21[trial.ending][1]]);
+  el("recap").hidden = !recap.length;
+  // Keep the current chapter action near the story, older replays below the notes.
+  const actions = [
+    "enterContest",
+    "enterMorning",
+    "enterNight",
+    "enterPalace",
+    "depart",
+    "retry",
+  ].map(el);
+  const mainAction = actions.find((button) => !button.hidden);
+  if (mainAction) el("story").after(mainAction);
+  el("people").after(...actions.filter((button) => button !== mainAction));
+  for (const button of actions)
+    button.classList.toggle("continue", button === mainAction);
+  function describe(id: string, rows: string[][]) {
+    el(id).replaceChildren();
+    for (const [title, words] of rows) {
+      const row = document.createElement("p"),
+        name = document.createElement("strong");
+      name.textContent = title;
+      row.append(name, words);
+      el(id).append(row);
+    }
+  }
+  describe("past", recap);
+  describe("names", dramatis(chapter, task.book));
   const people = el("people");
   people.replaceChildren();
   if (task.book >= 14 && !["dogs", "rescue"].includes(chapter.stage)) {
-    for (const [label, text] of m
-      ? notes20(m)
-      : a
-        ? notes19(a)
-        : p
-          ? notes07(p)
-          : village
-            ? villageNotes(village)
-            : impressions(chapter)) {
+    for (const [label, text] of trial
+      ? notes21(trial)
+      : m
+        ? notes20(m)
+        : a
+          ? notes19(a)
+          : p
+            ? notes07(p)
+            : village
+              ? villageNotes(village)
+              : impressions(chapter)) {
       const note = document.createElement("p"),
         head = document.createElement("strong");
       head.textContent = label;
       note.append(head, text);
       people.append(note);
     }
-    const log = m
-      ? m.log
-      : a
-        ? a.log
-        : p
-          ? p.log
-          : village
-            ? village.log
-            : chapter.log;
+    const log = trial
+      ? trial.log
+      : m
+        ? m.log
+        : a
+          ? a.log
+          : p
+            ? p.log
+            : village
+              ? village.log
+              : chapter.log;
     if (log.length) {
       const history = document.createElement("details"),
         heading = document.createElement("summary");
@@ -1210,6 +1424,14 @@ function menu(notes: boolean) {
   el("plan").hidden = true;
   el("load").hidden = !save;
   el("farmSave").hidden = !save?.village || !farmSave;
+  el("jumpContest").hidden =
+    chapter.stage !== "shore" && !chapter.morning?.ending;
+  const prior = chapter.stage === "shore" ? save : chapter;
+  el("jumpContest").textContent = prior?.contest
+    ? "Replay the contest"
+    : prior?.morning?.ending
+      ? "Continue to the contest"
+      : "Start at the contest";
   el("jumpMorning").hidden =
     chapter.stage !== "shore" && !chapter.audience?.ending;
   el("jumpMorning").textContent =
@@ -1335,7 +1557,8 @@ const camera = followCamera(
             o.id === "shoreline" ||
             "court" in o ||
             "night" in o ||
-            "morning" in o
+            "morning" in o ||
+            "contest" in o
             ? 1.1
             : 0.45,
         ),
@@ -1412,41 +1635,63 @@ function walk(dt: number) {
   for (const [dx, dz] of choices) {
     if (!dx && !dz) continue;
     const next = { x: pos.x + dx, z: pos.z + dz };
-    if (task.book === 13 && height(next.x, next.z) > 0.2) {
-      stop();
-      speak(
-        [
-          [
-            "Odysseus",
-            "I should finish my business on the shore before anyone sees me.",
-          ],
-        ],
-        target(),
-      );
-      return 0;
-    }
-    if (
-      !path.length &&
-      !free() &&
-      !finished() &&
-      dist(next, target()) < 0.94 &&
-      dist(next, target()) < dist(pos, target())
-    )
-      continue;
-    if (
-      (!chapter.village && next.x > 17.94) ||
-      (chapter.village && next.x < 16.15)
-    )
-      continue;
-    if (chapter.village && !chapter.village.response && next.x > 23.52) {
-      speak(task.lines, target());
-      return 0;
-    }
-    if (chapter.palace) {
-      if (!chapter.palace.route && next.z < -52.05) continue;
-      if (chapter.palace.route && pos.z <= -52 && next.z > -52) continue;
-    }
     if (!pass(pos, next)) continue;
+    if (task.book === 13 && height(next.x, next.z) > 0.2) {
+      climbAhead(chapter);
+      gifts.flash(t, pos);
+      refresh();
+      notify(
+        "Athena lends you a disguise. Your gold still lies on the beach.",
+        5,
+      );
+    }
+    if (!chapter.village && next.x > 17.94) {
+      takeRoad(chapter);
+      if (!chapter.result) continue;
+      checkpoint();
+      chapter.village = newVillage(chapter.result, chapter.word === "spread");
+      lighting(false);
+      refresh();
+      checkpoint();
+      notify(
+        chapter.earlyRoad
+          ? "You left before the reunion. The weaver may help you reach your son."
+          : "The road to town. Stop at the fountain or walk past.",
+        5,
+      );
+    }
+    if (
+      chapter.village &&
+      !chapter.village.response &&
+      next.x > 23.65 &&
+      !approaching
+    ) {
+      passSpring(chapter.village);
+      refresh();
+      checkpoint();
+      notify("You avoid the goatherd. Follow his flock for a quiet way in.");
+    }
+    const palace = chapter.palace;
+    if (
+      (palace?.stage === "argos" || palace?.stage === "yard") &&
+      next.z < -52.05 &&
+      !approaching
+    ) {
+      const passing = palace.stage === "argos";
+      if (passing) proceed(palace);
+      decideCourt(palace, next.x < 30 ? "side" : "door");
+      refresh();
+      checkpoint();
+      notify(
+        passing
+          ? "At the stables Argos knew you. Too weak to rise, he wagged his tail once and died."
+          : palace.uninvited
+            ? "Antinous spots you sneaking in."
+            : palace.route === "side"
+              ? "The servants let you through."
+              : "You enter as a guest. The music covers quiet words.",
+      );
+    }
     pos.x = next.x;
     pos.z = next.z;
     pos.y = height(pos.x, pos.z);
@@ -1463,7 +1708,35 @@ function walk(dt: number) {
   path = [];
   return 0;
 }
+let notice = "",
+  noticeUntil = 0;
+function notify(text: string, duration = 4) {
+  notice = text;
+  noticeUntil = t + duration;
+}
+function routeHint() {
+  if (approaching || script.length) return "";
+  if (!chapter.village && chapter.stage !== "end" && pos.x > 14)
+    return "Town ahead · Leave now and miss the reunion";
+  if (task.book === 13 && step(pos.x, pos.z))
+    return "Climb now and leave your gifts behind";
+  if (chapter.village && !chapter.village.response && pos.x > 20)
+    return "Stop at the fountain or walk past the goatherd";
+  if (chapter.palace?.stage === "argos" && pos.z < -47)
+    return "Argos lies by the stables. Stop for him or go on inside.";
+  if (chapter.palace?.stage === "yard" && pos.z < -49.5)
+    return pos.x < 29
+      ? serving(chapter.palace)
+        ? "Kitchen · Enter with the servants"
+        : "Kitchen · Risk being seen"
+      : "Hall · Walk in as a guest";
+  return t < noticeUntil ? notice : "";
+}
 function updateUI() {
+  const info = routeHint(),
+    bar = el("notice");
+  bar.hidden = !info;
+  if (info && bar.textContent !== info) bar.textContent = info;
   if (script.length) lock();
   const button = el("goal");
   button.hidden = !!script.length;
@@ -1471,27 +1744,29 @@ function updateUI() {
     chapter.stage !== "shore" || !save || !!script.length || approaching;
   const title = approaching
     ? "Walking…"
-    : chapter.morning && free()
-      ? phase20(chapter.morning) + " · Options"
-      : chapter.audience && free()
-        ? phase19(chapter.audience) + " · Options"
-        : chapter.palace && free()
-          ? phase(chapter.palace) + " · Options"
-          : inSquare()
-            ? chapter.village!.used === 2
-              ? "Choose an entrance"
-              : clock(chapter.village!) +
-                " · Options (" +
-                (2 - chapter.village!.used) +
-                ")"
-            : free()
-              ? (chapter.word === "overheard"
-                  ? "Stop the rumour"
-                  : watch(chapter)) +
-                " · Options (" +
-                (3 - chapter.turn) +
-                ")"
-              : task.title;
+    : chapter.contest
+      ? phase21(chapter.contest) + (free() ? " · Options" : "")
+      : chapter.morning && free()
+        ? phase20(chapter.morning) + " · Options"
+        : chapter.audience && free()
+          ? phase19(chapter.audience) + " · Options"
+          : chapter.palace && free()
+            ? phase(chapter.palace) + " · Options"
+            : inSquare()
+              ? chapter.village!.used === 2
+                ? "Choose an entrance"
+                : clock(chapter.village!) +
+                  " · Options (" +
+                  (2 - chapter.village!.used) +
+                  ")"
+              : free()
+                ? (chapter.word === "overheard"
+                    ? "Stop the rumour"
+                    : watch(chapter)) +
+                  " · Options (" +
+                  (3 - chapter.turn) +
+                  ")"
+                : task.title;
   if (el("objective").textContent !== title)
     el("objective").textContent = title;
   button.classList.toggle("finished", finished());
@@ -1507,35 +1782,39 @@ function updateUI() {
     action.dataset.label = label;
     action.innerHTML = "<kbd>E</kbd> " + label;
   }
-  el("hint").hidden = !action.hidden || !!script.length;
+  el("hint").hidden = !!info || !action.hidden || !!script.length;
   const place =
     focus === ship.view
       ? "The crossing"
-      : chapter.morning
-        ? pos.z < -115
-          ? "The Portico"
-          : "Mill Court"
-        : chapter.audience
-          ? "The Hearth"
-          : chapter.palace
-            ? chapter.palace.route
-              ? "Great Hall"
-              : "Palace Court"
-            : chapter.village
-              ? pos.x < 20
-                ? "Hill Road"
-                : pos.x < 26
-                  ? "The Fountain"
-                  : pos.x < 37
-                    ? "Market Square"
-                    : "Palace Road"
-              : pos.y === top
-                ? pos.x > 6.4 && pos.z > -3
-                  ? "Olive Grove"
-                  : "Eumaeus’s Farm"
-                : pos.y > 0
-                  ? "Coastal Steps"
-                  : "Phorcys Bay";
+      : chapter.contest
+        ? pos.z < -52
+          ? "Great Hall"
+          : "Palace Court"
+        : chapter.morning
+          ? pos.z < -115
+            ? "The Portico"
+            : "Mill Court"
+          : chapter.audience
+            ? "The Hearth"
+            : chapter.palace
+              ? chapter.palace.route
+                ? "Great Hall"
+                : "Palace Court"
+              : chapter.village
+                ? pos.x < 20
+                  ? "Hill Road"
+                  : pos.x < 26
+                    ? "The Fountain"
+                    : pos.x < 37
+                      ? "Market Square"
+                      : "Palace Road"
+                : pos.y === top
+                  ? pos.x > 6.4 && pos.z > -3
+                    ? "Olive Grove"
+                    : "Eumaeus’s Farm"
+                  : pos.y > 0
+                    ? "Coastal Steps"
+                    : "Phorcys Bay";
   if (el("place").textContent !== place) el("place").textContent = place;
   el("mist").hidden = chapter.stage !== "shore";
 }
@@ -1595,7 +1874,12 @@ function render(now: number) {
   gifts.update(
     t,
     dt,
-    !(stage === "shore" || stage === "smile" || stage === "gifts"),
+    !(
+      stage === "shore" ||
+      stage === "smile" ||
+      stage === "gifts" ||
+      (chapter.rushed && !chapter.rope)
+    ),
   );
   prints.update(t, moved, hero);
   hero.root.visible = !disguised();
@@ -1626,7 +1910,7 @@ function render(now: number) {
   locals(t, dt, chapter.palace ? undefined : chapter.village, pos, speaker);
   lyre(chapter.palace?.stage === "hall" && chapter.palace.song);
   yard?.(
-    chapter.morning,
+    chapter.contest ? undefined : chapter.morning,
     t,
     dt,
     pos,
@@ -1642,13 +1926,15 @@ function render(now: number) {
     speaker,
   );
   court(
-    chapter.audience ? undefined : chapter.palace,
+    chapter.audience && !chapter.contest ? undefined : chapter.palace,
     t,
     dt,
     pos,
     script.length && active() ? index : -1,
     speaker,
+    !!chapter.contest,
   );
+  assembly?.(chapter.contest, t, dt, pos, speaker);
   illuminate(
     t,
     dt,

@@ -1,3 +1,4 @@
+import type { Contest, Place21 } from "./contest.ts";
 import type { Morning, Place20 } from "./morning.ts";
 import type { Audience, Place19 } from "./audience.ts";
 import type { Palace, Station } from "./palace.ts";
@@ -15,6 +16,7 @@ export type Line = [speaker: string, words: string];
 export type Target =
   | Place
   | Station
+  | Place21
   | Place20
   | Place19
   | "shepherd"
@@ -48,6 +50,8 @@ export type Chapter = Farm & {
   palace?: Palace;
   audience?: Audience;
   morning?: Morning;
+  contest?: Contest;
+  earlyRoad?: boolean;
 };
 export function freshChapter(): Chapter {
   return { ...farmState(), stage: "shore", called: false };
@@ -162,7 +166,7 @@ export function scenes(c: Chapter) {
         ],
         [
           "Before nightfall",
-          "Choose three actions, or rest early. Walking and looking are free. Tap a place or open your options.",
+          "Your son Telemachus is due at dawn. Stay for up to three errands or take the east road to town without him.",
         ],
       ],
     },
@@ -428,13 +432,37 @@ export function advance(c: Chapter, second?: boolean) {
       c.stage = next[c.stage];
   }
 }
+export function climbAhead(c: Chapter) {
+  if (c.stage !== "shore" && c.stage !== "gifts") return;
+  c.stage = "dogs";
+  c.rushed = true;
+  c.suspicion++;
+  c.log.push(
+    "Athena disguised you on the steps. A beggar with a chest of gold draws questions. Return to the cave for the rope to hide the gifts.",
+  );
+}
+export function takeRoad(c: Chapter) {
+  if (!["farm", "cloak", "message", "visit"].includes(c.stage)) return;
+  c.stage = "end";
+  c.earlyRoad = c.waiting = true;
+  if (c.word === "overheard") c.word = "spread";
+  c.result = "missed";
+  c.log.push(
+    "You chose the road before the reunion. The weaver in town might help you reach your son.",
+  );
+}
 export function account(c: Chapter) {
   const books = [
     [
       "13 · The mist lifts",
       "Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him.",
       "The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.",
-      "You hid the gifts and took the disguise, as in Homer.",
+      c.rushed
+        ? "You climbed straight to the farm. Athena disguised you on the steps. " +
+          (c.rope
+            ? "You hid the gifts later."
+            : "Your gifts remained on the shore.")
+        : "You hid the gifts and took the disguise, as in Homer.",
     ],
     [
       "14 · The swineherd",
@@ -453,13 +481,19 @@ export function account(c: Chapter) {
       "15 · The crossing",
       "Athena warns Telemachus in Sparta. He avoids the ambush, lands away from town and sends his ship ahead.",
       "We reuse Phorcys Bay to show a landing elsewhere on Ithaca. The game skips his companions’ stories and the prophet Theoclymenus.",
-      "Your son came home under Athena’s guidance. He needed no signal from shore.",
+      c.earlyRoad
+        ? "You took the road alone. Your son made his own way to town."
+        : "Your son came home under Athena’s guidance. He needed no signal from shore.",
     ],
     [
       "16 · Father and son",
       "The dogs welcome Telemachus. He sends Eumaeus to Penelope. Only Odysseus and the dogs see Athena. Father and son reunite and plan in secret.",
       "The farmyard stands in for the hut and its surroundings. The conversation and the suitors’ return are condensed.",
-      c.result ? endings[c.result][1] : "",
+      c.earlyRoad
+        ? "You left without telling Telemachus who you are. He still thinks his father is missing."
+        : c.result
+          ? endings[c.result][1]
+          : "",
     ],
   ];
   return books
@@ -470,6 +504,7 @@ export function account(c: Chapter) {
       adaptation,
       journey,
       alternate:
+        !!((i === 0 && c.rushed) || (c.earlyRoad && i >= 1)) ||
         (i === 1 && (c.called || c.claim !== "none" || !c.tale)) ||
         (i === 3 && (c.result !== "secret" || c.helpedSon)),
     }));

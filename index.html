@@ -103,6 +103,7 @@
       <span id="fps" class="pill" hidden aria-label="Frames per second"></span>
     </nav>
     <button id="marker" hidden aria-label="Approach objective">◆</button>
+    <div id="notice" role="status" hidden></div>
     <div id="hint" class="pill">
       <span class="keys"
         ><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span
@@ -116,7 +117,7 @@
     </div>
     <button hidden class="pill" id="action"></button>
     <aside hidden id="speech">
-      <small id="speaker"></small>
+      <div id="voice"><small id="speaker"></small><span id="role"></span></div>
       <p id="line"></p>
       <div hidden id="choices">
         <button id="name">Reveal my name</button>
@@ -137,11 +138,20 @@
         <h3 id="episode"></h3>
         <div id="identity"></div>
         <p id="story"></p>
-        <button class="wide" id="enterMorning" hidden></button
+        <button class="wide" id="enterContest" hidden></button
+        ><button class="wide" id="enterMorning" hidden></button
         ><button class="wide" id="enterNight" hidden></button
         ><button class="wide" id="enterPalace" hidden></button
         ><button class="wide" id="depart" hidden></button
         ><button class="wide" id="retry" hidden></button>
+        <details id="cast">
+          <summary>Who’s who</summary>
+          <div id="names"></div>
+        </details>
+        <details id="recap">
+          <summary>Your journey so far</summary>
+          <div id="past"></div>
+        </details>
         <div id="people"></div>
         <h3 class="account">Homer’s account</h3>
         <p id="locked">
@@ -151,7 +161,7 @@
       </section>
       <section id="menu">
         <h2>Paused</h2>
-        <small>VERSION 0.9</small>
+        <small>VERSION 0.10</small>
         <p>
           Walk with WASD or the arrow keys, or choose a spot on the ground. Tap
           the objective to walk there. Press E or tap a prompt to interact. At
@@ -168,7 +178,8 @@
         >
           Show frame rate · Off
         </button>
-        <button class="wide" id="jumpMorning">Start at dawn</button
+        <button class="wide" id="jumpContest">Start at the contest</button
+        ><button class="wide" id="jumpMorning">Start at dawn</button
         ><button class="wide" id="jumpNight">Start at nightfall</button>
         <button id="load" class="wide">Load checkpoint</button>
         <button id="farmSave" hidden class="wide">Load farm checkpoint</button

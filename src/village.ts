@@ -45,10 +45,11 @@ export const outcomes = {
   ],
 };
 export type Arrival = keyof typeof outcomes;
-export function newVillage(from: Outcome) {
+export function newVillage(from: Outcome, rumour = false) {
   return {
     from,
-    response: null as null | "quiet" | "challenge",
+    rumour,
+    response: null as null | "quiet" | "challenge" | "passed",
     used: 0,
     water: false,
     help: false,
@@ -64,7 +65,7 @@ export type Village = ReturnType<typeof newVillage>;
 export const escort = (v: Village) =>
   v.from === "secret" || v.from === "household" || v.from === "rumour";
 export const watched = (v: Village) =>
-  !v.calmed && (v.from === "rumour" || v.response === "challenge");
+  !v.calmed && (v.rumour || v.from === "rumour" || v.response === "challenge");
 export const clock = (v: Village) =>
   v.used === 2 ? "The feast begins" : v.used ? "Last call" : "Market morning";
 export const approachNotes: Record<Outcome, string> = {
@@ -108,6 +109,14 @@ export function villageScene(v: Village): Episode {
       choices: ["Endure in silence", "Call out his cruelty"],
     };
   return { book: 17, title: clock(v), target: "water", lines: [] };
+}
+export function passSpring(v: Village) {
+  if (v.response) return;
+  v.response = "passed";
+  v.heard = true;
+  v.log.push(
+    "You skirted Melanthius and spotted the flock. Follow it before the market closes, or spend time earning the neighbours’ trust.",
+  );
 }
 export function atSpring(v: Village, challenge: boolean) {
   if (v.response) return;
@@ -179,7 +188,10 @@ export function choices(v: Village) {
         "The suitors want their bread. Will you take this basket to the servants’ door? They’ll let you through with it.",
         "Carry the bread",
       );
-    if (!v.heard) {
+    if (
+      !v.heard ||
+      (v.response === "passed" && v.help && !v.message && !v.calmed)
+    ) {
       const ally = v.help || v.response === "challenge";
       const favour =
         v.from === "missed"
@@ -200,7 +212,7 @@ export function choices(v: Village) {
         ally ? favour : undefined,
       );
     }
-    if (v.heard && v.response === "quiet")
+    if (v.heard && v.response !== "challenge")
       add(
         "flock",
         "Flock",
@@ -336,9 +348,11 @@ export function comparison(v: Village) {
     adaptation:
       "The weaver, baker, town gossip, errands and alternate entrances are inventions. The village compresses the road to the palace. Argos waits at the palace entrance.",
     journey:
-      (v.response === "quiet"
-        ? "You held your tongue. "
-        : "You answered Melanthius. ") +
+      (v.response === "passed"
+        ? "You avoided Melanthius and found the flock. "
+        : v.response === "quiet"
+          ? "You held your tongue. "
+          : "You answered Melanthius. ") +
       (v.arrival ? outcomes[v.arrival][1] : ""),
     alternate:
       v.response !== "quiet" || v.arrival !== "guest" || v.from !== "secret",

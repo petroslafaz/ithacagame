@@ -26,6 +26,7 @@ export const endings: Record<Outcome, [string, string]> = {
 export function farmState() {
   return {
     turn: 0,
+    rushed: false,
     rope: false,
     helped: false,
     observed: false,
@@ -95,7 +96,9 @@ export function options(c: Farm): Opportunity[] {
         "rope",
         "Search the beach",
         "Look around the old cave · Free",
-        "A coil of good rope lies beside the cave. I could put it to use at the pen.",
+        c.rushed
+          ? "The gifts still glint in the open. Hide them and bring the rope back for the pen?"
+          : "A coil of good rope lies beside the cave. I could put it to use at the pen.",
         "Take the rope",
       );
     add(
@@ -175,7 +178,11 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
   switch (id) {
     case "rope":
       c.rope = true;
-      text = "You take the coil. Mending the pen will cost no daylight.";
+      if (c.rushed) {
+        c.suspicion = Math.max(0, c.suspicion - 1);
+        text =
+          "You hide the gifts in the cave and take the rope. No riches left to give you away.";
+      } else text = "You take the coil. Mending the pen will cost no daylight.";
       break;
     case "pen":
       c.helped = true;

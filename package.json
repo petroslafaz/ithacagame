@@ -15,7 +15,8 @@
     "test:story": "node --experimental-strip-types story.test.mjs",
     "test:palace": "node --experimental-strip-types palace.mjs",
     "test:night": "node --experimental-strip-types night.mjs",
-    "test:morning": "node --experimental-strip-types morning.mjs"
+    "test:morning": "node --experimental-strip-types morning.mjs",
+    "test:contest": "node contest.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

@@ -594,9 +594,10 @@ export function makeCourt(beggar: ReturnType<typeof human>) {
     pos: T.Vector3,
     line: number,
     speaker: string | undefined,
+    contest = false,
   ) => {
     root.visible = !!p;
-    jug.visible = p?.wine === "held";
+    jug.visible = !contest && p?.wine === "held";
     if (!p) return;
     if (p !== previous) {
       previous = p;
@@ -613,6 +614,14 @@ export function makeCourt(beggar: ReturnType<typeof human>) {
     const intro = p.stage === "argos",
       sorrow = intro && line >= 2;
     argos(t, dt, intro ? line : -1, !intro);
+    if (contest) {
+      stool.visible = false;
+      for (const actor of Object.values(men)) {
+        actor.root.visible = false;
+        actor.pose(t, 0, dt);
+      }
+      return;
+    }
     const hall = !!p.route;
     const walkIn = !intro || line === 5;
     const entering = walkIn && fz > -53.2 && p.stage !== "reply";

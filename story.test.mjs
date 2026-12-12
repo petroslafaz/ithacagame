@@ -239,7 +239,9 @@ function finish(p, expected, now = false) {
 }
 const homer = palace();
 assert(homer.companion);
-assert.equal(decideCourt(homer, "side"), null);
+const homerAtKitchen = structuredClone(homer);
+tasks(homerAtKitchen, "side");
+assert(homerAtKitchen.uninvited && guarded(homerAtKitchen));
 tasks(homer, "door", "guests", "chief");
 finish(homer, "dusk");
 assert.equal(account07(homer).alternate, false);
@@ -260,7 +262,9 @@ finish(exposed, "danger");
 const decoy = palace("rumour");
 tasks(decoy, "jug", "jars");
 assert(!guarded(decoy));
-assert.equal(decideCourt(decoy, "side"), null);
+const decoyAtKitchen = structuredClone(decoy);
+tasks(decoyAtKitchen, "side");
+assert(decoyAtKitchen.uninvited && guarded(decoyAtKitchen));
 tasks(decoy, "door", "guests", "chief");
 finish(decoy, "dusk");
 const chance = palace("missed");
@@ -519,3 +523,95 @@ function exploreDawn(m) {
 mornings.forEach(exploreDawn);
 assert.deepEqual([...dawnResults].sort(), Object.keys(results20).sort());
 console.log("All seven morning endings reached across", morningPaths, "paths");
+
+import { climbAhead, takeRoad } from "./src/story.ts";
+import { passSpring } from "./src/village.ts";
+import {
+  contestState,
+  choices21,
+  decide21,
+  results21,
+  account21,
+} from "./src/contest.ts";
+const rushed = freshChapter();
+climbAhead(rushed);
+assert.equal(rushed.stage, "dogs");
+assert.equal(rushed.suspicion, 1);
+advance(rushed, false);
+advance(rushed);
+assert(resolve(rushed, "rope"));
+assert.equal(rushed.suspicion, 0);
+takeRoad(rushed);
+assert.equal(rushed.result, "missed");
+assert(account(rushed).every((b) => b.alternate));
+const rumourRoad = enterFarm();
+resolve(rumourRoad, "farmer", true);
+takeRoad(rumourRoad);
+assert.equal(rumourRoad.word, "spread");
+assert(watched(newVillage(rumourRoad.result, rumourRoad.word === "spread")));
+const detour = newVillage(rushed.result);
+passSpring(detour);
+assert(choices(detour).some((o) => o.id === "flock"));
+assert.equal(detour.used, 0);
+assert(visit(detour, "water"));
+assert(visit(detour, "loom"));
+assert(visit(detour, "crowd", true));
+assert(detour.message);
+
+const trialFrom = (morning) => contestState({ ...freshChapter(), morning });
+const normal = trialFrom(dine(poem));
+function contestPath(initial, ...steps) {
+  const trial = structuredClone(initial);
+  for (const move of steps)
+    assert(decide21(trial, ...(Array.isArray(move) ? move : [move])).length);
+  return trial;
+}
+const loyal = contestPath(normal, "signal", "herds", "appeal", "dais");
+assert.equal(loyal.ending, "secret");
+assert(!account21(loyal).alternate);
+assert.equal(contestPath(normal, "dais").ending, "lone");
+assert.equal(contestPath(normal, ["dais", true]).ending, "denied");
+assert.equal(contestPath(normal, "signal", ["dais", true]).ending, "open");
+assert.equal(contestPath(normal, "town").ending, "exile");
+assert.equal(
+  contestPath(trialFrom(dine(blueLane, false, true)), "town").ending,
+  "assembly",
+);
+assert.equal(
+  contestPath(trialFrom(dine(mornings[5])), "dais").ending,
+  "denied",
+);
+assert.equal(
+  contestPath(trialFrom(dine(poem, true)), "delay", "appeal", "dais").ending,
+  "open",
+);
+const seen21 = new Set();
+let paths21 = 0;
+function exploreTrial(trial) {
+  const actions = choices21(trial);
+  if (trial.ending) {
+    assert.equal(actions.length, 0);
+    seen21.add(trial.ending);
+    paths21++;
+    return;
+  }
+  assert(actions.some((a) => a.id === "dais"));
+  assert(actions.some((a) => a.id === "town"));
+  assert.equal(
+    actions.some((a) => a.id === "signal"),
+    !trial.turn,
+  );
+  for (const o of actions)
+    for (const second of o.second ? [false, true] : [false]) {
+      exploreTrial(contestPath(trial, [o.id, second]));
+    }
+}
+for (const morning of [
+  dine(poem),
+  dine(poem, true),
+  dine(blueLane, false, true),
+  dine(mornings[5]),
+])
+  exploreTrial(trialFrom(morning));
+assert.deepEqual([...seen21].sort(), Object.keys(results21).sort());
+console.log("All eight contest endings reached across", paths21, "paths");
