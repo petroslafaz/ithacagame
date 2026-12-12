@@ -85,3 +85,35 @@ export function bark() {
     o.stop(t + 0.26);
   }
 }
+
+// A plucked string phrase follows the feast, independent of the action clock.
+let nextNote = 0,
+  beat = 0;
+const melody = [0, 7, 12, 14, 15, 14, 12, 7, 5, 7, 10, 7, 5, 3, 2, 0];
+export function lyre(playing: boolean) {
+  if (!playing || !enabled) {
+    beat = 0;
+    nextNote = 0;
+    return;
+  }
+  const now = ctx.currentTime;
+  if (now < nextNote) return;
+  const pitch = 196 * 2 ** (melody[beat] / 12);
+  nextNote = now + (beat % 4 === 3 ? 0.78 : 0.37);
+  beat = (beat + 1) % melody.length;
+  for (const harmonic of [1, 2, 3]) {
+    const string = ctx.createOscillator(),
+      envelope = ctx.createGain();
+    string.frequency.value = pitch * harmonic;
+    envelope.gain.setValueAtTime(0.00001, now);
+    envelope.gain.linearRampToValueAtTime(
+      0.058 / (harmonic * harmonic),
+      now + 0.012,
+    );
+    envelope.gain.exponentialRampToValueAtTime(0.00001, now + 1.6 / harmonic);
+    string.connect(envelope);
+    envelope.connect(vol);
+    string.start(now);
+    string.stop(now + 1.7 / harmonic);
+  }
+}

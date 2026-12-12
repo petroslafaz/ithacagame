@@ -72,9 +72,9 @@ export function followCamera(
     canvas.onpointercancel =
     canvas.onlostpointercapture =
       release;
-  function reset(villageX = 0) {
+  function reset(villageX = 0, courtZ?: number) {
     zoom = cam.zoom = 1;
-    if (villageX) target.set(villageX, 3.3, -6.3);
+    if (villageX) target.set(villageX, 3.3, courtZ ?? -6.3);
     else target.set(0, 1.1, -1.66);
   }
   reset();
@@ -83,6 +83,7 @@ export function followCamera(
     dt: number,
     subject?: T.Vector3,
     channel = false,
+    closeUp = false,
   ) {
     let framing = zoom;
     if (channel && subject) {
@@ -95,6 +96,7 @@ export function followCamera(
         (cam.right * 1.64) / (Math.abs(pos.x - subject.x) + 2.45),
         (cam.top * 1.14) / (Math.abs(pos.z - subject.z) * 0.67 + 2.54),
       );
+      if (closeUp) framing = Math.min(3.25, cam.right / 3.76, cam.top / 2.38);
       goal.copy(pos).lerp(subject, 0.5);
       goal.y += 1.03 - (cam.top * 0.24) / framing;
     } else {

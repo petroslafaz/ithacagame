@@ -200,3 +200,104 @@ for (const farm of Object.keys(endings))
   for (const protest of [true, false]) exploreTown(walkToTown(farm, protest));
 assert.deepEqual([...arrivals].sort(), Object.keys(outcomes).sort());
 console.log("All five farm histories and six village arrivals passed");
+
+import {
+  palaceState,
+  proceed,
+  courtChoices,
+  decideCourt,
+  guarded,
+  account07,
+  scene07,
+  endings07,
+} from "./src/palace.ts";
+const reached = new Set();
+function palace(from = "secret", entry = ["gate"]) {
+  const town = walkToTown(from);
+  for (const step of entry) assert(visit(town, step));
+  const p = palaceState(town);
+  assert.deepEqual(courtChoices(p), []);
+  assert.equal(scene07(p).target, "argos");
+  proceed(p);
+  return p;
+}
+function tasks(p, ...actions) {
+  for (const id of actions) assert(decideCourt(p, id), "Expected " + id);
+}
+function finish(p, expected, now = false) {
+  if (p.stage === "insult") {
+    assert.equal(scene07(p).target, "chief");
+    proceed(p);
+    assert.equal(p.stage, "reply");
+    proceed(p, now);
+  }
+  assert.equal(p.stage, "end");
+  assert.equal(p.fate, expected);
+  reached.add(p.fate);
+  assert.deepEqual(courtChoices(p), []);
+  assert(account07(p).journey);
+}
+const homer = palace();
+assert(homer.companion);
+assert.equal(decideCourt(homer, "side"), null);
+tasks(homer, "door", "guests", "chief");
+finish(homer, "dusk");
+assert.equal(account07(homer).alternate, false);
+const hurried = palace();
+tasks(hurried, "door", "chief");
+finish(hurried, "now", true);
+assert(account07(hurried).alternate);
+const serving = palace();
+tasks(serving, "jug", "herald");
+assert.equal(serving.wine, "gift");
+assert.equal(decideCourt(serving, "jug"), null);
+tasks(serving, "side", "passage");
+finish(serving, "quiet");
+const exposed = palace("rumour");
+assert(guarded(exposed));
+tasks(exposed, "door", "guests", "chief");
+finish(exposed, "danger");
+const decoy = palace("rumour");
+tasks(decoy, "jug", "jars");
+assert(!guarded(decoy));
+assert.equal(decideCourt(decoy, "side"), null);
+tasks(decoy, "door", "guests", "chief");
+finish(decoy, "dusk");
+const chance = palace("missed");
+tasks(chance, "herald", "door");
+const afterSong = structuredClone(chance);
+tasks(chance, "prince", "passage");
+finish(chance, "family");
+tasks(afterSong, "singer", "prince");
+assert.equal(decideCourt(afterSong, "passage"), null);
+assert(!afterSong.meeting);
+tasks(afterSong, "chief");
+assert(guarded(afterSong));
+const withMedon = structuredClone(afterSong);
+finish(afterSong, "danger", true);
+finish(withMedon, "dusk");
+assert(!guarded(withMedon));
+const lastVerse = palace("household", ["kitchen"]);
+tasks(lastVerse, "side");
+assert.equal(decideCourt(lastVerse, "passage"), null);
+tasks(lastVerse, "singer", "passage");
+finish(lastVerse, "quiet");
+const convoy = palace("household", ["kitchen"]);
+assert(!convoy.companion);
+tasks(convoy, "side", "guests", "chief");
+finish(convoy, "dusk");
+assert.deepEqual([...reached].sort(), Object.keys(endings07).sort());
+console.log("All five palace endings passed, including the Book 17 route");
+
+const failedRequest = palace();
+tasks(failedRequest, "herald", "door", "singer", "prince");
+assert(!failedRequest.support);
+assert.equal(decideCourt(failedRequest, "passage"), null);
+const warnedSon = walkToTown("missed", true);
+assert(visit(warnedSon, "crowd", true));
+assert(warnedSon.message);
+assert(visit(warnedSon, "gate"));
+const messenger = palaceState(warnedSon);
+proceed(messenger);
+tasks(messenger, "door", "prince", "passage");
+finish(messenger, "family");

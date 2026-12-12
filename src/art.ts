@@ -113,7 +113,7 @@ export function faces(p: Node, c: string, points: Point[]) {
   return shape(p, geo, c, 0, 0, 0);
 }
 // Combine rigid parts into one vertex-coloured draw per moving joint or landscape layer.
-export function bake(g: Node, mat = base, shadow = true) {
+export function bake(g: Node, mat: T.Material = base, shadow = true) {
   g.updateWorldMatrix(true, true);
   const inv = g.matrixWorld.clone().invert(),
     pos: number[] = [],

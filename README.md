@@ -1,15 +1,25 @@
 # Ithaca
 
-[Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.6) in a phone or desktop browser.
+[Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.7) in a phone or desktop browser.
 
-## Version 0.6 • The road to town
+## Version 0.7 • Argos and the feast
+
+At the palace doors an old hound knows you, even in rags. Inside, the suitors are eating your food. Can you find someone you trust and get a message to Penelope?
+
+- Choose **Continue to the palace** from the village journal. From the beach, **Pause → Start at palace** uses the secret reunion and the main gate if you have no completed village save.
+- On the same site and browser, **Resume journey** reads the latest checkpoint, including saves from v0.5 or v0.6. An existing arrival determines your companions, access to the kitchen and who is watching. Starting or replaying a chapter replaces the active checkpoint.
+- In the courtyard, decide who gets the last jug of wine. Medon knows the servants. Melanthius knows the suitors.
+- Listen for Phemius’s lyre. A private word can go unnoticed during the song. Asking for food or listening to the last verse ends the music. Walking costs no time.
+- The episode ends with one of five outcomes before the private audience. **Replay the palace** keeps your arrival. **Replay the village** lets you change it.
+
+## The road to town
 
 Walk from the farm to the fountain, meet Melanthius and decide how to reach the palace. Your farm ending determines who walks with you, who will open a door and whether the suitors have heard about you.
 
 - **Continue to the village** from a completed farm journal. **Journeys found** lets you revisit an earlier farm ending.
 - **Pause → Start at village** starts at the road with the secret reunion if you haven’t finished the farm. With a completed farm save, **Take the road to town** uses that history.
 - You have two actions before the feast. Walking, inspecting choices and filling a water jar are free. Watch for opportunities that disappear as the flocks move through town. You can also go straight to the palace.
-- The chapter ends with one of six arrivals. The palace interior and Argos’s recognition scene are still ahead.
+- Your choices lead to one of six palace arrivals.
 - The same browser and site can read v0.5 saves. **Resume journey** loads the last checkpoint. A separate farm checkpoint remains available from the pause menu while playing the village.
 
 ## Before nightfall
@@ -20,14 +30,14 @@ Odysseus wakes at Phorcys Bay. Find the swineherd, decide whom to trust and prep
 - You have three actions before nightfall. Walking is free. A little exploration can save time on a task. The farmhand heads for the shore after the first action and leaves for town after the second.
 - Consider what Eumaeus knows about you and who might overhear. Information you discover before nightfall can open new ways to speak to your son.
 - Read the journal for relationships, discoveries and **Homer’s account**. Five outcomes change who believes you, who can help you and what reaches the palace. Choose a farm ending to continue into town.
-- Tap **Try another path** after an ending to replay the farm. The latest checkpoint and the outcomes found are stored in this browser when local storage is available. Use **Resume journey** on the beach or **Load checkpoint** in the pause menu. A new farm run replaces the current checkpoint and retains the record of endings.
+- Tap **Replay the farm** after an ending to replay the farm. The latest checkpoint and the outcomes found are stored in this browser when local storage is available. Use **Resume journey** on the beach or **Load checkpoint** in the pause menu. A new farm run replaces the current checkpoint and retains the record of endings.
 - Tap the sun or moon or press T to change the lighting. This costs no actions. Pinch, scroll or press + and − to zoom.
 
 ### Following Homer
 
-The game adapts Books 13–16 and the opening part of Book 17 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos’s encounter at the palace entrance in Book 17 falls outside this chapter.
+The game adapts Books 13–16 and most of Book 17 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos appears only at the palace entrance in Book 17. He can lower his ears and wag his tail but cannot stand. His death after recognising Odysseus is fixed.
 
-For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. Keep your name private until Athena urges you to reveal yourself to your son. At the fountain, endure the insult and head to the main gate with Eumaeus. The farmhand, errands, market characters, action limits and alternate routes are inventions. The poem’s events and alternate choices are compared in the journal after each episode.
+For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. Keep your name private until Athena urges you to reveal yourself to your son. At the fountain, endure the insult and head to the main gate with Eumaeus. Enter over the ash threshold, beg at the tables, face Antinous and ask Eumaeus to arrange a meeting after dark. The farmhand, errands, market characters, action limits, private messages and alternate routes are inventions. The poem’s events and alternate choices are compared in the journal after each episode.
 
 ## Play locally
 
@@ -43,6 +53,8 @@ Use Node.js 22.12 or newer. Run `npm ci`, then `npm run dev` and open the local 
 Run `npm run test:story` to check the story transitions, then `npm run standalone && npm run test:chapter` to play through all five outcomes with simulated touch and keyboard input, including a page reload. Use `SHORT=1` for the uneasy alliance and trusted household, or `EXTRA=1` for the other three outcomes. These scripts use Node 22.12+ with TypeScript stripping and the same Chromium executable as the tests below.
 
 Run `npm run test:village` after building the standalone game to check the kitchen and main gate journeys in landscape and portrait. Use `LEGACY=1 npm run test:village` to check an imported v0.5 rumour, following the flock and being recognised.
+
+Run `npm run test:palace` after building the standalone game to check the main hall and service passage, replay and reload in landscape and portrait. Use `LEGACY=1 npm run test:palace` to enter with a v0.6 village save.
 
 Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
 

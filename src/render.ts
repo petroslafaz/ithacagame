@@ -98,7 +98,7 @@ export function prepare(
     night = new T.Color(0x989fee);
   const mid = sky.color.clone(),
     twilight = new T.Color(0x777dd5);
-  return () => {
+  return (palace: boolean) => {
     const d = dusk.value;
     sun.color.copy(day).lerp(night, d);
     sun.intensity = 2.28 - 1.01 * d;
@@ -119,6 +119,10 @@ export function prepare(
     }
 
     renderer.clear();
+    if (palace) {
+      renderer.render(scene, cam);
+      return;
+    }
     renderer.render(ocean, cam);
     if (!software && !sunlight.shadow.map)
       renderer.shadowMap.needsUpdate = true;

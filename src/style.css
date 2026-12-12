@@ -686,15 +686,20 @@ details strong {
     padding: 0 0 4px;
   }
 }
-#depart {
+#enterPalace,
+#enterPalace[hidden] + #depart {
   display: block;
   background: #ffd688;
   color: #173442;
   margin: 6px auto 12px;
 }
-#depart:hover {
+#enterPalace:hover,
+#enterPalace[hidden] + #depart:hover {
   background: #ffebbf;
 }
+#routes button[data-id="door"],
+#routes button[data-id="side"],
+#routes button[data-id="passage"],
 #routes button[data-id="gate"],
 #routes button[data-id="kitchen"],
 #routes button[data-id="flock"] {

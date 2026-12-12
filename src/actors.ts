@@ -28,10 +28,15 @@ export function human(
     | "weaver"
     | "baker"
     | "trader"
-    | "servant",
+    | "servant"
+    | "medon"
+    | "bard"
+    | "guest"
+    | "antinous",
 ) {
   const player = role === "beggar",
     youth =
+      role === "guest" ||
       role === "weaver" ||
       role === "son" ||
       role === "hand" ||
@@ -48,6 +53,10 @@ export function human(
   const skin = "#db7d42",
     tunic = {
       king: "#932f40",
+      medon: "#35877b",
+      guest: "#97589c",
+      antinous: "#751630",
+      bard: "#4286ae",
       weaver: "#1489a6",
       baker: "#f5e4bd",
       goatherd: "#824040",
@@ -61,15 +70,17 @@ export function human(
     }[role],
     hems = role === "son" ? "#304079" : player ? "#242056" : "#8f411e",
     hair =
-      role === "trader"
-        ? "#81786e"
-        : role === "farmer"
-          ? "#e4dbcb"
-          : player
-            ? "#b5a89f"
-            : role === "shepherd"
-              ? "#7d3a1f"
-              : "#332438";
+      role === "bard"
+        ? "#ddd1a4"
+        : role === "trader"
+          ? "#81786e"
+          : role === "farmer"
+            ? "#e4dbcb"
+            : player
+              ? "#b5a89f"
+              : role === "shepherd"
+                ? "#7d3a1f"
+                : "#332438";
   const staff = group(root);
   cyl(body, tunic, 0, 0.975, 0, 0.325, 0.463, 0.732, 11);
   cyl(body, hems, 0, 0.634, 0, 0.457, 0.475, 0.074, 11);
@@ -189,6 +200,10 @@ export function human(
     body,
     {
       king: "#ba3644",
+      medon: "#ffcc81",
+      guest: "#dab2dd",
+      antinous: "#cb2c33",
+      bard: "#ffe2aa",
       weaver: "#57c9cd",
       baker: "#ce6334",
       goatherd: "#b72431",
@@ -294,17 +309,25 @@ export function human(
   } else {
     if (youth) ball(head, "#933f2f", 0, -0.149, 0.423, 0.064, 0.015, 0.036);
     const mantle =
-      role === "weaver"
-        ? "#047e9a"
-        : role === "goatherd"
-          ? "#611b39"
-          : role === "son"
-            ? "#3d4781"
-            : role === "shepherd"
-              ? "#348777"
-              : role === "king"
-                ? "#a41235"
-                : "#b64621";
+      role === "antinous"
+        ? "#7d1230"
+        : role === "guest"
+          ? "#794080"
+          : role === "medon"
+            ? "#086655"
+            : role === "bard"
+              ? "#006386"
+              : role === "weaver"
+                ? "#047e9a"
+                : role === "goatherd"
+                  ? "#611b39"
+                  : role === "son"
+                    ? "#3d4781"
+                    : role === "shepherd"
+                      ? "#348777"
+                      : role === "king"
+                        ? "#a41235"
+                        : "#b64621";
     cyl(
       head,
       role === "king" ? "#f4ac37" : mantle,
@@ -325,7 +348,21 @@ export function human(
     }
     if (role === "baker")
       ball(head, "#ffefd0", 0, 0.32, -0.06, 0.49, 0.25, 0.49);
-    if (role === "goatherd") {
+    if (role === "antinous" || role === "guest") {
+      cyl(head, "#ffbd3e", 0, 0.27, 0, 0.478, 0.483, 0.072, 15);
+      for (let i = -3; i <= 3; i++)
+        ball(
+          head,
+          "#ffd969",
+          0.44 * sin(i * 0.38),
+          0.34,
+          0.44 * cos(i * 0.38),
+          0.07,
+          0.133,
+          0.04,
+        ).rotation.z = -0.68;
+    }
+    if (role === "goatherd" || role === "antinous") {
       for (let s of [-1, 1])
         ball(
           head,
@@ -424,7 +461,7 @@ export function human(
     shadow.position.copy(root.position);
     shadow.position.y += 0.025;
   }
-  return { root, pose };
+  return { root, pose, head, arm: arms[0] };
 }
 export function pigs() {
   return [

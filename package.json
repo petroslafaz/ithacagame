@@ -12,7 +12,8 @@
     "test:controls": "node encounter.mjs",
     "test:village": "node --experimental-strip-types village.mjs",
     "test:chapter": "node chapter.mjs",
-    "test:story": "node --experimental-strip-types story.test.mjs"
+    "test:story": "node --experimental-strip-types story.test.mjs",
+    "test:palace": "node --experimental-strip-types palace.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

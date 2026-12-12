@@ -57,6 +57,13 @@ export function routines() {
     chapter: Chapter,
     selected?: Action,
   ) {
+    if (chapter.palace) {
+      for (const a of [farmer, son, hand]) {
+        a.root.visible = false;
+        a.pose(t, 0, dt);
+      }
+      return;
+    }
     if (chapter.village) {
       const v = chapter.village;
       hand.root.visible = son.root.visible = false;

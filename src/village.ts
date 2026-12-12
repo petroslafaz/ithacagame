@@ -334,7 +334,7 @@ export function comparison(v: Village) {
     homer:
       "Melanthius insults and kicks Odysseus at the fountain. Odysseus stands firm. Eumaeus prays to the nymphs. The two continue to the palace together.",
     adaptation:
-      "The weaver, baker, town gossip, errands and alternate entrances are inventions. The village compresses the road to the palace. The chapter stops before Argos.",
+      "The weaver, baker, town gossip, errands and alternate entrances are inventions. The village compresses the road to the palace. Argos waits at the palace entrance.",
     journey:
       (v.response === "quiet"
         ? "You held your tongue. "
