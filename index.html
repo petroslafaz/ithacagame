@@ -100,6 +100,7 @@
           <path stroke-width="3.6" d="M8 5v14M16 5v14" />
         </svg>
       </button>
+      <span id="fps" class="pill" hidden aria-label="Frames per second"></span>
     </nav>
     <button id="marker" hidden aria-label="Approach objective">◆</button>
     <div id="hint" class="pill">
@@ -136,7 +137,8 @@
         <h3 id="episode"></h3>
         <div id="identity"></div>
         <p id="story"></p>
-        <button class="wide" id="enterPalace" hidden></button
+        <button class="wide" id="enterNight" hidden></button
+        ><button class="wide" id="enterPalace" hidden></button
         ><button class="wide" id="depart" hidden></button
         ><button class="wide" id="retry" hidden></button>
         <div id="people"></div>
@@ -148,7 +150,7 @@
       </section>
       <section id="menu">
         <h2>Paused</h2>
-        <small>VERSION 0.7</small>
+        <small>VERSION 0.8</small>
         <p>
           Walk with WASD or the arrow keys, or choose a spot on the ground. Tap
           the objective to walk there. Press E or tap a prompt to interact. At
@@ -157,6 +159,15 @@
           light.
         </p>
         <button id="resume" class="wide">Resume</button>
+        <button
+          class="wide"
+          id="fpsToggle"
+          aria-pressed="false"
+          title="Toggle frame rate (F)"
+        >
+          Show frame rate · Off
+        </button>
+        <button class="wide" id="jumpNight">Start at nightfall</button>
         <button id="load" class="wide">Load checkpoint</button>
         <button id="farmSave" hidden class="wide">Load farm checkpoint</button
         ><button class="wide" id="jumpPalace">Start at palace</button

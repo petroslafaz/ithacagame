@@ -301,3 +301,101 @@ const messenger = palaceState(warnedSon);
 proceed(messenger);
 tasks(messenger, "door", "prince", "passage");
 finish(messenger, "family");
+
+import {
+  audienceState,
+  scene19,
+  choices19,
+  decide19,
+  advance19,
+  account19,
+  outcomes19,
+  watched19,
+} from "./src/audience.ts";
+function interview19(
+  source,
+  preparations = [],
+  claim = false,
+  correct = true,
+  tell = false,
+  last = false,
+) {
+  const a = audienceState(source);
+  for (const id of preparations) assert(decide19(a, id, false));
+  assert(decide19(a, "queen", claim));
+  assert.equal(scene19(a).automatic, true);
+  advance19(a, correct);
+  assert.equal(scene19(a).target, "basin");
+  advance19(a, tell);
+  assert.equal(a.nurse, true);
+  assert.equal(scene19(a).target, "queen");
+  advance19(a, last);
+  assert.deepEqual(choices19(a), []);
+  return a;
+}
+assert.throws(() => audienceState(palace()));
+const atDawn = interview19(homer, ["maid"]);
+assert.equal(atDawn.ending, "dawn");
+assert(!account19(atDawn).alternate);
+assert.equal(interview19(homer, [], true).ending, "exposed");
+assert.equal(interview19(homer, ["maid"], true).ending, "pact");
+assert.equal(
+  interview19(hurried, ["thread"], false, true, false, true).ending,
+  "exposed",
+);
+assert.equal(
+  interview19(exposed, ["maid"], false, true, false, true).ending,
+  "pact",
+);
+assert.equal(interview19(serving, [], false, false).ending, "doubt");
+assert.equal(interview19(serving, [], false, false, true).ending, "pact");
+assert.equal(interview19(serving, [], false, true, true, true).ending, "delay");
+assert.equal(interview19(chance, ["maid"], true).ending, "divided");
+assert.equal(interview19(chance, ["kinsman", "maid"], true).ending, "pact");
+const short = audienceState(hurried);
+assert(watched19(short));
+assert.equal(decide19(short, "thread", true), null);
+assert.equal(short.left, 1);
+decide19(short, "thread", false);
+assert.equal(short.left, 0);
+assert.equal(decide19(short, "maid", false), null);
+assert.deepEqual(
+  choices19(short).map((o) => o.id),
+  ["queen"],
+);
+const endings19 = new Set();
+let paths = 0;
+function exploreNight(a) {
+  if (a.ending) {
+    assert(!a.leak || a.ending === "exposed");
+    assert(a.nurse);
+    assert.equal(a.stage, "end");
+    endings19.add(a.ending);
+    paths++;
+    return;
+  }
+  const copy = structuredClone(a);
+  assert.deepEqual(choices19(a), choices19(copy));
+  if (a.stage === "prepare") {
+    assert(a.left >= 0);
+    const options = choices19(a);
+    assert(options.some((o) => o.id === "queen"));
+    for (const o of options)
+      for (const second of o.second ? [false, true] : [false]) {
+        const b = structuredClone(a);
+        assert(decide19(b, o.id, second));
+        exploreNight(b);
+      }
+  } else {
+    assert(scene19(a).choices);
+    for (const second of [true, false]) {
+      const b = structuredClone(a);
+      advance19(b, second);
+      exploreNight(b);
+    }
+  }
+}
+for (const p of [homer, hurried, serving, exposed, chance])
+  exploreNight(audienceState(p));
+assert.deepEqual([...endings19].sort(), Object.keys(outcomes19).sort());
+console.log("All six nightfall endings reached across", paths, "paths");

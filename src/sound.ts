@@ -117,3 +117,26 @@ export function lyre(playing: boolean) {
     string.stop(now + 1.7 / harmonic);
   }
 }
+
+// Brief inharmonic ringing when Eurycleia tips the bronze basin.
+export function bronze() {
+  if (!enabled) return;
+  const now = ctx.currentTime;
+  for (const [frequency, volume, decay] of [
+    [398, 0.105, 1.17],
+    [679, 0.055, 0.71],
+    [1129, 0.028, 0.37],
+    [1851, 0.015, 0.24],
+  ]) {
+    const ring = ctx.createOscillator(),
+      amp = ctx.createGain();
+    ring.frequency.value = frequency;
+    amp.gain.setValueAtTime(0, now);
+    amp.gain.linearRampToValueAtTime(volume, now + 0.009);
+    amp.gain.exponentialRampToValueAtTime(0.00001, now + decay);
+    ring.connect(amp);
+    amp.connect(vol);
+    ring.start(now);
+    ring.stop(now + decay);
+  }
+}

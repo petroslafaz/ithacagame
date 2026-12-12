@@ -16,13 +16,16 @@ export function pass(a: Spot, b: Spot) {
 }
 // Keep a small walkable grid for tap navigation. Search from the player so even
 // taps on trees, water or roof tiles find the nearest reachable spot.
-export function navigator(court = false) {
+export function navigator(area: "island" | "court" | "hearth" = "island") {
+  const court = area !== "island";
   const pitch = 0.24,
     cols = court ? 95 : 210,
     rows = 99;
   const tiles = Array.from({ length: cols * rows }, (_, i) => ({
     x: (i % cols) * pitch + (court ? 23 : -8),
-    z: Math.floor(i / cols) * pitch - (court ? 63 : 16.3),
+    z:
+      Math.floor(i / cols) * pitch -
+      (area === "hearth" ? 92 : court ? 63 : 16.3),
   }));
 
   const walkable = tiles.map((t) => allowed(t.x, t.z));

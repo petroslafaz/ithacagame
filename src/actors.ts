@@ -18,6 +18,9 @@ import { top } from "./island";
 
 export function human(
   role:
+    | "queen"
+    | "nurse"
+    | "maid"
     | "king"
     | "beggar"
     | "farmer"
@@ -35,7 +38,9 @@ export function human(
     | "antinous",
 ) {
   const player = role === "beggar",
+    woman = role === "queen" || role === "nurse" || role === "maid",
     youth =
+      woman ||
       role === "guest" ||
       role === "weaver" ||
       role === "son" ||
@@ -53,6 +58,9 @@ export function human(
   const skin = "#db7d42",
     tunic = {
       king: "#932f40",
+      queen: "#97295e",
+      nurse: "#477d86",
+      maid: "#ba5727",
       medon: "#35877b",
       guest: "#97589c",
       antinous: "#751630",
@@ -70,17 +78,19 @@ export function human(
     }[role],
     hems = role === "son" ? "#304079" : player ? "#242056" : "#8f411e",
     hair =
-      role === "bard"
-        ? "#ddd1a4"
-        : role === "trader"
-          ? "#81786e"
-          : role === "farmer"
-            ? "#e4dbcb"
-            : player
-              ? "#b5a89f"
-              : role === "shepherd"
-                ? "#7d3a1f"
-                : "#332438";
+      role === "nurse"
+        ? "#efe4cc"
+        : role === "bard"
+          ? "#ddd1a4"
+          : role === "trader"
+            ? "#81786e"
+            : role === "farmer"
+              ? "#e4dbcb"
+              : player
+                ? "#b5a89f"
+                : role === "shepherd"
+                  ? "#7d3a1f"
+                  : "#332438";
   const staff = group(root);
   cyl(body, tunic, 0, 0.975, 0, 0.325, 0.463, 0.732, 11);
   cyl(body, hems, 0, 0.634, 0, 0.457, 0.475, 0.074, 11);
@@ -200,6 +210,9 @@ export function human(
     body,
     {
       king: "#ba3644",
+      queen: "#ee4773",
+      nurse: "#89c9be",
+      maid: "#dd8b37",
       medon: "#ffcc81",
       guest: "#dab2dd",
       antinous: "#cb2c33",
@@ -309,25 +322,31 @@ export function human(
   } else {
     if (youth) ball(head, "#933f2f", 0, -0.149, 0.423, 0.064, 0.015, 0.036);
     const mantle =
-      role === "antinous"
-        ? "#7d1230"
-        : role === "guest"
-          ? "#794080"
-          : role === "medon"
-            ? "#086655"
-            : role === "bard"
-              ? "#006386"
-              : role === "weaver"
-                ? "#047e9a"
-                : role === "goatherd"
-                  ? "#611b39"
-                  : role === "son"
-                    ? "#3d4781"
-                    : role === "shepherd"
-                      ? "#348777"
-                      : role === "king"
-                        ? "#a41235"
-                        : "#b64621";
+      role === "queen"
+        ? "#561149"
+        : role === "nurse"
+          ? "#234658"
+          : role === "maid"
+            ? "#862426"
+            : role === "antinous"
+              ? "#7d1230"
+              : role === "guest"
+                ? "#794080"
+                : role === "medon"
+                  ? "#086655"
+                  : role === "bard"
+                    ? "#006386"
+                    : role === "weaver"
+                      ? "#047e9a"
+                      : role === "goatherd"
+                        ? "#611b39"
+                        : role === "son"
+                          ? "#3d4781"
+                          : role === "shepherd"
+                            ? "#348777"
+                            : role === "king"
+                              ? "#a41235"
+                              : "#b64621";
     cyl(
       head,
       role === "king" ? "#f4ac37" : mantle,
@@ -339,6 +358,46 @@ export function human(
       0.076,
       14,
     );
+    if (woman) {
+      const royal = role === "queen",
+        silver = role === "nurse",
+        trim = royal ? "#ffcb53" : "#fff0c7";
+      cyl(body, tunic, 0, 0.59, 0, 0.365, 0.55, 1.03, 14);
+      cyl(body, trim, 0, 0.17, 0, 0.543, 0.56, 0.062, 14);
+      ball(head, hair, 0, 0.26, -0.402, 0.347, 0.32, 0.34);
+      for (const side of [-1, 1]) {
+        ball(head, trim, side * 0.413, -0.1, 0.124, 0.061, 0.088, 0.062);
+        if (royal)
+          for (let j = 0; j < 3; j++)
+            ball(
+              head,
+              hair,
+              side * 0.389,
+              -j * 0.142,
+              0.016,
+              0.105,
+              0.132,
+              0.119,
+            );
+      }
+      cyl(head, trim, 0, 0.298, 0, 0.454, 0.481, 0.105, 16);
+      if (royal) {
+        ball(head, "#1ad3c2", 0, 0.3, 0.478, 0.088, 0.122, 0.05);
+        for (let j = -3; j <= 3; j++)
+          ball(
+            head,
+            trim,
+            0.409 * sin(j * 0.41),
+            0.39,
+            0.415 * cos(j * 0.41),
+            0.047,
+            0.092,
+            0.059,
+          );
+        ball(body, mantle, 0, 1.24, -0.291, 0.53, 1.04, 0.257);
+      } else if (silver)
+        ball(head, "#fbefca", 0, 0.36, -0.075, 0.472, 0.214, 0.461);
+    }
     if (role === "weaver") {
       cyl(body, tunic, 0, 0.68, 0, 0.38, 0.51, 0.91, 11);
       ball(head, hair, 0, 0.22, -0.46, 0.28);
@@ -384,7 +443,10 @@ export function human(
       stick(body, mantle, [0.33, 1.43, 0.18], [-0.28, 1.05, 0.28], 0.118);
       ball(body, "#ffcc5f", 0.25, 1.41, 0.391, 0.09);
     }
-    if (youth) root.scale.setScalar(role === "son" ? 0.94 : 0.88);
+    if (youth)
+      root.scale.setScalar(
+        role === "queen" ? 1.04 : role === "son" ? 0.94 : 0.88,
+      );
   }
   const dropped = group(root, 0.78, 0.079, 0);
   if (player) {

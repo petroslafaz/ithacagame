@@ -1,8 +1,18 @@
 # Ithaca
 
-[Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.7) in a phone or desktop browser.
+[Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.8) in a phone or desktop browser.
 
-## Version 0.7 • Argos and the feast
+## Version 0.8 • The scar
+
+The feast is over. Penelope wants proof that you met her husband. The old nurse remembers more than you’d like.
+
+- Choose **Continue to nightfall** in the palace journal to bring your ending into the interview. On the beach, **Resume journey** restores your last checkpoint, including v0.7 saves in the same browser.
+- **Pause → Start at nightfall** skips to the interview. Without a completed feast, the shortcut takes the main door and waits until dark. Starting or replaying a chapter replaces the current checkpoint.
+- Explore the hall before speaking to Penelope. Look at the weaving, get the maid out of earshot, or keep an appointment with your son. Your previous choices decide how much time you have and who’s there.
+- The scene ends before the contest. Six outcomes depend on your answers, the witnesses and your son’s trust. **Replay nightfall** keeps your palace ending.
+- **Pause → Show frame rate** or **F** toggles the FPS counter below the top right controls. It starts off and remembers your preference on this browser. Pausing or switching tabs resets the sampling window.
+
+## Argos and the feast
 
 At the palace doors an old hound knows you, even in rags. Inside, the suitors are eating your food. Can you find someone you trust and get a message to Penelope?
 
@@ -35,9 +45,9 @@ Odysseus wakes at Phorcys Bay. Find the swineherd, decide whom to trust and prep
 
 ### Following Homer
 
-The game adapts Books 13–16 and most of Book 17 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos appears only at the palace entrance in Book 17. He can lower his ears and wag his tail but cannot stand. His death after recognising Odysseus is fixed.
+The game adapts Books 13–16 and parts of Books 17 and 19 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos appears only at the palace entrance in Book 17. He can lower his ears and wag his tail but cannot stand. His death after recognising Odysseus is fixed.
 
-For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. Keep your name private until Athena urges you to reveal yourself to your son. At the fountain, endure the insult and head to the main gate with Eumaeus. Enter over the ash threshold, beg at the tables, face Antinous and ask Eumaeus to arrange a meeting after dark. The farmhand, errands, market characters, action limits, private messages and alternate routes are inventions. The poem’s events and alternate choices are compared in the journal after each episode.
+For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. Keep your name private until Athena urges you to reveal yourself to your son. At the fountain, endure the insult and head to the main gate with Eumaeus. Enter over the ash threshold, beg at the tables, face Antinous and ask Eumaeus to arrange a meeting after dark. At night, speak as Aethon of Crete, describe the hound and spotted fawn, ask the nurse for silence and trust the dream. The game skips Book 18 and softens the way Odysseus silences the nurse. Penelope’s recognition comes in Book 23 in Homer. The farmhand, errands, market characters, action limits, private messages and alternate routes are inventions. The poem’s events and alternate choices are compared in the journal after each episode.
 
 ## Play locally
 
@@ -55,6 +65,8 @@ Run `npm run test:story` to check the story transitions, then `npm run standalon
 Run `npm run test:village` after building the standalone game to check the kitchen and main gate journeys in landscape and portrait. Use `LEGACY=1 npm run test:village` to check an imported v0.5 rumour, following the flock and being recognised.
 
 Run `npm run test:palace` after building the standalone game to check the main hall and service passage, replay and reload in landscape and portrait. Use `LEGACY=1 npm run test:palace` to enter with a v0.6 village save.
+
+Run `npm run test:night` for the interview, reload, portrait replay and FPS toggle. Use `LEGACY=1 npm run test:night` to continue from a v0.7 checkpoint.
 
 Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
 

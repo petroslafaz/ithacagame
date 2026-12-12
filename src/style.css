@@ -686,14 +686,16 @@ details strong {
     padding: 0 0 4px;
   }
 }
-#enterPalace,
+#enterNight,
+#enterNight[hidden] + #enterPalace,
 #enterPalace[hidden] + #depart {
   display: block;
   background: #ffd688;
   color: #173442;
   margin: 6px auto 12px;
 }
-#enterPalace:hover,
+#enterNight:hover,
+#enterNight[hidden] + #enterPalace:hover,
 #enterPalace[hidden] + #depart:hover {
   background: #ffebbf;
 }
@@ -714,4 +716,25 @@ details strong {
     font-size: 13px;
     margin: 6px auto;
   }
+}
+
+#fps {
+  left: auto;
+  bottom: auto;
+  translate: none;
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  padding: 6px 10px;
+  color: #ffdf9c;
+  font:
+    600 12px/1.1 "DM Sans",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#fpsToggle[aria-pressed="true"] {
+  background: #1e5855;
+  color: #ffe1a5;
 }
