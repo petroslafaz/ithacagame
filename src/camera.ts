@@ -72,9 +72,10 @@ export function followCamera(
     canvas.onpointercancel =
     canvas.onlostpointercapture =
       release;
-  function reset() {
+  function reset(villageX = 0) {
     zoom = cam.zoom = 1;
-    target.set(0, 1.1, -1.66);
+    if (villageX) target.set(villageX, 3.3, -6.3);
+    else target.set(0, 1.1, -1.66);
   }
   reset();
   function update(

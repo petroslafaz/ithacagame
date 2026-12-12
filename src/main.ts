@@ -1,3 +1,18 @@
+import { square, townspeople } from "./square";
+import {
+  stops,
+  choices,
+  act,
+  clock,
+  atSpring,
+  newVillage,
+  comparison,
+  villageNotes,
+  villageScene,
+  outcomes,
+  type Place,
+  type VillageChoice,
+} from "./village";
 import {
   options,
   resolve,
@@ -44,11 +59,11 @@ renderer.shadowMap.type = T.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 const cam = new T.OrthographicCamera(-10, 10, 8, -8, 0.1, 110);
 const sun = new T.DirectionalLight(0xffebce, 2.28);
-sun.position.set(-14, 25, 11);
-sun.target.position.set(4, 0, -4);
+sun.position.set(-2, 25, 11);
+sun.target.position.set(16, 0, -4);
 Object.assign(sun.shadow.camera, {
-  left: -25,
-  right: 25,
+  left: -36,
+  right: 36,
   top: 25,
   bottom: -25,
   far: 82,
@@ -63,6 +78,7 @@ terrain();
 skiff();
 farm();
 nature();
+square();
 bake(land);
 breeze();
 const draw = prepare(renderer, sun, cam);
@@ -90,7 +106,8 @@ const prints = footsteps(),
   ship = homecoming(),
   villagers = routines(),
   gifts = offering(),
-  props = farmProps();
+  props = farmProps(),
+  locals = townspeople(beggar);
 let chapter = freshChapter(),
   task = episode(chapter),
   script: Line[] = [],
@@ -109,7 +126,11 @@ const cursor = new T.Mesh(
 );
 cursor.rotation.x = -Math.PI / 2;
 scene.add(cursor);
+const villagePoints = Object.fromEntries(
+  Object.entries(stops).map(([id, [x, z]]) => [id, new T.Vector3(x, top, z)]),
+) as Record<Place, T.Vector3>;
 const points: Record<Target, T.Vector3> = {
+  ...villagePoints,
   shepherd: shepherd.root.position,
   goddess: shepherd.root.position,
   gifts: gifts.spot,
@@ -144,18 +165,27 @@ const scenery: [T.Vector3, string, string][] = [
     "He keeps the pen in good repair. Whom does he expect to come home?",
   ],
 ];
-let available: Opportunity[] = [],
-  selected: Opportunity | undefined;
-const free = () => chapter.stage === "farm";
+type Option = Opportunity | VillageChoice;
+let available: Option[] = [],
+  selected: Option | undefined;
+const inSquare = () => !!chapter.village?.response && !chapter.village.arrival;
+const free = () => chapter.stage === "farm" || inSquare();
+const finished = () =>
+  chapter.stage === "end" && (!chapter.village || !!chapter.village.arrival);
+
 const nearAction = () =>
   available
     .filter((o) => near(points[o.id]))
     .sort((a, b) => dist(points[a.id], pos) - dist(points[b.id], pos))[0];
-const badge: Partial<Record<Action, HTMLButtonElement>> = {};
+const badge: Partial<Record<Option["id"], HTMLButtonElement>> = {};
 function refresh() {
-  task = episode(chapter);
+  task = chapter.village ? villageScene(chapter.village) : episode(chapter);
   selected = undefined;
-  available = free() ? options(chapter) : [];
+  available = chapter.village
+    ? choices(chapter.village)
+    : free()
+      ? options(chapter)
+      : [];
   points.shoreline =
     chapter.turn === 0 ? new T.Vector3(9.26, top, -4.42) : boat;
   el("places").replaceChildren();
@@ -164,15 +194,18 @@ function refresh() {
     const b = document.createElement("button");
     b.className = "spot";
     b.dataset.id = o.id;
-    b.textContent = {
-      farmer: "Eumaeus",
-      grove: "Observe",
-      pen: "Pen",
-      hearth: "Fire",
-      rest: "Rest",
-      shoreline: chapter.word === "overheard" ? "Stop him" : "Farmhand",
-      rope: "Search",
-    }[o.id];
+    b.textContent =
+      "label" in o
+        ? o.label
+        : {
+            farmer: "Eumaeus",
+            grove: "Observe",
+            pen: "Pen",
+            hearth: "Fire",
+            rest: "Rest",
+            shoreline: chapter.word === "overheard" ? "Stop him" : "Farmhand",
+            rope: "Search",
+          }[o.id];
     b.onclick = () => select(o);
     badge[o.id] = b;
     el("places").append(b);
@@ -187,6 +220,18 @@ function refresh() {
     };
     el("routes").append(row);
   }
+  if (chapter.village) {
+    const v = chapter.village;
+    el("clock").textContent = clock(v);
+    el("warning").textContent =
+      v.used === 2
+        ? "The stalls are closing. Choose your approach to the palace."
+        : "You have " +
+          (2 - v.used) +
+          (v.used ? " action" : " actions") +
+          " before the feast. Walking and drawing water are free.";
+    return;
+  }
   el("clock").textContent =
     watch(chapter) + " · " + (3 - chapter.turn) + " left";
   el("warning").textContent =
@@ -194,11 +239,11 @@ function refresh() {
       ? "The farmhand leaves with your name after the next action."
       : "Walk and inspect freely. Each commitment uses one action unless marked free.";
 }
-function select(o: Opportunity) {
+function select(o: Option) {
   if (script.length || panel.open) return;
   selected = o;
   task = {
-    book: 14,
+    book: chapter.village ? 17 : 14,
     title: o.name,
     target: o.id,
     lines: [
@@ -215,8 +260,19 @@ function farmMarkers() {
   for (const { id } of available) {
     const b = badge[id]!,
       point = points[id].clone();
-    point.y +=
-      id === "farmer" || id === "shoreline" ? 2.58 : id === "pen" ? 1.37 : 1.14;
+    point.y += [
+      "farmer",
+      "shoreline",
+      "loom",
+      "baker",
+      "crowd",
+      "gate",
+      "kitchen",
+    ].includes(id)
+      ? 2.58
+      : id === "pen"
+        ? 1.37
+        : 1.14;
     point.project(cam);
     const x = ((point.x + 1) * innerWidth) / 2;
     let y = ((1 - point.y) * innerHeight) / 2;
@@ -237,34 +293,40 @@ function farmMarkers() {
     }
   }
 }
-const slot = "ithaca-05";
+const slot = "ithaca-06";
 let previous: Record<string, Chapter> = {};
-let save: Chapter | undefined,
+let farmSave: Chapter | undefined,
+  save: Chapter | undefined,
   completed = new Set<string>();
 try {
-  const data = JSON.parse(localStorage.getItem(slot) || "{}");
+  const data = JSON.parse(
+    localStorage.getItem(slot) || localStorage.getItem("ithaca-05") || "{}",
+  );
   if (
     data.chapter &&
     Array.isArray(data.chapter.log) &&
     ["farm", "cloak", "message", "visit", "end"].includes(data.chapter.stage)
   )
     save = data.chapter;
+  farmSave = data.farmSave || (!save?.village ? save : undefined);
   completed = new Set(data.completed || []);
   previous = data.journeys || {};
 } catch {}
 function checkpoint() {
   if (!["farm", "cloak", "message", "visit", "end"].includes(chapter.stage))
     return;
-  if (chapter.result) {
+  if (chapter.result && !chapter.village) {
     completed.add(chapter.result);
     previous[chapter.result] = structuredClone(chapter);
   }
   save = structuredClone(chapter);
+  if (!chapter.village) farmSave = save;
   try {
     localStorage.setItem(
       slot,
       JSON.stringify({
         chapter: save,
+        farmSave,
         completed: [...completed],
         journeys: previous,
       }),
@@ -273,23 +335,54 @@ function checkpoint() {
 }
 function restore(c: Chapter) {
   stop();
-  camera.reset();
+  camera.reset(c.village ? (c.village.response ? 30 : 17) : 0);
   prints.reset();
   dogs.forEach((d) => d.reset());
   villagers.reset();
   chapter = structuredClone(c);
   refresh();
-  pos.copy(chapter.stage === "shore" ? start : new T.Vector3(5.16, top, -4.87));
+  if (chapter.village) {
+    const v = chapter.village;
+    if (v.arrival)
+      pos.set(
+        v.arrival === "shadow" ? 39 : v.arrival === "bread" ? 34.65 : 40,
+        top,
+        v.arrival === "shadow" ? -4.1 : -8.2,
+      );
+    else if (v.response) pos.set(29.9, top, -5.24);
+    else pos.set(17, top, -5.16);
+  } else
+    pos.copy(
+      chapter.stage === "shore" ? start : new T.Vector3(5.16, top, -4.87),
+    );
   hero.root.rotation.y = 0.69;
   script = [];
   focus = undefined;
   lighting(
-    chapter.stage === "cloak" || (chapter.stage === "end" && !chapter.waiting),
+    chapter.stage === "cloak" ||
+      (chapter.stage === "end" && !chapter.waiting && !chapter.village),
   );
   updateUI();
   paint();
   panel.close();
 }
+function startVillage(source?: Chapter) {
+  const c = source?.result
+    ? structuredClone(source)
+    : {
+        ...freshChapter(),
+        stage: "end" as const,
+        result: "secret" as const,
+        met: true,
+        tale: true,
+      };
+  c.village = newVillage(c.result!);
+  restore(c);
+  checkpoint();
+}
+el("depart").onclick = () => startVillage(chapter);
+el("skip").onclick = () =>
+  startVillage(chapter.result ? chapter : save?.result ? save : undefined);
 function replay() {
   const c = freshChapter();
   c.stage = "farm";
@@ -298,6 +391,9 @@ function replay() {
   checkpoint();
 }
 el("replay").onclick = el("retry").onclick = replay;
+el("farmSave").onclick = () => {
+  if (farmSave) restore(farmSave);
+};
 el("load").onclick = () => {
   if (save) restore(save);
 };
@@ -323,7 +419,7 @@ const near = (p: T.Vector3) =>
   Math.abs(p.y - pos.y) < 0.32 &&
   dist(p, pos) < (p === boat ? 2.1 : p === points.stairs ? 1.18 : 1.68);
 const ready = () =>
-  chapter.stage !== "end" &&
+  !finished() &&
   (!free() || !!selected) &&
   near(target()) &&
   (chapter.stage !== "dogs" || pos.y === top);
@@ -359,11 +455,13 @@ function paint() {
     speaker +
     (free() && selected && active()
       ? " · " +
-        (selected.id === "rest"
-          ? "Ends day"
-          : selected.id === "rope" || (selected.id === "pen" && chapter.rope)
-            ? "Free"
-            : "1 action")
+        ("cost" in selected
+          ? selected.cost
+          : selected.id === "rest"
+            ? "Ends day"
+            : selected.id === "rope" || (selected.id === "pen" && chapter.rope)
+              ? "Free"
+              : "1 action")
       : "");
   el("line").textContent = line;
   el("next").textContent =
@@ -417,7 +515,31 @@ function progress(second?: boolean) {
     old = focus;
   script = [];
   focus = undefined;
-  if (main && selected && free()) {
+  if (main && chapter.village) {
+    const v = chapter.village;
+    let feedback: string | null = null;
+    if (selected && "cost" in selected)
+      feedback = act(v, selected.id, !!second);
+    else if (!v.response) {
+      atSpring(v, !!second);
+      feedback = v.log[0];
+    }
+    refresh();
+    checkpoint();
+    if (feedback) {
+      speak([[v.arrival ? outcomes[v.arrival][0] : clock(v), feedback]], old!);
+      return;
+    }
+    paint();
+    return;
+  }
+  if (chapter.village?.arrival) {
+    paint();
+    updateUI();
+    menu(true);
+    return;
+  }
+  if (main && selected && !("cost" in selected) && free()) {
     const feedback = resolve(chapter, selected.id, !!second);
     advance(chapter);
     refresh();
@@ -479,7 +601,7 @@ function approach() {
     chooseRoute();
     return;
   }
-  if (chapter.stage === "end") {
+  if (finished()) {
     menu(true);
     return;
   }
@@ -512,6 +634,12 @@ function journal() {
     ? "Disguised as a beggar"
     : "Odysseus · King of Ithaca";
   const books = account(chapter);
+  const village = chapter.village;
+  if (village?.arrival) books.push(comparison(village));
+  el("depart").hidden = !chapter.result || (!!village && !village.arrival);
+  el("depart").textContent = village
+    ? "Replay the village"
+    : "Continue to the village ›";
   el("story").textContent = chapter.result
     ? endings[chapter.result][1]
     : task.book === 13
@@ -519,25 +647,40 @@ function journal() {
       : free()
         ? "Who can I trust before nightfall?"
         : "My son’s safety depends on secrecy.";
-  el("retry").hidden = !chapter.result;
+  if (village) {
+    el("episode").textContent = village.arrival
+      ? outcomes[village.arrival][0]
+      : village.response
+        ? clock(village)
+        : "The road to town";
+    el("story").textContent = village.arrival
+      ? outcomes[village.arrival][1]
+      : village.response
+        ? "The feast is approaching. How will I reach the palace?"
+        : "The swineherd’s dogs stay behind at the farm.";
+  }
+  el("retry").hidden = !chapter.result || (!!village && !village.arrival);
   el("retry").textContent =
     "Try another path · " + completed.size + " of 5 found";
   const people = el("people");
   people.replaceChildren();
   if (task.book >= 14 && !["dogs", "rescue"].includes(chapter.stage)) {
-    for (const [label, text] of impressions(chapter)) {
+    for (const [label, text] of village
+      ? villageNotes(village)
+      : impressions(chapter)) {
       const note = document.createElement("p"),
         head = document.createElement("strong");
       head.textContent = label;
       note.append(head, text);
       people.append(note);
     }
-    if (chapter.log.length) {
+    const log = village ? village.log : chapter.log;
+    if (log.length) {
       const history = document.createElement("details"),
         heading = document.createElement("summary");
       heading.textContent = "Choices & discoveries";
       history.append(heading);
-      for (const item of chapter.log) {
+      for (const item of log) {
         const p = document.createElement("p");
         p.textContent = item;
         history.append(p);
@@ -559,6 +702,11 @@ function journal() {
       label.textContent = name;
       text.append(label, desc);
       earlier.append(text);
+      const play = document.createElement("button");
+      play.className = "wide";
+      play.textContent = "Travel from this ending ›";
+      play.onclick = () => startVillage(journey);
+      earlier.append(play);
     }
     people.append(earlier);
   }
@@ -595,6 +743,13 @@ function menu(notes: boolean) {
   if (selected && !script.length) refresh();
   el("plan").hidden = true;
   el("load").hidden = !save;
+  el("farmSave").hidden = !save?.village || !farmSave;
+  el("skip").textContent = chapter.village
+    ? "Replay the village"
+    : chapter.result || save?.result
+      ? "Take the road to town"
+      : "Start at village · Secret reunion";
+  el("skip").hidden = !chapter.result && chapter.stage !== "shore";
   el("replay").textContent =
     chapter.stage === "shore" ? "Start at the farm" : "Replay from the farm";
   el("menu").hidden = notes;
@@ -663,7 +818,7 @@ function hit(e: PointerEvent, point: T.Vector3, offset: number) {
 function onTarget(e: PointerEvent) {
   return (
     !free() &&
-    chapter.stage !== "end" &&
+    !finished() &&
     hit(
       e,
       target(),
@@ -716,7 +871,7 @@ function marker() {
         : 2.67 + 0.085 * sin(3 * t);
   point.project(cam);
   mark.hidden =
-    chapter.stage === "end" ||
+    finished() ||
     !!script.length ||
     ready() ||
     Math.abs(point.x) > 0.93 ||
@@ -773,11 +928,20 @@ function walk(dt: number) {
     if (
       !path.length &&
       !free() &&
-      chapter.stage !== "end" &&
+      !finished() &&
       dist(next, target()) < 0.94 &&
       dist(next, target()) < dist(pos, target())
     )
       continue;
+    if (
+      (!chapter.village && next.x > 17.94) ||
+      (chapter.village && next.x < 16.15)
+    )
+      continue;
+    if (chapter.village && !chapter.village.response && next.x > 23.52) {
+      speak(task.lines, target());
+      return 0;
+    }
     if (!pass(pos, next)) continue;
     pos.x = next.x;
     pos.z = next.z;
@@ -799,15 +963,22 @@ function updateUI() {
     chapter.stage !== "shore" || !save || !!script.length || approaching;
   const title = approaching
     ? "Walking…"
-    : free()
-      ? (chapter.word === "overheard" ? "Stop the rumour" : watch(chapter)) +
-        " · Options (" +
-        (3 - chapter.turn) +
-        ")"
-      : task.title;
+    : inSquare()
+      ? chapter.village!.used === 2
+        ? "Choose an entrance"
+        : clock(chapter.village!) +
+          " · Options (" +
+          (2 - chapter.village!.used) +
+          ")"
+      : free()
+        ? (chapter.word === "overheard" ? "Stop the rumour" : watch(chapter)) +
+          " · Options (" +
+          (3 - chapter.turn) +
+          ")"
+        : task.title;
   if (el("objective").textContent !== title)
     el("objective").textContent = title;
-  button.classList.toggle("finished", chapter.stage === "end");
+  button.classList.toggle("finished", finished());
   button.setAttribute("aria-label", title);
   const action = el("action");
   const label = free()
@@ -824,13 +995,21 @@ function updateUI() {
   const place =
     focus === ship.view
       ? "The crossing"
-      : pos.y === top
-        ? pos.x > 6.4 && pos.z > -3
-          ? "Olive Grove"
-          : "Eumaeus’s Farm"
-        : pos.y > 0
-          ? "Coastal Steps"
-          : "Phorcys Bay";
+      : chapter.village
+        ? pos.x < 20
+          ? "Hill Road"
+          : pos.x < 26
+            ? "The Fountain"
+            : pos.x < 37
+              ? "Market Square"
+              : "Palace Road"
+        : pos.y === top
+          ? pos.x > 6.4 && pos.z > -3
+            ? "Olive Grove"
+            : "Eumaeus’s Farm"
+          : pos.y > 0
+            ? "Coastal Steps"
+            : "Phorcys Bay";
   if (el("place").textContent !== place) el("place").textContent = place;
   el("mist").hidden = chapter.stage !== "shore";
 }
@@ -865,7 +1044,7 @@ function render(now: number) {
     speaker,
     selected?.id === "farmer" && (approaching || !!script.length),
     chapter,
-    selected?.id,
+    selected && !("cost" in selected) ? selected.id : undefined,
   );
   shepherd.root.visible = stage === "shore";
   shepherd.root.rotation.y = Math.atan2(
@@ -916,7 +1095,18 @@ function render(now: number) {
   for (const dog of dogs)
     dog.update(t, dt, stage, stage === "dogs" && active(), pos, villagers.son);
   props.update(t, chapter);
-  illuminate(t, dt, night, pos, free() ? chapter.turn * 0.28 : 0);
+  locals(t, dt, chapter.village, pos, speaker);
+  illuminate(
+    t,
+    dt,
+    night,
+    pos,
+    chapter.village
+      ? chapter.village.used * 0.12
+      : free()
+        ? chapter.turn * 0.28
+        : 0,
+  );
   for (const move of animals) move(t);
   fly(t);
   cursor.visible = !!path.length;

@@ -686,3 +686,27 @@ details strong {
     padding: 0 0 4px;
   }
 }
+#depart {
+  display: block;
+  background: #ffd688;
+  color: #173442;
+  margin: 6px auto 12px;
+}
+#depart:hover {
+  background: #ffebbf;
+}
+#routes button[data-id="gate"],
+#routes button[data-id="kitchen"],
+#routes button[data-id="flock"] {
+  background: #1e5855;
+}
+@media (max-height: 500px) {
+  #menu .wide {
+    padding: 7px;
+    margin-top: 5px;
+  }
+  #menu p {
+    font-size: 13px;
+    margin: 6px auto;
+  }
+}

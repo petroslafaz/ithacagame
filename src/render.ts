@@ -39,9 +39,9 @@ export function prepare(
   }
   let cacheTint: T.Color | undefined;
   if (software) {
-    const width = 60,
+    const width = 96,
       height = 42,
-      scale = 48;
+      scale = 42;
     const rt = new T.WebGLRenderTarget(width * scale, height * scale);
     rt.texture.colorSpace = T.SRGBColorSpace;
     const camera = new T.OrthographicCamera(
@@ -52,7 +52,7 @@ export function prepare(
       0.1,
       110,
     );
-    const center = new T.Vector3(7, 0, -6);
+    const center = new T.Vector3(20, 0, -6);
     camera.position.copy(center).add(new T.Vector3(0, 28, 31));
     camera.lookAt(center);
     renderer.setRenderTarget(rt);

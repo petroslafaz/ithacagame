@@ -128,3 +128,75 @@ function explore(c) {
 explore(enterFarm());
 assert.deepEqual(Object.keys(counts).sort(), Object.keys(endings).sort());
 console.log("All five outcomes reachable. Checked terminal branches", counts);
+
+import {
+  newVillage,
+  atSpring,
+  act as visit,
+  choices,
+  comparison,
+  outcomes,
+  watched,
+} from "./src/village.ts";
+function walkToTown(from, protest = false) {
+  const town = newVillage(from);
+  assert.equal(choices(town).length, 0);
+  atSpring(town, protest);
+  return town;
+}
+const honest = walkToTown("secret");
+visit(honest, "gate");
+assert.equal(honest.arrival, "guest");
+assert.equal(comparison(honest).alternate, false);
+const run = walkToTown("rumour");
+assert(watched(run));
+assert.equal(visit(run, "flock"), null);
+visit(run, "crowd");
+assert(choices(run).some((a) => a.id === "flock"));
+const late = structuredClone(run);
+visit(late, "baker");
+assert.equal(visit(late, "flock"), null);
+visit(run, "flock");
+assert.equal(run.arrival, "shadow");
+const help = walkToTown("rumour");
+visit(help, "loom");
+assert(!help.help && help.used === 0);
+visit(help, "water");
+visit(help, "loom");
+assert(help.help && !help.water && help.used === 1);
+visit(help, "crowd", true);
+assert(!watched(help));
+visit(help, "gate");
+assert.equal(help.arrival, "welcome");
+const brother = walkToTown("missed", true);
+visit(brother, "crowd", true);
+assert(brother.message);
+const byDoor = walkToTown("household");
+visit(byDoor, "kitchen");
+assert.equal(byDoor.arrival, "bread");
+const alone = walkToTown("uneasy");
+visit(alone, "gate");
+assert.equal(alone.arrival, "alone");
+const arrivals = new Set();
+function exploreTown(town) {
+  if (town.arrival) {
+    arrivals.add(town.arrival);
+    assert.deepEqual(choices(town), []);
+    return;
+  }
+  assert(town.used <= 2);
+  const actions = choices(town);
+  assert(actions.some((a) => a.id === "gate"));
+  for (const a of actions) {
+    if (a.id === "loom" && !town.water) continue;
+    for (const second of a.second ? [false, true] : [false]) {
+      const copy = structuredClone(town);
+      assert(visit(copy, a.id, second));
+      exploreTown(copy);
+    }
+  }
+}
+for (const farm of Object.keys(endings))
+  for (const protest of [true, false]) exploreTown(walkToTown(farm, protest));
+assert.deepEqual([...arrivals].sort(), Object.keys(outcomes).sort());
+console.log("All five farm histories and six village arrivals passed");

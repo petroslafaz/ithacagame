@@ -1,3 +1,4 @@
+import { escort } from "./village";
 import { Vector3 } from "three";
 import { human } from "./actors";
 import { dist } from "./navigation";
@@ -56,6 +57,27 @@ export function routines() {
     chapter: Chapter,
     selected?: Action,
   ) {
+    if (chapter.village) {
+      const v = chapter.village;
+      hand.root.visible = son.root.visible = false;
+      hand.pose(t, 0, dt);
+      son.pose(t, 0, dt);
+      farmer.root.visible = escort(v);
+      if (f.x < 15) f.set(18.4, top, -4.35);
+      const targetX =
+        !v.response && hero.x < 21.6 ? hero.x + 1.33 : hero.x - 1.31;
+      const distance = dist(f, hero);
+      const pace = distance > 3.2 ? 5.3 : 3.9;
+      const moved = move(
+        farmer,
+        Math.max(16.5, targetX),
+        Math.min(1, hero.z + 0.64),
+        pace * dt,
+        hero,
+      );
+      farmer.pose(t, moved, dt, false, false);
+      return;
+    }
     const early = wary(chapter) && !chapter.helpedSon;
     const leaving = chapter.waiting;
     hand.root.visible = stage === "farm" && chapter.turn < 2;

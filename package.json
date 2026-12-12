@@ -10,6 +10,7 @@
     "standalone": "npm run build && node standalone.mjs",
     "deploy": "npm run standalone && node deploy.mjs",
     "test:controls": "node encounter.mjs",
+    "test:village": "node --experimental-strip-types village.mjs",
     "test:chapter": "node chapter.mjs",
     "test:story": "node --experimental-strip-types story.test.mjs"
   },

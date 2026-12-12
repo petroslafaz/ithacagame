@@ -17,10 +17,25 @@ import {
 import { top } from "./island";
 
 export function human(
-  role: "king" | "beggar" | "farmer" | "shepherd" | "son" | "hand",
+  role:
+    | "king"
+    | "beggar"
+    | "farmer"
+    | "shepherd"
+    | "son"
+    | "hand"
+    | "goatherd"
+    | "weaver"
+    | "baker"
+    | "trader"
+    | "servant",
 ) {
   const player = role === "beggar",
-    youth = role === "son" || role === "hand" || role === "shepherd";
+    youth =
+      role === "weaver" ||
+      role === "son" ||
+      role === "hand" ||
+      role === "shepherd";
 
   const root = group(scene),
     torso = group(root),
@@ -33,6 +48,11 @@ export function human(
   const skin = "#db7d42",
     tunic = {
       king: "#932f40",
+      weaver: "#1489a6",
+      baker: "#f5e4bd",
+      goatherd: "#824040",
+      trader: "#658446",
+      servant: "#702c52",
       hand: "#ffc363",
       beggar: "#544575",
       farmer: "#de6321",
@@ -41,13 +61,15 @@ export function human(
     }[role],
     hems = role === "son" ? "#304079" : player ? "#242056" : "#8f411e",
     hair =
-      role === "farmer"
-        ? "#e4dbcb"
-        : player
-          ? "#b5a89f"
-          : role === "shepherd"
-            ? "#7d3a1f"
-            : "#332438";
+      role === "trader"
+        ? "#81786e"
+        : role === "farmer"
+          ? "#e4dbcb"
+          : player
+            ? "#b5a89f"
+            : role === "shepherd"
+              ? "#7d3a1f"
+              : "#332438";
   const staff = group(root);
   cyl(body, tunic, 0, 0.975, 0, 0.325, 0.463, 0.732, 11);
   cyl(body, hems, 0, 0.634, 0, 0.457, 0.475, 0.074, 11);
@@ -167,6 +189,11 @@ export function human(
     body,
     {
       king: "#ba3644",
+      weaver: "#57c9cd",
+      baker: "#ce6334",
+      goatherd: "#b72431",
+      trader: "#efa43d",
+      servant: "#a53b51",
       hand: "#bc4433",
       beggar: "#574b9d",
       farmer: "#ffae30",
@@ -267,13 +294,17 @@ export function human(
   } else {
     if (youth) ball(head, "#933f2f", 0, -0.149, 0.423, 0.064, 0.015, 0.036);
     const mantle =
-      role === "son"
-        ? "#3d4781"
-        : role === "shepherd"
-          ? "#348777"
-          : role === "king"
-            ? "#a41235"
-            : "#b64621";
+      role === "weaver"
+        ? "#047e9a"
+        : role === "goatherd"
+          ? "#611b39"
+          : role === "son"
+            ? "#3d4781"
+            : role === "shepherd"
+              ? "#348777"
+              : role === "king"
+                ? "#a41235"
+                : "#b64621";
     cyl(
       head,
       role === "king" ? "#f4ac37" : mantle,
@@ -285,7 +316,29 @@ export function human(
       0.076,
       14,
     );
-    if (role === "hand") {
+    if (role === "weaver") {
+      cyl(body, tunic, 0, 0.68, 0, 0.38, 0.51, 0.91, 11);
+      ball(head, hair, 0, 0.22, -0.46, 0.28);
+      ball(head, "#0995a2", 0, 0.33, -0.054, 0.481, 0.227, 0.446);
+      for (let s of [-1, 1])
+        ball(head, "#ffca4c", s * 0.385, -0.11, 0.136, 0.052);
+    }
+    if (role === "baker")
+      ball(head, "#ffefd0", 0, 0.32, -0.06, 0.49, 0.25, 0.49);
+    if (role === "goatherd") {
+      for (let s of [-1, 1])
+        ball(
+          head,
+          "#1d1321",
+          s * 0.147,
+          0.116,
+          0.429,
+          0.142,
+          0.04,
+          0.03,
+        ).rotation.z = s * 0.34;
+    }
+    if (role === "hand" || role === "trader") {
       cyl(head, "#cc802d", 0, 0.305, 0, 0.62, 0.64, 0.057, 14);
       cyl(head, "#eab054", 0, 0.422, 0, 0.24, 0.44, 0.24, 12);
       cyl(head, "#9b3e23", 0, 0.375, 0, 0.385, 0.43, 0.072, 12);

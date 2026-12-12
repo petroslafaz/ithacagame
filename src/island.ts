@@ -60,7 +60,16 @@ export function solid(x: number, z: number, w: number) {
   blocks.push([x, z, w]);
 }
 export function allowed(x: number, z: number) {
-  if (z > 6.4 || z < -16 || x > 18 || x < coast(z) + 0.42) return false;
+  if (z > 6.4 || z < -16 || x > 41.9 || x < coast(z) + 0.42) return false;
+  if (x >= 17.6) {
+    if (z > 1.35 || z < -10.1 || (x < 26.1 && z < -9.45)) return false;
+    if (
+      Math.hypot(x - 22.5, z + 7.98) < 2.03 ||
+      (x > 29.91 && x < 34.13 && z > -6.68 && z < -4.78)
+    )
+      return false;
+    if (x > 25.9 && x < 31.98 && z < -9.38) return false;
+  }
   if (x > 1 && x < 8.55 && z < -7.32) return false;
   if (x > 9.3 && x < 14.8 && z < -6.35 && z > -10.85) return false;
   if ((z > 2.5 && x > rim(z) + 0.4) || (x < rim(z) && z < -6.65)) return false;
