@@ -1,107 +1,137 @@
-import * as T from "three";
-import { dist } from "./navigation";
-import { top, height } from "./island";
+import { Vector3 } from "three";
 import { human } from "./actors";
-
-type Stop = [x: number, z: number, look: number, seconds: number];
-const chores: Stop[] = [
-  [7.78, -5.23, -0.42, 4],
-  [9.06, -6.04, 2.29, 3],
-  [6.83, -5.49, -1.32, 1],
-  [4.17, -6.18, -2.89, 3],
+import { dist } from "./navigation";
+import { top } from "./island";
+import type { Stage } from "./story";
+const chores = [
+  [7.78, -5.23],
+  [9.06, -6.04],
+  [6.83, -5.49],
+  [4.17, -6.18],
 ];
-const patrol: Stop[] = [
-  [16.2, -9.85, -1.13, 3],
-  [15.62, -5.27, -0.9, 1],
-  [11.48, -4.65, -1.62, 4],
-  [15.62, -5.27, 3, 2],
-];
-const watch: Stop[] = [
-  [10, -4.83, -1, 0],
-  [6.18, -4.55, -1, 0],
-  [4.45, -4.45, -0.78, 0],
-  [0.7, -0.7, -0.92, 1000],
-];
-function routine(
+function move(
   actor: ReturnType<typeof human>,
-  stops: Stop[],
-  speed: number,
+  x: number,
+  z: number,
+  max: number,
+  look: Vector3,
 ) {
-  let next = 1,
-    rest = 0,
-    look = 0;
   const p = actor.root.position;
+  const d = dist(p, { x, z }),
+    step = Math.min(max, d);
+  const target = d > 0.05 && max ? { x, z } : look;
+  actor.root.rotation.y = Math.atan2(target.x - p.x, target.z - p.z);
+  if (step) {
+    p.x += ((x - p.x) * step) / d;
+    p.z += ((z - p.z) * step) / d;
+  }
+  return step;
+}
+export function routines() {
+  const farmer = human("farmer"),
+    son = human("son"),
+    f = farmer.root.position,
+    s = son.root.position;
+  let chore = 0,
+    wait = 3;
   function reset() {
-    p.set(stops[0][0], top, stops[0][1]);
-    next = 1;
-    rest = stops[0][3];
-    actor.root.rotation.y = look = stops[0][2];
+    f.set(7.78, top, -5.23);
+    s.set(12, top, -4.55);
+    chore = 0;
+    wait = 3;
   }
   reset();
-  return {
-    reset,
-    change: (route: Stop[]) => {
-      stops = route;
-      next = 0;
-      rest = 0;
-    },
-    move(dt: number, face?: T.Vector3, pace = 1) {
-      let moved = 0;
-      if (face) look = Math.atan2(face.x - p.x, face.z - p.z);
-      else if (rest > 0) rest -= dt;
-      else {
-        const [x, z, angle, pause] = stops[next];
-        const d = dist(p, { x, z });
-        moved = Math.min(speed * pace * dt, d);
-        look = Math.atan2(x - p.x, z - p.z);
-        p.x += Math.sin(look) * moved;
-        p.z += Math.cos(look) * moved;
-        p.y = height(p.x, p.z);
-        if (d - moved < 0.001) {
-          look = angle;
-          rest = pause;
-          next = (next + 1) % stops.length;
-        }
-      }
-      const a = look - actor.root.rotation.y;
-      actor.root.rotation.y +=
-        Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-8 * dt));
-      return moved;
-    },
-  };
-}
-export function routines(farmer: ReturnType<typeof human>) {
-  const worker = routine(farmer, chores, 1.07);
-  const spy = human(false, true);
-  const scout = routine(spy, patrol, 1.39);
-  let watching = false;
-  return {
-    reset() {
-      worker.reset();
-      scout.change(patrol);
-      scout.reset();
-      watching = false;
-    },
-    update(
-      t: number,
-      dt: number,
-      hero: T.Vector3,
-      talking: boolean,
-      met: boolean,
-      approaching: boolean,
-      publicSignal: boolean,
+  function update(
+    t: number,
+    dt: number,
+    stage: Stage,
+    hero: Vector3,
+    speaker: string | undefined,
+    stay: boolean,
+    early: boolean,
+  ) {
+    const welcoming = stage === "welcome",
+      hug = stage === "embrace";
+    son.root.visible = [
+      "welcome",
+      "message",
+      "visit",
+      "reveal",
+      "embrace",
+      "return",
+      "end",
+    ].includes(stage);
+    const sonX = hug
+      ? hero.x + ((s.x - hero.x) / Math.max(0.01, dist(s, hero))) * 0.96
+      : early && stage === "message"
+        ? 9
+        : 7.42;
+    const sonZ = hug
+      ? hero.z + ((s.z - hero.z) / Math.max(0.01, dist(s, hero))) * 0.96
+      : -5.02;
+    son.pose(
+      t,
+      son.root.visible
+        ? move(son, sonX, sonZ, dt * 3.4, welcoming ? f : hero)
+        : 0,
+      dt,
+      speaker === "Telemachus",
+      welcoming,
+      hug,
+    );
+    let [x, z] = chores[chore],
+      speed = 1.06;
+    if (
+      stage === "dogs" ||
+      stage === "shore" ||
+      stage === "gifts" ||
+      stage === "disguise" ||
+      stage === "beggar" ||
+      stage === "smile"
     ) {
-      if (publicSignal !== watching) {
-        watching = publicSignal;
-        scout.change(watching ? watch : patrol);
+      if (wait > 0) {
+        wait -= dt;
+        speed = 0;
+      } else if (dist(f, { x, z }) < 0.05) {
+        chore = (chore + 1) % chores.length;
+        wait = 3;
       }
-      const d = dist(hero, farmer.root.position);
-      const moved = worker.move(
-        dt,
-        approaching || talking || d < 2.51 ? hero : undefined,
-      );
-      farmer.pose(t, moved, dt, talking, !met && d > 2.51 && d < 5.4);
-      spy.pose(t, scout.move(dt, undefined, watching ? 2.1 : 1), dt);
-    },
-  };
+    } else if (stage === "rescue") {
+      x = hero.x + 1.83;
+      z = hero.z - 0.55;
+      speed = 5;
+    } else if (["supper", "claim", "tale", "count", "mend"].includes(stage)) {
+      x = 8;
+      z = -5.68;
+      if (stay || dist(f, hero) < 1.38) speed = 0;
+    } else if (stage === "cloak" || stage === "voyage") {
+      x = 4.92;
+      z = -6.33;
+      speed = 3;
+    } else if (["visit", "reveal", "embrace"].includes(stage)) {
+      x = 18;
+      z = -4.8;
+      speed = 4.6;
+    } else {
+      x = 6.22;
+      z = -5.73;
+      speed = stage === "return" ? 6 : 3.25;
+    }
+    const moved = move(
+      farmer,
+      x,
+      z,
+      speed * dt,
+      welcoming || stage === "message" ? s : hero,
+    );
+    farmer.root.visible = f.x < 17.95;
+    farmer.pose(
+      t,
+      moved,
+      dt,
+      speaker === "Eumaeus",
+      stage === "rescue" || welcoming,
+    );
+  }
+  return { reset, update, farmer: f, son: s };
 }

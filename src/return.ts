@@ -13,7 +13,6 @@ import {
   clamp,
   type Point,
 } from "./art";
-import type { Signal } from "./story";
 
 export function homecoming() {
   const ship = group(scene),
@@ -99,14 +98,6 @@ export function homecoming() {
       ],
       0.034,
     );
-  const flag = group(scene, -4.69, 3.15, 0.03);
-  const cloth = new T.MeshBasicMaterial({ side: T.DoubleSide });
-  const shape = new T.PlaneGeometry(1.56, 0.87, 10, 1).translate(
-    -0.78,
-    -0.37,
-    0,
-  );
-  flag.add(new T.Mesh(shape, cloth));
   const shadow = shade(0, 0.02, 0, 2.87, 1.12, 0.47);
   ship.scale.setScalar(0.77);
   const son = group(ship, 2.08, 0.48, 0.1, 0.99);
@@ -137,21 +128,13 @@ export function homecoming() {
   const view = new T.Vector3(-6.6, 1.66, 0.52);
   return {
     view,
-    update(t: number, elapsed: number, signal: Signal | null) {
+    update(t: number, elapsed: number) {
       const visible = elapsed >= 0;
-      ship.visible = shadow.visible = flag.visible = visible;
+      ship.visible = shadow.visible = visible;
       if (!visible) return;
-      cloth.color.set(signal === "private" ? "#29ccff" : "#fff7da");
-      const v = shape.attributes.position;
-      for (let i = 0; i < v.count; i++) {
-        const u = v.getX(i);
-        v.setZ(i, -u * 0.11 * sin(t * 5 + u * 4));
-      }
-      v.needsUpdate = true;
       const f = 1 - (1 - clamp(elapsed / 4.1)) ** 3;
       ship.position.set(-17.8 + 7.32 * f, 0.055 * sin(t * 2), -1.12 + 0.85 * f);
-      ship.rotation.y =
-        -0.24 + 0.49 * f + (signal === "private" ? 0.19 : -0.33) * f;
+      ship.rotation.y = -0.24 + 0.49 * f + 0.19 * f;
       arm.rotation.z = 0.46 * sin(t * 4.2);
       ship.rotation.z = 0.025 * sin(t * 1.63);
       sail.rotation.y = 0.052 * sin(t * 1.42);

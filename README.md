@@ -2,29 +2,29 @@
 
 [Play Ithaca](https://petroslafaz.github.io/ithacagame/) in a phone or desktop browser.
 
-## Version 0.3 • A sail for Telemachus
+## Version 0.4 • Father and son
 
-Athena has news of Odysseus’s son. Meet her at Phorcys Bay, investigate the skiff and seek help at the farm. Eumaeus makes rounds between the house and pig pen. Keep an eye on the man in red.
+Odysseus wakes at Phorcys Bay and meets a young shepherd. Follow the path to Eumaeus’s farm and decide how much to tell an old friend. The chapter ends as father and son prepare for the palace.
 
-- Tap the objective under the location to walk to it, or explore freely. The dog and the boat can provide different ways to earn trust.
-- Decide whether to reveal your name to Eumaeus. Tap an answer or press 1 or 2. If he doubts you, return with evidence.
-- Raise your signal from the skiff. Look for the ship in the channel and check your journal. This chapter has two outcomes.
-- The chapter ends with the warning. The palace and persistent saves are outside this build.
+- Tap the objective under the location or the gold diamond to walk to an encounter. You can also explore on foot.
+- Tap an answer or press 1 or 2. Revealing your identity to Eumaeus early changes what he asks of you and how he introduces you to Telemachus.
+- Open the journal and select a completed episode under **Homer’s account** to compare the poem, the game’s interpretation and your choices.
+- Tap the sun or moon, or press T, to change the light. Pinch, scroll or press + and − to zoom.
+- Use **Return to the beach** in the pause menu to try a different path. Progress lasts for the current session.
 
-## Version 0.2 • Argos
+### Following Homer
 
-Tap the paw on the beach to whistle for Argos. Turn the sound on first to hear the whistle. Follow the steps up to Eumaeus together, or go alone to hear a different conversation. The pause menu lets you return to the beach and try both visits.
+The chapter adapts Books 13–16 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos’s encounter at the palace entrance in Book 17 falls outside this chapter.
 
-- Tap the sun or moon, or press T, to switch between daylight and dusk. This changes the lighting without advancing story time.
-- Pinch, use the scroll wheel or press + and − to zoom. Conversations automatically frame the speakers and restore the exploration view afterwards.
+For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. The other choices explore alternate events. Both routes lead to a private reunion with Telemachus. Athena warns him in Sparta and he avoids the ambush at sea.
 
 ## Play locally
 
 Use Node.js 22.12 or newer. Run `npm ci`, then `npm run dev` and open the local Vite URL in a WebGL 2 browser. For the production build, run `npm run build` followed by `npm run preview`. Serve the generated dist folder at the root of a web server.
 
 - Walk with WASD or the arrow keys. Click or tap a destination to walk there.
-- Click Eumaeus to approach him. Press E or tap a nearby action to interact.
-- Use J for the journal, M for ambient sound and Escape to close dialogue or pause.
+- Click the marked character to approach them. Press E or tap a nearby action to interact.
+- Use J for the journal, M for ambient sound and Escape to pause or resume.
 - Return to the beach from the pause menu to reset. Refreshing also resets progress.
 
 ## Test
@@ -33,7 +33,7 @@ Run `npm run test:story` to check the story transitions, then `npm run standalon
 
 Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
 
-Run `npm run test:argos` after `npm run standalone` for the encounter, lighting, portrait, landscape and pinch gesture checks. To test a deployed release, set `GAME_URL` to the release URL.
+Run `npm run test:controls` after `npm run standalone` for the encounter, lighting, portrait, landscape and pinch gesture checks. To test a deployed release, set `GAME_URL` to the release URL.
 
 ## Implementation
 

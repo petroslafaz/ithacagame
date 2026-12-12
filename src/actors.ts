@@ -16,7 +16,10 @@ import {
 } from "./art";
 import { top } from "./island";
 
-export function human(player = true, scout = false) {
+export function human(role: "king" | "beggar" | "farmer" | "shepherd" | "son") {
+  const player = role === "beggar",
+    youth = role === "son" || role === "shepherd";
+
   const root = group(scene),
     torso = group(root),
     body = group(torso),
@@ -26,9 +29,23 @@ export function human(player = true, scout = false) {
   const legs: ReturnType<typeof group>[] = [],
     arms: typeof legs = [];
   const skin = "#db7d42",
-    tunic = scout ? "#b91417" : player ? "#423880" : "#de6321",
-    hems = player ? "#242056" : "#a13917",
-    hair = scout ? "#321d26" : player ? "#332438" : "#e4dbcb";
+    tunic = {
+      king: "#932f40",
+      beggar: "#544575",
+      farmer: "#de6321",
+      son: "#ffebba",
+      shepherd: "#4ba692",
+    }[role],
+    hems = role === "son" ? "#304079" : player ? "#242056" : "#8f411e",
+    hair =
+      role === "farmer"
+        ? "#e4dbcb"
+        : player
+          ? "#b5a89f"
+          : role === "shepherd"
+            ? "#7d3a1f"
+            : "#332438";
+  const staff = group(root);
   cyl(body, tunic, 0, 0.975, 0, 0.325, 0.463, 0.732, 11);
   cyl(body, hems, 0, 0.634, 0, 0.457, 0.475, 0.074, 11);
   cyl(body, "#f9b456", 0, 0.685, 0, 0.453, 0.457, 0.024, 11);
@@ -90,25 +107,7 @@ export function human(player = true, scout = false) {
     );
     ball(arm, skin, s * 0.137, -0.43, reach, 0.122, 0.126, 0.12);
     stick(arm, tunic, [0, 0.02, 0], [s * 0.07, -0.211, 0.047], 0.175, 0.15);
-    if (player && s == 1) {
-      stick(
-        arm,
-        "#783c21",
-        [0.145, -1.303, 0.56],
-        [0.145, 0.176, 0.44],
-        0.043,
-        0.051,
-      );
-      stick(
-        arm,
-        "#874b26",
-        [0.145, 0.14, 0.44],
-        [0.187, 0.31, 0.482],
-        0.057,
-        0.062,
-      );
-      stick(arm, "#efac53", [0.145, 0.018, 0.45], [0.145, 0.102, 0.444], 0.057);
-    } else if (!player && !scout && s == -1) {
+    if (role === "farmer" && s === -1) {
       const p = group(arm, -0.15, -0.85, 0.23);
       cyl(p, "#9c542f", 0, 0, 0, 0.24, 0.192, 0.36);
       cyl(p, "#653219", 0, 0.182, 0, 0.196, 0.19, 0.012);
@@ -127,11 +126,49 @@ export function human(player = true, scout = false) {
       }
     }
     bake(arm, undefined, false);
+    if (s === 1 && (player || role === "shepherd")) {
+      arm.add(staff);
+      stick(
+        staff,
+        "#783c21",
+        [0.145, -1.303, 0.56],
+        [0.145, 0.176, 0.44],
+        0.043,
+        0.051,
+      );
+      stick(
+        staff,
+        "#874b26",
+        [0.145, 0.14, 0.44],
+        [0.187, 0.31, 0.482],
+        0.057,
+        0.062,
+      );
+      stick(
+        staff,
+        "#efac53",
+        [0.145, 0.018, 0.45],
+        [0.145, 0.102, 0.444],
+        0.057,
+      );
+      if (youth) {
+        stick(staff, "#874b26", [0.187, 0.31, 0.482], [0.28, 0.57, 0.48], 0.06);
+        stick(staff, "#874b26", [0.28, 0.57, 0.48], [0.5, 0.52, 0.48], 0.06);
+        stick(staff, "#874b26", [0.5, 0.52, 0.48], [0.53, 0.4, 0.48], 0.06);
+      }
+      bake(staff, undefined, false);
+    }
     arms.push(arm);
   }
   ball(
     body,
-    scout ? "#f13517" : player ? "#574b9d" : "#ffae30",
+    {
+      king: "#ba3644",
+      beggar: "#574b9d",
+      farmer: "#ffae30",
+      shepherd: "#f1c47c",
+      son: "#405193",
+    }[role],
     0,
     1.432,
     0.014,
@@ -142,14 +179,14 @@ export function human(player = true, scout = false) {
   ball(body, "#f9c154", -0.285, 1.456, 0.368, 0.093);
   ball(head, hair, 0, 0.03, -0.053, 0.446, 0.472, 0.427);
   ball(head, skin, 0, -0.015, 0.093, 0.381, 0.403, 0.358);
-  ball(head, hair, 0, -0.242, 0.215, 0.379, 0.337, 0.302);
+  if (!youth) ball(head, hair, 0, -0.242, 0.215, 0.379, 0.337, 0.302);
   for (let s of [-1, 1]) {
     ball(head, skin, s * 0.372, -0.006, 0.09, 0.086, 0.124, 0.079);
     ball(head, "#211828", s * 0.157, 0.034, 0.41, 0.037, 0.065, 0.033);
     ball(head, "#fff3c5", s * 0.16, 0.06, 0.436, 0.011);
     ball(
       head,
-      player || scout ? hair : "#817060",
+      role !== "farmer" ? hair : "#817060",
       s * 0.161,
       0.127,
       0.399,
@@ -157,9 +194,10 @@ export function human(player = true, scout = false) {
       0.044,
       0.039,
     ).rotation.z = 0.16 * s;
+    if (youth) continue;
     ball(
       head,
-      player || scout ? "#271c29" : "#ffedcb",
+      role === "king" ? "#271c29" : "#ffedcb",
       s * 0.088,
       -0.154,
       0.497,
@@ -222,11 +260,40 @@ export function human(player = true, scout = false) {
         ],
         0.012,
       );
-  } else cyl(head, "#b64621", 0, 0.21, 0, 0.443, 0.45, 0.108, 14);
-  if (scout) {
-    ball(body, "#a4121d", 0, 0.95, -0.334, 0.47, 0.73, 0.205);
-    cyl(head, "#e89934", 0, 0.22, 0, 0.45, 0.454, 0.058, 14);
+  } else {
+    if (youth) ball(head, "#933f2f", 0, -0.149, 0.423, 0.064, 0.015, 0.036);
+    const mantle =
+      role === "son"
+        ? "#3d4781"
+        : role === "shepherd"
+          ? "#348777"
+          : role === "king"
+            ? "#a41235"
+            : "#b64621";
+    cyl(
+      head,
+      role === "king" ? "#f4ac37" : mantle,
+      0,
+      0.225,
+      0,
+      0.455,
+      0.461,
+      0.076,
+      14,
+    );
+    if (role !== "farmer") {
+      ball(body, mantle, 0, 0.95, -0.334, 0.47, 0.73, 0.205);
+      stick(body, mantle, [0.33, 1.43, 0.18], [-0.28, 1.05, 0.28], 0.118);
+      ball(body, "#ffcc5f", 0.25, 1.41, 0.391, 0.09);
+    }
+    if (youth) root.scale.setScalar(role === "son" ? 0.94 : 0.88);
   }
+  const dropped = group(root, 0.78, 0.079, 0);
+  if (player) {
+    stick(dropped, "#773c21", [0, 0, -0.8], [0, 0, 0.8], 0.05);
+    stick(dropped, "#efac53", [0, 0, 0.48], [0, 0, 0.59], 0.058);
+  }
+  if (player) bake(dropped, undefined, false);
   bake(body, undefined, false);
   bake(head, undefined, false);
   const shadow = shade(0, 0, 0, 0.68, 0.51, 0.55);
@@ -239,6 +306,8 @@ export function human(player = true, scout = false) {
     dt: number,
     talking = false,
     greeting = false,
+    crouch = false,
+    hug = false,
   ) {
     const ease = 1 - Math.exp(-dt * 14);
     gait += moving * 3.44;
@@ -272,6 +341,24 @@ export function human(player = true, scout = false) {
     if (greeting) {
       const wave = 0.5 + 0.5 * sin(t * 2);
       arms[1].rotation.z += wave * (2.25 + 0.24 * sin(t * 10));
+    }
+    shadow.visible = root.visible;
+    dropped.visible = crouch;
+    staff.visible = !crouch;
+    if (crouch) {
+      torso.position.y -= 0.44;
+      torso.rotation.x = 0.32;
+      for (const leg of legs) {
+        leg.position.y -= 0.44;
+        leg.rotation.x = -1.21;
+      }
+    }
+    if (hug) {
+      arms[0].rotation.x = arms[1].rotation.x = -1.02;
+      arms[0].rotation.z = -0.42;
+      arms[1].rotation.z = 0.42;
+      head.rotation.y = 0.65;
+      torso.rotation.x = -0.06;
     }
     shadow.position.copy(root.position);
     shadow.position.y += 0.025;

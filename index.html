@@ -11,6 +11,7 @@
     <link rel="icon" href="data:," />
   </head>
   <body>
+    <div id="mist"></div>
     <div id="vignette"></div>
     <header>
       <button
@@ -72,7 +73,7 @@
         <path d="M12 1 20 12 12 23 4 12Z" />
         <path fill="currentColor" d="m12 8 3 4-3 4-3-4Z" />
       </svg>
-      <span id="objective">Meet Athena</span>
+      <span id="objective">Ask the shepherd</span>
     </button>
     <nav>
       <button
@@ -98,17 +99,7 @@
         </svg>
       </button>
     </nav>
-    <button id="hound" hidden aria-label="Approach the old hound">
-      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
-        <g fill="currentColor" stroke="none">
-          <ellipse cx="8.6" cy="5.5" rx="2.1" ry="3" />
-          <ellipse cx="15.4" cy="5.5" rx="2.1" ry="3" />
-          <ellipse cx="3.9" cy="10.5" rx="2" ry="2.8" />
-          <ellipse cx="20.1" cy="10.5" rx="2" ry="2.8" />
-          <path d="M12 10c-3 0-7 5-7 8 0 4 5 2 7 2s7 2 7-2c0-3-4-8-7-8" />
-        </g>
-      </svg>
-    </button>
+    <button id="marker" hidden aria-label="Approach objective">◆</button>
     <div id="hint" class="pill">
       <span class="keys"
         ><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span
@@ -137,21 +128,15 @@
         <h3 id="episode"></h3>
         <div id="identity"></div>
         <p id="story"></p>
-        <ol>
-          <li>Land at Phorcys Bay</li>
-          <li>Climb the limestone steps</li>
-          <li>Speak with Eumaeus</li>
-          <li>Whistle to the hound on the shore</li>
-          <li>Visit Eumaeus with Argos</li>
-          <li>Hear Athena’s warning</li>
-          <li>Find the suitors’ orders</li>
-          <li>Get the signal from Eumaeus</li>
-          <li>Warn Telemachus</li>
-        </ol>
+        <h3 class="account">Homer’s account</h3>
+        <p id="locked">
+          Finish an episode to compare your journey with the poem.
+        </p>
+        <div id="entries"></div>
       </section>
       <section id="menu">
         <h2>Paused</h2>
-        <small>VERSION 0.3</small>
+        <small>VERSION 0.4</small>
         <p>
           Walk with WASD or the arrow keys, or choose a spot on the ground. Tap
           the objective to walk there. Press E or tap a prompt to interact.

@@ -27,7 +27,10 @@ try {
   async function check(name) {
     console.log(name, await page.locator("body").innerText());
     if (process.env.SHOTS)
-      await page.screenshot({ path: "/tmp/v2-" + name + ".jpg", quality: 95 });
+      await page.screenshot({
+        path: "/tmp/controls-" + name + ".jpg",
+        quality: 95,
+      });
   }
   await page.waitForSelector("canvas");
   await page.waitForTimeout(800);
@@ -37,40 +40,11 @@ try {
   assert.equal(await page.getAttribute("#sky", "aria-pressed"), "true");
   await page.waitForTimeout(1400);
   await check("dusk");
-  await page.tap("#hound", { timeout: 6000 });
-  await page.waitForSelector("#speech");
-  await page.waitForTimeout(1000);
-  await check("dog");
-  assert.match(await page.textContent("#line"), /Argos/);
-  await page.tap("#next");
-  await page.tap("#next");
-  await page.waitForTimeout(1400);
-  await check("follow");
-  await page.touchscreen.tap(558, 116);
-  await page.waitForFunction(
-    () => document.querySelector("#place").innerText.includes("Farm"),
-    null,
-    { timeout: 16000 },
-  );
-  await page.waitForTimeout(1300);
-  await check("arrival");
-  if (!(await page.isVisible("#speech")))
-    await page.tap("#action", { timeout: 6000 });
-  await page.waitForTimeout(1100);
-  await check("farm");
-  assert.match(await page.textContent("#line"), /Argos/);
-  for (let i = 0; i < 3; i++) await page.tap("#next");
-  await page.tap("#journal");
-  assert.equal(await page.locator(".done").count(), 5);
-  await page.tap("#close");
-  await page.tap("#pause");
-  await page.tap("#restart");
-  await page.tap("#sky");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(1400);
   await check("portrait");
-  assert(await page.isVisible("#hound"));
-  const before = await page.locator("#hound").boundingBox();
+  assert(await page.isVisible("#marker"));
+  const before = await page.locator("#marker").boundingBox();
   const session = await page.context().newCDPSession(page);
   const gesture = (type, span) =>
     session.send("Input.dispatchTouchEvent", {
@@ -86,10 +60,10 @@ try {
   await gesture("touchMove", 80);
   await gesture("touchEnd", 0);
   await page.waitForTimeout(900);
-  const after = await page.locator("#hound").boundingBox();
+  const after = await page.locator("#marker").boundingBox();
   assert(
-    after && before && after.x > before.x + 18,
-    "Pinch should bring the hound closer without moving the player",
+    after && before && after.x < before.x - 18,
+    "Pinch should bring the shepherd closer without moving the player",
   );
   await check("zoom");
   assert.deepEqual(errors, []);

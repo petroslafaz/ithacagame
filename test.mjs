@@ -29,40 +29,25 @@ try {
   };
   await page.waitForTimeout(750);
   await shot("beach-final");
-  // Tap beside Eumaeus so the walk and the conversation are separate actions.
-  await page.touchscreen.tap(576, 121);
-  await page.waitForFunction(() =>
-    document.querySelector("#place").innerText.includes("Farm"),
-  );
-  await page.locator("#action").filter({ hasText: "Talk to Eumaeus" }).tap();
-  assert.equal(await page.textContent("#speaker"), "Eumaeus");
-  await page.waitForTimeout(850);
-  await shot("farm-final");
-  for (let i = 0; i < 3; i++) await page.tap("#next");
+  await page.tap("#marker");
+  await page.waitForSelector("#speech");
+  assert.equal(await page.textContent("#speaker"), "Odysseus");
+  await page.tap("#next");
+  assert.equal(await page.textContent("#speaker"), "Shepherd");
   await page.tap("#journal");
-  assert.equal(await page.locator(".done").count(), 3);
+  assert.equal(await page.locator("summary").count(), 0);
   await page.tap("#close");
   await page.tap("#pause");
   await page.tap("#restart");
-  await page.waitForFunction(() =>
-    document.querySelector("#place").innerText.includes("Bay"),
-  );
   await page.setViewportSize({ width: 1210, height: 736 });
   await page.keyboard.down("w");
-  await page.waitForFunction(() =>
-    document.querySelector("#place").innerText.includes("Farm"),
-  );
+  await page.waitForSelector("#speech");
   await page.keyboard.up("w");
-  await page.keyboard.down("ArrowRight");
-  await page.waitForFunction(
-    () =>
-      document.querySelector("#action").innerText.includes("Talk") &&
-      !document.querySelector("#action").hidden,
-  );
-  await page.keyboard.up("ArrowRight");
+  assert.match(await page.textContent("#line"), /business on the shore/);
   await page.keyboard.press("e");
-  assert.equal(await page.textContent("#speaker"), "Eumaeus");
   await page.keyboard.press("Escape");
+  await page.waitForSelector("#menu");
+  await page.tap("#restart");
   await page.keyboard.press("m");
   assert.equal(await page.getAttribute("#audio", "aria-pressed"), "true");
   await page.setViewportSize({ width: 390, height: 844 });

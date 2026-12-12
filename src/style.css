@@ -349,7 +349,7 @@ aside p {
 #sky[aria-pressed="true"] .sun {
   color: #dfe8ff;
 }
-#hound {
+#marker {
   position: fixed;
   left: 0;
   top: 0;
@@ -364,11 +364,11 @@ aside p {
   display: grid;
   place-items: center;
 }
-#hound svg {
+#marker svg {
   width: 19px;
   height: 19px;
 }
-#hound:after {
+#marker:after {
   content: "";
   position: absolute;
   bottom: -5px;
@@ -376,17 +376,17 @@ aside p {
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
 }
-#hound:before {
+#marker:before {
   content: "";
   position: absolute;
   inset: -6px;
 }
 @media (max-height: 500px) {
-  #hound {
+  #marker {
     width: 26px;
     height: 26px;
   }
-  #hound svg {
+  #marker svg {
     width: 16px;
     height: 16px;
   }
@@ -400,7 +400,7 @@ aside p {
   height: auto;
   stroke-width: 1.65;
 }
-#hound {
+#marker {
   transition: none;
 }
 @media (max-width: 360px) {
@@ -515,22 +515,47 @@ dialog {
   dialog:has(#notes:not([hidden])) {
     width: min(700px, 93vw);
   }
-  #notes:not([hidden]) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 24px;
-    align-content: start;
-    grid-template-rows: auto auto auto 1fr;
-  }
-  #notes h2 {
-    margin-bottom: 12px;
-  }
-  #notes ol {
-    grid-column: 2;
-    grid-row: 1/5;
-    margin-top: 0;
-  }
-  #notes p {
-    margin-bottom: 0;
-  }
+}
+#mist {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#c9eefacc, transparent 54%, #d7fff928);
+}
+#notes p {
+  font-size: 15px;
+}
+.account {
+  padding-top: 14px;
+  border-top: 1px solid #d1ad6261;
+  margin-top: 18px;
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding: 14px 0;
+}
+details {
+  border-bottom: 1px solid #d1ad6252;
+}
+details strong {
+  display: block;
+  color: #abebde;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+#choices button:disabled {
+  opacity: 0.62;
+}
+#panel {
+  overflow-y: auto;
+}
+#close {
+  position: sticky;
+  float: right;
+  top: 0;
+  line-height: 1.1;
+  width: 32px;
+  background: #142f40;
+  border-radius: 50%;
 }

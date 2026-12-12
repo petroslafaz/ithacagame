@@ -1,58 +1,51 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  freshChapter,
-  goal,
-  decide,
-  goddess,
-  swineherd,
-  skiffLines,
-} from "./src/story.ts";
-
-test("The farm is accessible before the warning", () => {
-  const chapter = freshChapter();
-  assert.equal(swineherd(chapter, false, []).decision, undefined);
-  assert.equal(goal(chapter, false).id, 5);
-  skiffLines(chapter);
-  assert.equal(swineherd(chapter, false, []).decision, true);
-});
-test("Athena, then Argos, can earn the private signal without searching the boat", () => {
-  const c = freshChapter();
-  goddess(c);
-  decide(c, true, true);
-  assert.equal(c.orders, false);
-  assert.equal(c.signal, "private");
-  skiffLines(c);
-  assert.equal(c.sent, true);
-  assert.equal(goal(c, true).id, -1);
-});
-test("The orders or Argos can resolve an unsupported claim", () => {
-  for (const dog of [true, false]) {
-    const c = freshChapter();
-    goddess(c);
-    decide(c, true, false);
-    assert.equal(c.named, true);
-    assert.equal(c.signal, null);
-    assert.equal(goal(c, false).id, 1);
-    if (!dog) skiffLines(c);
-    assert.equal(goal(c, dog).id, 0);
-    swineherd(c, dog, []);
-    assert.equal(c.signal, "private");
-    assert.equal(goal(c, dog).id, 1);
+import { account, advance, episode, freshChapter } from "./src/story.ts";
+for (const called of [false, true])
+  for (const early of [false, true]) {
+    const state = freshChapter();
+    assert.deepEqual(account(state), []);
+    const path = [];
+    for (let n = 0; n < 30 && state.stage !== "end"; n++) {
+      path.push(state.stage);
+      const current = episode(state);
+      assert(current.lines.length);
+      assert.equal(account(state).length, current.book - 13);
+      if (current.choices) {
+        const copy = { ...state };
+        advance(state);
+        assert.deepEqual(state, copy);
+        advance(state, state.stage === "dogs" ? called : early);
+      } else advance(state);
+    }
+    assert.equal(state.stage, "end");
+    assert.deepEqual(path, [
+      "shore",
+      "smile",
+      "gifts",
+      "disguise",
+      "beggar",
+      "dogs",
+      "rescue",
+      "supper",
+      ...(early ? ["claim", "count", "mend"] : ["tale"]),
+      "cloak",
+      "voyage",
+      "welcome",
+      "message",
+      "visit",
+      "reveal",
+      "embrace",
+      "return",
+    ]);
+    assert.deepEqual(
+      account(state).map((b) => b.alternate),
+      [false, called || early, false, early],
+    );
+    assert.equal(state.called, called);
+    assert.equal(state.revealed, early);
+    advance(state);
+    assert.equal(state.stage, "end");
   }
-});
-test("A public warning keeps the name secret, even on a return visit", () => {
-  const c = freshChapter();
-  goddess(c);
-  decide(c, false, true);
-  swineherd(c, true, []);
-  assert.equal(c.named, false);
-  assert.equal(c.sent, false);
-  skiffLines(c);
-  const final = { ...c };
-  goddess(c);
-  swineherd(c, false, []);
-  skiffLines(c);
-  assert.equal(c.signal, "public");
-  assert.deepEqual(c, final);
-});
+console.log(
+  "Four paths passed, including episode unlocks and alternate histories",
+);

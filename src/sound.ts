@@ -67,15 +67,15 @@ export function distanceToSea(x: number) {
     );
 }
 
-// The same two notes each time Odysseus calls Argos.
-export function whistle() {
+export function bark() {
   if (!enabled) return;
   for (let i = 0; i < 2; i++) {
     const o = ctx.createOscillator(),
       gain = ctx.createGain(),
       t = ctx.currentTime + 0.24 * i;
-    o.frequency.setValueAtTime(i ? 1150 : 980, t);
-    o.frequency.exponentialRampToValueAtTime(i ? 865 : 1300, t + 0.16);
+    o.type = "triangle";
+    o.frequency.setValueAtTime(i ? 340 : 260, t);
+    o.frequency.exponentialRampToValueAtTime(i ? 132 : 99, t + 0.16);
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(0.071, t + 0.04);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);

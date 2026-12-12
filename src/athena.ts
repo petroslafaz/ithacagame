@@ -116,16 +116,20 @@ export function athena() {
   const spark = new T.OctahedronGeometry(0.034),
     mat = new T.MeshBasicMaterial({ color: "#ffed8b" });
   for (let i = 0; i < 17; i++) dust.add(new T.Mesh(spark, mat));
-  let vanishedAt = 0;
+  let vanishedAt = -5;
   return {
     root,
     update(t: number, hero: T.Vector3, speaking: boolean, departed: boolean) {
       if (!departed) vanishedAt = t;
+      if (t < vanishedAt) vanishedAt = -5;
+      shadow.position.copy(root.position);
+      shadow.position.y += 0.024;
+      dust.position.copy(root.position);
       const flight = Math.min(1, (t - vanishedAt) / 1.58);
       shadow.visible = root.visible = !departed;
       dust.visible = flight < 1;
       if (!dust.visible) return;
-      dust.position.y = flight * 3;
+      dust.position.y += flight * 3;
       dust.scale.setScalar(1 + flight * 2.5);
       mat.transparent = true;
       mat.opacity = 1 - flight;
@@ -133,7 +137,10 @@ export function athena() {
         hero.x - root.position.x,
         hero.z - root.position.z,
       );
-      root.rotation.y = 0.58 + T.MathUtils.clamp(yaw - 0.58, -0.28, 0.55);
+      root.rotation.y =
+        root.position.y > 0
+          ? yaw
+          : 0.58 + T.MathUtils.clamp(yaw - 0.58, -0.28, 0.55);
       head.rotation.y = 0.09 * sin(1.9 * t);
       head.rotation.x = speaking ? 0.09 * sin(t * 7) : -0.03;
       owl.rotation.y = 0.81 * sin(1.61 * t);
