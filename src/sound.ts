@@ -140,3 +140,31 @@ export function bronze() {
     ring.stop(now + decay);
   }
 }
+
+export function thunder() {
+  if (!enabled) return;
+  const noise = ctx.createBuffer(
+    1,
+    Math.round(ctx.sampleRate * 2.25),
+    ctx.sampleRate,
+  );
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(),
+    low = ctx.createBiquadFilter(),
+    gain = ctx.createGain(),
+    t = ctx.currentTime;
+  src.buffer = noise;
+  low.type = "lowpass";
+  low.frequency.setValueAtTime(540, t);
+  low.frequency.exponentialRampToValueAtTime(114, t + 0.64);
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(0.45, t + 0.046);
+  gain.gain.linearRampToValueAtTime(0.16, t + 0.26);
+  gain.gain.linearRampToValueAtTime(0.39, t + 0.5);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+  src.connect(low);
+  low.connect(gain);
+  gain.connect(vol);
+  src.start();
+}

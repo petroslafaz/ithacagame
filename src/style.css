@@ -686,7 +686,8 @@ details strong {
     padding: 0 0 4px;
   }
 }
-#enterNight,
+#enterMorning,
+#enterMorning[hidden] + #enterNight,
 #enterNight[hidden] + #enterPalace,
 #enterPalace[hidden] + #depart {
   display: block;
@@ -694,7 +695,8 @@ details strong {
   color: #173442;
   margin: 6px auto 12px;
 }
-#enterNight:hover,
+#enterMorning:hover,
+#enterMorning[hidden] + #enterNight:hover,
 #enterNight[hidden] + #enterPalace:hover,
 #enterPalace[hidden] + #depart:hover {
   background: #ffebbf;
@@ -737,4 +739,15 @@ details strong {
 #fpsToggle[aria-pressed="true"] {
   background: #1e5855;
   color: #ffe1a5;
+}
+#routes button[data-id="olives"],
+.spot[data-id="olives"] {
+  background: #095c84;
+}
+#routes button[data-id="arcade"],
+.spot[data-id="arcade"] {
+  background: #9a342a;
+}
+#routes button[data-id="banquet"] {
+  background: #1e5855;
 }

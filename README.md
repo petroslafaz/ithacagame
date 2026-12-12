@@ -1,8 +1,19 @@
 # Ithaca
 
-[Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.8) in a phone or desktop browser.
+[Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.9) in a phone or desktop browser.
 
-## Version 0.8 • The scar
+## Version 0.9 • Signs at dawn
+
+The last miller is still grinding grain. Philoetius has brought a heifer across from the mainland. In the arcade, the suitors are talking about your son.
+
+- Choose **Continue to dawn** in the nightfall journal, or use **Resume journey** to load your latest checkpoint, including v0.8 saves in the same browser.
+- **Pause → Start at dawn** jumps to the new chapter. Without a completed interview the shortcut tells the Cretan tale and keeps your name secret. Starting or replaying a chapter replaces the current checkpoint.
+- Your nightfall ending affects time, supplies, suspicion and your son’s trust. You usually have three errands before the feast. Walking costs no time. Listen at the arcade before you finish the second errand.
+- At the mill, work for barley or listen for an omen. With barley, approach the heifer and choose **Take the lead**. Walk through either tiled lane or select it from **Options**. The first crossing counts, even if you turn back. Blue gives privacy. Red lets you hear the plot and puts you in full view.
+- At the portico, decide how to respond to Ctesippus and whether to accompany Theoclymenus. Seven endings lead up to the contest. **Replay the morning** keeps your nightfall ending.
+- The live frame rate is still available under **Pause → Show frame rate**, or press **F**.
+
+## The scar
 
 The feast is over. Penelope wants proof that you met her husband. The old nurse remembers more than you’d like.
 
@@ -45,9 +56,9 @@ Odysseus wakes at Phorcys Bay. Find the swineherd, decide whom to trust and prep
 
 ### Following Homer
 
-The game adapts Books 13–16 and parts of Books 17 and 19 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos appears only at the palace entrance in Book 17. He can lower his ears and wag his tail but cannot stand. His death after recognising Odysseus is fixed.
+The game adapts Books 13–16 and parts of Books 17, 19 and 20 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos appears only at the palace entrance in Book 17. He can lower his ears and wag his tail but cannot stand. His death after recognising Odysseus is fixed.
 
-For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. Keep your name private until Athena urges you to reveal yourself to your son. At the fountain, endure the insult and head to the main gate with Eumaeus. Enter over the ash threshold, beg at the tables, face Antinous and ask Eumaeus to arrange a meeting after dark. At night, speak as Aethon of Crete, describe the hound and spotted fawn, ask the nurse for silence and trust the dream. The game skips Book 18 and softens the way Odysseus silences the nurse. Penelope’s recognition comes in Book 23 in Homer. The farmhand, errands, market characters, action limits, private messages and alternate routes are inventions. The poem’s events and alternate choices are compared in the journal after each episode.
+For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. Keep your name private until Athena urges you to reveal yourself to your son. At the fountain, endure the insult and head to the main gate with Eumaeus. Enter over the ash threshold, beg at the tables, face Antinous and ask Eumaeus to arrange a meeting after dark. At night, speak as Aethon of Crete, describe the hound and spotted fawn, ask the nurse for silence and trust the dream. In the morning, listen to the miller, promise Philoetius the king will return, stay silent at the feast and let the seer leave alone. The heifer escort and coloured lanes are invented. The game skips Book 18 and softens the way Odysseus silences the nurse. Penelope’s recognition comes in Book 23 in Homer. The farmhand, errands, market characters, action limits, private messages and alternate routes are inventions. The poem’s events and alternate choices are compared in the journal after each episode.
 
 ## Play locally
 
@@ -67,6 +78,8 @@ Run `npm run test:village` after building the standalone game to check the kitch
 Run `npm run test:palace` after building the standalone game to check the main hall and service passage, replay and reload in landscape and portrait. Use `LEGACY=1 npm run test:palace` to enter with a v0.6 village save.
 
 Run `npm run test:night` for the interview, reload, portrait replay and FPS toggle. Use `LEGACY=1 npm run test:night` to continue from a v0.7 checkpoint.
+
+Run `npm run test:morning` after the standalone build to test both lanes, a reload at the gate and a portrait replay. Use `LEGACY=1` to restore a v0.8 ending or `POEM=1` to check the route closest to Book 20.
 
 Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
 

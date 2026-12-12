@@ -399,3 +399,123 @@ for (const p of [homer, hurried, serving, exposed, chance])
   exploreNight(audienceState(p));
 assert.deepEqual([...endings19].sort(), Object.keys(outcomes19).sort());
 console.log("All six nightfall endings reached across", paths, "paths");
+
+import {
+  morningState,
+  choices20,
+  crossLane,
+  decide20,
+  advance20,
+  account20,
+  results20,
+  scene20,
+} from "./src/morning.ts";
+const mornings = [
+  atDawn,
+  interview19(serving, [], true, true, false, true),
+  interview19(serving, [], true),
+  interview19(serving, [], false, false),
+  interview19(homer, [], true),
+  interview19(chance, ["maid"], true),
+].map(morningState);
+assert.deepEqual(
+  mornings.map((m) => m.from),
+  ["dawn", "delay", "pact", "doubt", "exposed", "divided"],
+);
+assert.equal(mornings[1].left, 4);
+assert(mornings[2].grain);
+assert(mornings[4].exposed);
+assert(!mornings[5].son);
+const testDawn = structuredClone(mornings[0]);
+assert(decide20(testDawn, "heifer"));
+assert.deepEqual(testDawn, mornings[0]);
+assert.equal(decide20(testDawn, "heir", true), null);
+assert.equal(decide20(testDawn, "mill").length, 2);
+assert(decide20(testDawn, "heifer"));
+assert.equal(testDawn.stage, "lead");
+assert.equal(decide20(testDawn, "banquet"), null);
+assert.equal(crossLane(testDawn, 28.4, -111), false);
+assert.equal(crossLane(testDawn, 33, -112.2), false);
+function settle(lead, x, reveal = true) {
+  const m = structuredClone(lead);
+  assert(crossLane(m, x, -112.2));
+  assert.equal(crossLane(m, 28.4, -112.3), false);
+  assert.equal(scene20(m).target, "fold");
+  advance20(m, reveal);
+  return m;
+}
+function dine(source, protest = false, walkOut = false) {
+  const m = structuredClone(source);
+  assert(decide20(m, "banquet"));
+  assert(scene20(m).automatic);
+  advance20(m, protest);
+  assert.equal(scene20(m).target, "seer");
+  advance20(m, walkOut);
+  assert.equal(m.stage, "end");
+  assert.deepEqual(choices20(m), []);
+  return m;
+}
+const blueLane = settle(testDawn, 28.4),
+  redLane = settle(testDawn, 38.4);
+assert(blueLane.recognised && !blueLane.exposed && !blueLane.plot);
+assert(redLane.recognised && redLane.plot && redLane.exposed);
+assert.equal(dine(blueLane).ending, "oath");
+assert.equal(dine(redLane).ending, "watched");
+assert.equal(dine(blueLane, false, true).ending, "witness");
+assert.equal(dine(redLane, false, true).ending, "outside");
+assert(!choices20(blueLane).some((o) => o.id === "listeners"));
+assert(decide20(redLane, "heir"));
+assert(!redLane.exposed);
+const divided = structuredClone(mornings[5]);
+assert.equal(dine(divided).ending, "stranger");
+assert(decide20(divided, "listeners"));
+assert(decide20(divided, "heir"));
+assert(divided.son);
+const poem = structuredClone(mornings[0]);
+assert(decide20(poem, "drover"));
+assert.equal(dine(poem).ending, "omen");
+assert(!account20(dine(poem)).alternate);
+assert.equal(dine(poem, true).ending, "watched");
+const sign20 = structuredClone(mornings[0]);
+assert(decide20(sign20, "mill", true));
+assert(sign20.prayer && !sign20.grain);
+assert(decide20(sign20, "drover"));
+assert.equal(dine(sign20, true).ending, "omen");
+assert(!account20(dine(sign20)).alternate);
+const dawnResults = new Set();
+let morningPaths = 0;
+function exploreDawn(m) {
+  if (m.ending) {
+    assert(m.ending in results20);
+    assert(m.left >= 0);
+    dawnResults.add(m.ending);
+    morningPaths++;
+    return;
+  }
+  if (m.stage === "yard") {
+    const actions = choices20(m);
+    assert(actions.some((o) => o.id === "banquet"));
+    if (!m.left) assert.equal(actions.length, 1);
+    for (const o of actions) {
+      if (o.id === "heifer" && !m.grain) continue;
+      for (const second of o.second ? [true, false] : [false]) {
+        const b = structuredClone(m);
+        assert(decide20(b, o.id, second));
+        exploreDawn(b);
+      }
+    }
+  } else if (m.stage === "lead") {
+    for (const x of [28.4, 38.4])
+      for (const reveal of [true, false]) exploreDawn(settle(m, x, reveal));
+  } else {
+    assert(scene20(m).choices);
+    for (const second of [true, false]) {
+      const b = structuredClone(m);
+      advance20(b, second);
+      exploreDawn(b);
+    }
+  }
+}
+mornings.forEach(exploreDawn);
+assert.deepEqual([...dawnResults].sort(), Object.keys(results20).sort());
+console.log("All seven morning endings reached across", morningPaths, "paths");

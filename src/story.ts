@@ -1,3 +1,4 @@
+import type { Morning, Place20 } from "./morning.ts";
 import type { Audience, Place19 } from "./audience.ts";
 import type { Palace, Station } from "./palace.ts";
 import type { Village, Place } from "./village.ts";
@@ -14,6 +15,7 @@ export type Line = [speaker: string, words: string];
 export type Target =
   | Place
   | Station
+  | Place20
   | Place19
   | "shepherd"
   | "goddess"
@@ -45,6 +47,7 @@ export type Chapter = Farm & {
   village?: Village;
   palace?: Palace;
   audience?: Audience;
+  morning?: Morning;
 };
 export function freshChapter(): Chapter {
   return { ...farmState(), stage: "shore", called: false };
