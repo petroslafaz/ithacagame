@@ -1,3 +1,13 @@
+import {
+  options,
+  resolve,
+  watch,
+  impressions,
+  endings,
+  type Opportunity,
+  type Action,
+} from "./farm";
+import { farmProps } from "./props";
 import { athena } from "./athena";
 import { homecoming } from "./return";
 import { routines } from "./routines";
@@ -8,6 +18,8 @@ import {
   account,
   type Line,
   type Target,
+  type Chapter,
+  type Episode,
 } from "./story";
 import { hounds } from "./hounds";
 import { offering } from "./gifts";
@@ -77,7 +89,8 @@ const prints = footsteps(),
   guide = athena(),
   ship = homecoming(),
   villagers = routines(),
-  gifts = offering();
+  gifts = offering(),
+  props = farmProps();
 let chapter = freshChapter(),
   task = episode(chapter),
   script: Line[] = [],
@@ -106,6 +119,11 @@ const points: Record<Target, T.Vector3> = {
   house: new T.Vector3(3.44, top, -7.24),
   sea: ship.view,
   son: villagers.son,
+  grove: new T.Vector3(9, top, -1.34),
+  rest: new T.Vector3(3.44, top, -7.24),
+  hearth: new T.Vector3(6.15, top, -7.17),
+  shoreline: new T.Vector3(9.26, top, -4.42),
+  rope: gifts.spot,
   visitor: new T.Vector3(3.86, top, -5.44),
 };
 const boat = new T.Vector3(-3.8, 0, -0.38);
@@ -126,12 +144,187 @@ const scenery: [T.Vector3, string, string][] = [
     "He keeps the pen in good repair. Whom does he expect to come home?",
   ],
 ];
+let available: Opportunity[] = [],
+  selected: Opportunity | undefined;
+const free = () => chapter.stage === "farm";
+const nearAction = () =>
+  available
+    .filter((o) => near(points[o.id]))
+    .sort((a, b) => dist(points[a.id], pos) - dist(points[b.id], pos))[0];
+const badge: Partial<Record<Action, HTMLButtonElement>> = {};
+function refresh() {
+  task = episode(chapter);
+  selected = undefined;
+  available = free() ? options(chapter) : [];
+  points.shoreline =
+    chapter.turn === 0 ? new T.Vector3(9.26, top, -4.42) : boat;
+  el("places").replaceChildren();
+  el("routes").replaceChildren();
+  for (const o of available) {
+    const b = document.createElement("button");
+    b.className = "spot";
+    b.dataset.id = o.id;
+    b.textContent = {
+      farmer: "Eumaeus",
+      grove: "Observe",
+      pen: "Pen",
+      hearth: "Fire",
+      rest: "Rest",
+      shoreline: chapter.word === "overheard" ? "Stop him" : "Farmhand",
+      rope: "Search",
+    }[o.id];
+    b.onclick = () => select(o);
+    badge[o.id] = b;
+    el("places").append(b);
+    const row = document.createElement("button");
+    row.dataset.id = o.id;
+    const hint = document.createElement("span");
+    hint.textContent = o.hint;
+    row.append(o.name, hint);
+    row.onclick = () => {
+      panel.close();
+      select(o);
+    };
+    el("routes").append(row);
+  }
+  el("clock").textContent =
+    watch(chapter) + " · " + (3 - chapter.turn) + " left";
+  el("warning").textContent =
+    chapter.word === "overheard"
+      ? "The farmhand leaves with your name after the next action."
+      : "Walk and inspect freely. Each commitment uses one action unless marked free.";
+}
+function select(o: Opportunity) {
+  if (script.length || panel.open) return;
+  selected = o;
+  task = {
+    book: 14,
+    title: o.name,
+    target: o.id,
+    lines: [
+      [o.id === "farmer" || o.id === "hearth" ? "Eumaeus" : o.name, o.prompt],
+    ],
+    choices: [o.yes, o.no],
+  };
+  approach();
+}
+function farmMarkers() {
+  el("places").hidden = !!script.length || !free();
+  if (el("places").hidden) return;
+  const occupied: { x: number; y: number }[] = [];
+  for (const { id } of available) {
+    const b = badge[id]!,
+      point = points[id].clone();
+    point.y +=
+      id === "farmer" || id === "shoreline" ? 2.58 : id === "pen" ? 1.37 : 1.14;
+    point.project(cam);
+    const x = ((point.x + 1) * innerWidth) / 2;
+    let y = ((1 - point.y) * innerHeight) / 2;
+    while (
+      occupied.some((a) => Math.abs(a.x - x) < 76 && Math.abs(a.y - y) < 36)
+    )
+      y -= 37;
+    b.hidden =
+      x < 39 ||
+      x > innerWidth - 39 ||
+      y < 73 ||
+      y > innerHeight - 65 ||
+      (x < 210 && y < 123);
+    if (!b.hidden) {
+      b.style.transform =
+        "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+      occupied.push({ x, y });
+    }
+  }
+}
+const slot = "ithaca-05";
+let previous: Record<string, Chapter> = {};
+let save: Chapter | undefined,
+  completed = new Set<string>();
+try {
+  const data = JSON.parse(localStorage.getItem(slot) || "{}");
+  if (
+    data.chapter &&
+    Array.isArray(data.chapter.log) &&
+    ["farm", "cloak", "message", "visit", "end"].includes(data.chapter.stage)
+  )
+    save = data.chapter;
+  completed = new Set(data.completed || []);
+  previous = data.journeys || {};
+} catch {}
+function checkpoint() {
+  if (!["farm", "cloak", "message", "visit", "end"].includes(chapter.stage))
+    return;
+  if (chapter.result) {
+    completed.add(chapter.result);
+    previous[chapter.result] = structuredClone(chapter);
+  }
+  save = structuredClone(chapter);
+  try {
+    localStorage.setItem(
+      slot,
+      JSON.stringify({
+        chapter: save,
+        completed: [...completed],
+        journeys: previous,
+      }),
+    );
+  } catch {}
+}
+function restore(c: Chapter) {
+  stop();
+  camera.reset();
+  prints.reset();
+  dogs.forEach((d) => d.reset());
+  villagers.reset();
+  chapter = structuredClone(c);
+  refresh();
+  pos.copy(chapter.stage === "shore" ? start : new T.Vector3(5.16, top, -4.87));
+  hero.root.rotation.y = 0.69;
+  script = [];
+  focus = undefined;
+  lighting(
+    chapter.stage === "cloak" || (chapter.stage === "end" && !chapter.waiting),
+  );
+  updateUI();
+  paint();
+  panel.close();
+}
+function replay() {
+  const c = freshChapter();
+  c.stage = "farm";
+  c.called = chapter.called;
+  restore(c);
+  checkpoint();
+}
+el("replay").onclick = el("retry").onclick = replay;
+el("load").onclick = () => {
+  if (save) restore(save);
+};
+el("resumeSave").onclick = () => {
+  if (save) restore(save);
+};
+el("leave").onclick = () => {
+  script = [];
+  focus = undefined;
+  refresh();
+  paint();
+};
+function chooseRoute() {
+  stop();
+  if (selected) refresh();
+  el("menu").hidden = el("notes").hidden = true;
+  el("plan").hidden = false;
+  panel.showModal();
+  panel.scrollTop = 0;
+}
 const target = () => points[task.target];
 const near = (p: T.Vector3) =>
   Math.abs(p.y - pos.y) < 0.32 &&
   dist(p, pos) < (p === boat ? 2.1 : p === points.stairs ? 1.18 : 1.68);
 const ready = () =>
   chapter.stage !== "end" &&
+  (!free() || !!selected) &&
   near(target()) &&
   (chapter.stage !== "dogs" || pos.y === top);
 function stop() {
@@ -147,6 +340,12 @@ const choice = () =>
 const waiting = () => active() && t - began < (task.delay ?? 0);
 function paint() {
   el("speech").hidden = !script.length;
+  el("leave").hidden = !(free() && selected?.second && active());
+  if (script.length) {
+    el("places").hidden = true;
+    el("action").hidden = true;
+    el("goal").hidden = true;
+  }
   if (!script.length) return;
   const answers = choice();
   el("choices").hidden = !answers;
@@ -156,7 +355,16 @@ function paint() {
     el("stranger").textContent = answers[1];
   }
   const [speaker, line] = script[index];
-  el("speaker").textContent = speaker;
+  el("speaker").textContent =
+    speaker +
+    (free() && selected && active()
+      ? " · " +
+        (selected.id === "rest"
+          ? "Ends day"
+          : selected.id === "rope" || (selected.id === "pen" && chapter.rope)
+            ? "Free"
+            : "1 action")
+      : "");
   el("line").textContent = line;
   el("next").textContent =
     index < script.length - 1
@@ -168,7 +376,7 @@ function paint() {
           : chapter.stage === "gifts"
             ? "Roll the stone ›"
             : chapter.stage === "visit"
-              ? "Take my true form ›"
+              ? "Watch him leave ›"
               : chapter.stage === "return"
                 ? "Finish chapter ›"
                 : "Continue ›";
@@ -205,12 +413,33 @@ function progress(second?: boolean) {
     paint();
     return;
   }
-  const main = active();
+  const main = active(),
+    old = focus;
   script = [];
   focus = undefined;
+  if (main && selected && free()) {
+    const feedback = resolve(chapter, selected.id, !!second);
+    advance(chapter);
+    refresh();
+    checkpoint();
+    if (chapter.stage === "cloak") lighting(true);
+    if (feedback) {
+      speak([[watch(chapter), feedback]], old!);
+      return;
+    }
+    paint();
+    return;
+  }
   if (main) {
     advance(chapter, second);
-    task = episode(chapter);
+    refresh();
+    checkpoint();
+    if (chapter.stage === "end") {
+      paint();
+      updateUI();
+      menu(true);
+      return;
+    }
     const stage = chapter.stage;
     if (stage === "smile") gifts.flash(t, points.goddess);
     if (stage === "disguise") gifts.flash(t, points.gifts);
@@ -231,6 +460,12 @@ function interact() {
     progress();
     return;
   }
+  if (free() && !selected) {
+    const local = nearAction();
+    if (local) select(local);
+    else chooseRoute();
+    return;
+  }
   if (ready()) {
     speak(task.lines, target());
     return;
@@ -240,6 +475,10 @@ function interact() {
 }
 function approach() {
   if (script.length || panel.open) return;
+  if (free() && !selected) {
+    chooseRoute();
+    return;
+  }
   if (chapter.stage === "end") {
     menu(true);
     return;
@@ -255,7 +494,8 @@ function approach() {
 el("name").onclick = () => progress(false);
 el("stranger").onclick = () => progress(true);
 el("next").onclick = el("action").onclick = interact;
-el("marker").onclick = el("goal").onclick = approach;
+el("marker").onclick = approach;
+el("goal").onclick = () => (free() ? chooseRoute() : approach());
 const disguised = () =>
   chapter.stage === "beggar" ||
   task.book === 14 ||
@@ -263,26 +503,65 @@ const disguised = () =>
   (task.book === 16 && !["reveal", "embrace"].includes(chapter.stage)) ||
   chapter.stage === "end";
 function journal() {
-  el("episode").textContent =
-    chapter.stage === "end" ? "Tomorrow, the palace" : task.title;
+  el("episode").textContent = chapter.result
+    ? endings[chapter.result][0]
+    : free()
+      ? el("clock").textContent
+      : task.title;
   el("identity").textContent = disguised()
     ? "Disguised as a beggar"
     : "Odysseus · King of Ithaca";
   const books = account(chapter);
-  el("story").textContent =
-    chapter.stage === "end"
-      ? chapter.revealed
-        ? "Your son will speak for you. Eumaeus remembers your claim."
-        : "Your son knows you. Eumaeus will take a stranger into town."
-      : chapter.revealed
-        ? "Eumaeus doubts your claim."
-        : task.book === 13
-          ? chapter.stage === "shore"
-            ? "After twenty years at sea and at war, where have I landed?"
-            : "I am home. Athena has seen through my story."
-          : task.book === 14
-            ? "Athena has gone to find my son. Who still keeps faith with my house?"
-            : "My son’s safety depends on secrecy.";
+  el("story").textContent = chapter.result
+    ? endings[chapter.result][1]
+    : task.book === 13
+      ? "Twenty years away. What has become of my house?"
+      : free()
+        ? "Who can I trust before nightfall?"
+        : "My son’s safety depends on secrecy.";
+  el("retry").hidden = !chapter.result;
+  el("retry").textContent =
+    "Try another path · " + completed.size + " of 5 found";
+  const people = el("people");
+  people.replaceChildren();
+  if (task.book >= 14 && !["dogs", "rescue"].includes(chapter.stage)) {
+    for (const [label, text] of impressions(chapter)) {
+      const note = document.createElement("p"),
+        head = document.createElement("strong");
+      head.textContent = label;
+      note.append(head, text);
+      people.append(note);
+    }
+    if (chapter.log.length) {
+      const history = document.createElement("details"),
+        heading = document.createElement("summary");
+      heading.textContent = "Choices & discoveries";
+      history.append(heading);
+      for (const item of chapter.log) {
+        const p = document.createElement("p");
+        p.textContent = item;
+        history.append(p);
+      }
+      people.append(history);
+    }
+  }
+  if (completed.size) {
+    const earlier = document.createElement("details"),
+      title = document.createElement("summary");
+    title.textContent = "Journeys found · " + completed.size + " of 5";
+    earlier.append(title);
+    for (const key of completed) {
+      const journey = previous[key];
+      if (!journey?.result) continue;
+      const text = document.createElement("p"),
+        label = document.createElement("strong");
+      const [name, desc] = endings[journey.result];
+      label.textContent = name;
+      text.append(label, desc);
+      earlier.append(text);
+    }
+    people.append(earlier);
+  }
   el("entries").replaceChildren();
   el("locked").hidden = books.length > 0;
   for (const b of books.reverse()) {
@@ -313,6 +592,11 @@ function menu(notes: boolean) {
     return;
   }
   stop();
+  if (selected && !script.length) refresh();
+  el("plan").hidden = true;
+  el("load").hidden = !save;
+  el("replay").textContent =
+    chapter.stage === "shore" ? "Start at the farm" : "Replay from the farm";
   el("menu").hidden = notes;
   el("notes").hidden = !notes;
   if (notes) journal();
@@ -322,23 +606,7 @@ function menu(notes: boolean) {
 el("journal").onclick = () => menu(true);
 el("pause").onclick = () => menu(false);
 el("close").onclick = el("resume").onclick = () => panel.close();
-el("restart").onclick = () => {
-  stop();
-  pos.copy(start);
-  camera.reset();
-  prints.reset();
-  dogs.forEach((d) => d.reset());
-  villagers.reset();
-  chapter = freshChapter();
-  task = episode(chapter);
-  hero.root.rotation.y = 0.69;
-  script = [];
-  focus = undefined;
-  lighting(false);
-  updateUI();
-  paint();
-  panel.close();
-};
+el("restart").onclick = () => restore(freshChapter());
 el("sky").onclick = () => lighting(!night);
 el("audio").onclick = () =>
   el("audio").setAttribute("aria-pressed", String(toggle()));
@@ -353,6 +621,8 @@ addEventListener("keydown", (e) => {
     e.preventDefault();
     menu(false);
   } else if (key == "j") menu(true);
+  else if (key === "q" && free() && !script.length && !panel.open)
+    chooseRoute();
   else if (key == "t" && !panel.open) el("sky").click();
   else if (key == "+" || key == "=" || key == "-")
     camera.changeZoom(key == "-" ? 0.84 : 1.19);
@@ -372,8 +642,8 @@ addEventListener("keydown", (e) => {
       "arrowright",
     ].includes(key)
   ) {
-    path = [];
-    approaching = false;
+    stop();
+    if (selected) refresh();
     held.add(key);
   }
 });
@@ -392,6 +662,7 @@ function hit(e: PointerEvent, point: T.Vector3, offset: number) {
 }
 function onTarget(e: PointerEvent) {
   return (
+    !free() &&
     chapter.stage !== "end" &&
     hit(
       e,
@@ -406,6 +677,20 @@ const camera = followCamera(
   cam,
   renderer,
   (e) => {
+    if (free()) {
+      const clicked = available.find((o) =>
+        hit(
+          e,
+          points[o.id],
+          o.id === "farmer" || o.id === "shoreline" ? 1.1 : 0.45,
+        ),
+      );
+      if (clicked) {
+        select(clicked);
+        return;
+      }
+      refresh();
+    }
     if (onTarget(e)) {
       approach();
       return;
@@ -416,6 +701,11 @@ const camera = followCamera(
   () => !panel.open && !script.length,
 );
 function marker() {
+  farmMarkers();
+  if (free()) {
+    el("marker").hidden = true;
+    return;
+  }
   const mark = el("marker"),
     point = target().clone();
   point.y +=
@@ -482,6 +772,7 @@ function walk(dt: number) {
     }
     if (
       !path.length &&
+      !free() &&
       chapter.stage !== "end" &&
       dist(next, target()) < 0.94 &&
       dist(next, target()) < dist(pos, target())
@@ -504,13 +795,27 @@ function updateUI() {
   if (script.length) lock();
   const button = el("goal");
   button.hidden = !!script.length;
-  const title = approaching ? "Walking…" : task.title;
+  el("resumeSave").hidden =
+    chapter.stage !== "shore" || !save || !!script.length || approaching;
+  const title = approaching
+    ? "Walking…"
+    : free()
+      ? (chapter.word === "overheard" ? "Stop the rumour" : watch(chapter)) +
+        " · Options (" +
+        (3 - chapter.turn) +
+        ")"
+      : task.title;
   if (el("objective").textContent !== title)
     el("objective").textContent = title;
   button.classList.toggle("finished", chapter.stage === "end");
+  button.setAttribute("aria-label", title);
   const action = el("action");
-  const label = ready() ? task.title : scenery.find(([p]) => near(p))?.[1];
-  action.hidden = !label || !!script.length;
+  const label = free()
+    ? nearAction()?.name
+    : ready()
+      ? task.title
+      : scenery.find(([p]) => near(p))?.[1];
+  action.hidden = !label || !!script.length || approaching;
   if (label && action.dataset.label !== label) {
     action.dataset.label = label;
     action.innerHTML = "<kbd>E</kbd> " + label;
@@ -545,7 +850,10 @@ function render(now: number) {
       ((approaching && ready()) || (chapter.stage === "dogs" && pos.y === top))
     )
       speak(task.lines, target());
-    else if (!path.length) approaching = false;
+    else if (!path.length && approaching) {
+      approaching = false;
+      if (selected) refresh();
+    }
   }
   const stage = chapter.stage,
     speaker = script[index]?.[0];
@@ -555,8 +863,9 @@ function render(now: number) {
     stage,
     pos,
     speaker,
-    task.target === "farmer" && (approaching || !!script.length),
-    chapter.revealed,
+    selected?.id === "farmer" && (approaching || !!script.length),
+    chapter,
+    selected?.id,
   );
   shepherd.root.visible = stage === "shore";
   shepherd.root.rotation.y = Math.atan2(
@@ -606,7 +915,8 @@ function render(now: number) {
   );
   for (const dog of dogs)
     dog.update(t, dt, stage, stage === "dogs" && active(), pos, villagers.son);
-  illuminate(t, dt, night, pos);
+  props.update(t, chapter);
+  illuminate(t, dt, night, pos, free() ? chapter.turn * 0.28 : 0);
   for (const move of animals) move(t);
   fly(t);
   cursor.visible = !!path.length;

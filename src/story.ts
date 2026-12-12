@@ -1,3 +1,12 @@
+import {
+  farmState,
+  confidant,
+  wary,
+  confidence,
+  ending,
+  endings,
+  type Farm,
+} from "./farm.ts";
 export type Line = [speaker: string, words: string];
 export type Target =
   | "shepherd"
@@ -9,8 +18,13 @@ export type Target =
   | "house"
   | "sea"
   | "son"
-  | "visitor";
-type Episode = {
+  | "visitor"
+  | "grove"
+  | "hearth"
+  | "shoreline"
+  | "rest"
+  | "rope";
+export type Episode = {
   title: string;
   target: Target;
   book: number;
@@ -19,9 +33,9 @@ type Episode = {
   automatic?: boolean;
   delay?: number;
 };
-export type Chapter = { stage: Stage; called: boolean; revealed: boolean };
+export type Chapter = Farm & { stage: Stage; called: boolean };
 export function freshChapter(): Chapter {
-  return { stage: "shore", called: false, revealed: false };
+  return { ...farmState(), stage: "shore", called: false };
 }
 const od = "Odysseus",
   eu = "Eumaeus",
@@ -127,77 +141,17 @@ export function scenes(c: Chapter) {
             ? "I heard you shout just in time. Give them a wide berth."
             : "Quick thinking, old man. They nearly tore you to pieces.",
         ],
-        [eu, "Come share my bread. Zeus watches over strangers."],
-      ],
-    },
-    supper: {
-      book: 14,
-      title: "Join Eumaeus",
-      target: "farmer",
-      lines: [
-        [od, "Whose pigs are these?"],
         [
           eu,
-          "Odysseus’s. I send the best to feed his wife’s suitors. They give nothing back.",
+          "The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers.",
         ],
         [
-          eu,
-          "His son went to Pylos to ask after him. Now they mean to kill the boy on his way home.",
-        ],
-        [eu, "And you, stranger? Who are you?"],
-      ],
-      choices: ["Tell a Cretan tale", "Reveal my name"],
-    },
-    tale: {
-      book: 14,
-      title: "A traveller’s tale",
-      target: "farmer",
-      automatic: true,
-      lines: [
-        [
-          od,
-          "I was born in Crete. On my travels I heard your king was alive. He’ll be home this very year.",
-        ],
-        [
-          eu,
-          "Plenty have sold that story for a shirt. Eat. You don’t owe me a tale.",
+          "Before nightfall",
+          "Choose three actions, or rest early. Walking and looking are free. Tap a place or open your options.",
         ],
       ],
     },
-    claim: {
-      book: 14,
-      title: "A dangerous claim",
-      target: "farmer",
-      automatic: true,
-      lines: [
-        [od, "Look at me, old friend. I am Odysseus."],
-        [
-          eu,
-          "Don’t use a dead man’s name for a meal. If you know this farm, go count what’s left in the pen.",
-        ],
-        [eu, "And keep your distance from the boy if he comes."],
-      ],
-    },
-    count: {
-      book: 14,
-      title: "Check the pig pen",
-      target: "pen",
-      lines: [
-        [
-          od,
-          "Three in this pen. He tends them for a master he thinks will never come home.",
-        ],
-      ],
-    },
-    mend: {
-      book: 14,
-      title: "Make peace with Eumaeus",
-      target: "farmer",
-      lines: [
-        [od, "Three pigs. Forgive me for troubling you."],
-        [eu, "You can sleep by my fire. But I’ll warn the prince about you."],
-      ],
-    },
+    farm: { book: 14, title: "Explore the farm", target: "farmer", lines: [] },
     cloak: {
       book: 14,
       title: "Seek shelter at the hut",
@@ -246,14 +200,43 @@ export function scenes(c: Chapter) {
       title: "Join Telemachus",
       target: "son",
       lines: [
-        [te, "Stay seated, stranger. We’ll find room."],
+        [
+          te,
+          wary(c)
+            ? "Stay there, stranger. What do you want with me?"
+            : "Stay seated, stranger. We’ll find room.",
+        ],
         [
           eu,
-          c.revealed
-            ? "Be careful, my boy. This man claims to be your father."
-            : "A wanderer from Crete. I leave him in your care.",
+          confidant(c)
+            ? "A friend of our house, my boy. You can trust him."
+            : c.word === "spread"
+              ? "The farmhand’s taken this man’s claim to town. The suitors will hear."
+              : c.suspicion > 0
+                ? "Be careful, my boy. I don’t trust his questions."
+                : c.helped
+                  ? "He mended my gate without asking for a thing."
+                  : "A guest under my roof. I leave him in your care.",
         ],
         [te, "Go quickly, Eumaeus. Tell my mother I’m safe. Tell her alone."],
+      ],
+      choices: confidence(c)
+        ? [c.heard ? "Warn of the ambush" : "Speak of the loom", "Say nothing"]
+        : undefined,
+    },
+    bond: {
+      book: 16,
+      title: "A confidence",
+      target: "son",
+      automatic: true,
+      lines: [
+        [
+          od,
+          c.heard
+            ? "Those men at sea will be coming back. Don’t let them catch you on the road."
+            : "Your mother undid the web at night. She’s been protecting your place here.",
+        ],
+        [te, "You’ve been listening. Perhaps I was too quick to judge you."],
       ],
     },
     visit: {
@@ -267,7 +250,29 @@ export function scenes(c: Chapter) {
         ],
         [
           at,
-          "It’s time, Odysseus. Let him see his father. Together you must decide how to go home.",
+          c.suspicion >= 2 && !c.helpedSon
+            ? "He won’t stay alone with you. You gave him too many reasons for doubt. He’s leaving for town."
+            : wary(c) && !c.helpedSon
+              ? "Your son is wary. Show him your face now or he’ll leave without you."
+              : "It’s time. Let him see his father. If you wait, he’ll leave for town.",
+        ],
+      ],
+      choices:
+        c.suspicion >= 2 && !c.helpedSon
+          ? undefined
+          : ["Show my face", "Stay hidden"],
+    },
+    missed: {
+      book: 16,
+      title: "A missed reunion",
+      target: "son",
+      automatic: true,
+      delay: 1.25,
+      lines: [
+        [te, "Tell Eumaeus I’ve gone ahead."],
+        [
+          od,
+          "I watched him go. Now I’ll have to find my son in a palace full of enemies.",
         ],
       ],
     },
@@ -278,7 +283,7 @@ export function scenes(c: Chapter) {
       lines: [
         [
           te,
-          c.revealed
+          wary(c) && !c.helpedSon
             ? "Eumaeus warned me about you. An old man one moment, a god the next!"
             : "Your clothes, your face … you must be a god!",
         ],
@@ -314,9 +319,13 @@ export function scenes(c: Chapter) {
         ],
         [
           te,
-          c.revealed
-            ? "I’ll have to quiet the swineherd’s fears. No one else must hear your name."
-            : "Even Mother must wait. We’ll keep this between us.",
+          ending(c) === "household"
+            ? "Eumaeus can let you in by the servants’ door. The three of us will keep the secret."
+            : ending(c) === "rumour"
+              ? "Your name’s already on the road to town. They’ll watch the gate. I’ll look for another way in."
+              : ending(c) === "uneasy"
+                ? "Father, you risked too much. I won’t bring the servants into this. You’ll have to enter alone."
+                : "Even Mother must wait. We’ll keep this between us.",
         ],
       ],
     },
@@ -334,15 +343,19 @@ export function scenes(c: Chapter) {
         ],
         [
           te,
-          c.revealed
-            ? "Let the stranger come to town. I’ll answer for him."
-            : "Tomorrow, bring our guest to town. I’ll go ahead.",
+          ending(c) === "household"
+            ? "Watch the servants’ door for us tomorrow, old friend."
+            : ending(c) === "rumour"
+              ? "Keep him clear of the main gate. Word travels fast."
+              : ending(c) === "uneasy"
+                ? "I’ll go ahead. Let the stranger find his own way."
+                : "Tomorrow, bring our guest to town. I’ll go ahead.",
         ],
       ],
     },
     end: {
       book: 17,
-      title: "Journey complete · Journal",
+      title: c.result ? endings[c.result][0] : "Journal",
       target: "house",
       lines: [],
     },
@@ -350,37 +363,55 @@ export function scenes(c: Chapter) {
 }
 export type Stage = keyof ReturnType<typeof scenes>;
 export const episode = (c: Chapter): Episode => scenes(c)[c.stage];
-const next: Record<Exclude<Stage, "dogs" | "supper" | "end">, Stage> = {
+const next: Record<
+  Exclude<
+    Stage,
+    "dogs" | "farm" | "message" | "visit" | "end" | "return" | "missed"
+  >,
+  Stage
+> = {
   shore: "smile",
   smile: "gifts",
   gifts: "disguise",
   disguise: "beggar",
   beggar: "dogs",
-  rescue: "supper",
-  tale: "cloak",
-  claim: "count",
-  count: "mend",
-  mend: "cloak",
+  rescue: "farm",
   cloak: "voyage",
   voyage: "welcome",
   welcome: "message",
-  message: "visit",
-  visit: "reveal",
+  bond: "visit",
   reveal: "embrace",
   embrace: "return",
-  return: "end",
 };
 export function advance(c: Chapter, second?: boolean) {
-  if (c.stage === "dogs" || c.stage === "supper") {
-    if (second === undefined) return;
-    if (c.stage === "dogs") {
-      c.called = second;
+  if (episode(c).choices && second === undefined) return;
+  switch (c.stage) {
+    case "dogs":
+      c.called = !!second;
       c.stage = "rescue";
-    } else {
-      c.revealed = second;
-      c.stage = second ? "claim" : "tale";
-    }
-  } else if (c.stage !== "end") c.stage = next[c.stage];
+      break;
+    case "farm":
+      if (c.turn >= 3) c.stage = "cloak";
+      break;
+    case "message":
+      c.helpedSon = confidence(c) && !second;
+      c.stage = c.helpedSon ? "bond" : "visit";
+      break;
+    case "visit":
+      c.waiting = !!second || (c.suspicion >= 2 && !c.helpedSon);
+      c.stage = c.waiting ? "missed" : "reveal";
+      break;
+    case "return":
+    case "missed":
+      c.result = ending(c);
+      c.stage = "end";
+      break;
+    case "end":
+      break;
+    default:
+      if (c.stage === "reveal") c.met = true;
+      c.stage = next[c.stage];
+  }
 }
 export function account(c: Chapter) {
   const books = [
@@ -393,13 +424,15 @@ export function account(c: Chapter) {
     [
       "14 · The swineherd",
       "Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak.",
-      "A few lines stand in for a long evening of stories. These are farm dogs. Argos appears at the palace in Book 17.",
+      "The farm tasks, the travelling farmhand and the deadline are invented. Argos appears at the palace in Book 17.",
       (c.called
         ? "You called for help instead of crouching. "
         : "You dropped the staff. ") +
-        (c.revealed
-          ? "You broke cover early. The pig count and Eumaeus’s warning are invented consequences."
-          : "You kept your name secret, as in the poem."),
+        (c.claim !== "none"
+          ? "You spoke your name early. In Homer, Eumaeus recognises the scar in Book 21."
+          : c.tale
+            ? "You told the Cretan story."
+            : "You kept your name secret without the Cretan story."),
     ],
     [
       "15 · The crossing",
@@ -411,9 +444,7 @@ export function account(c: Chapter) {
       "16 · Father and son",
       "The dogs welcome Telemachus. He sends Eumaeus to Penelope. Only Odysseus and the dogs see Athena. Father and son reunite and plan in secret.",
       "The farmyard stands in for the hut and its surroundings. The conversation and the suitors’ return are condensed.",
-      c.revealed
-        ? "Your son vouched for you. In Homer, Eumaeus learns the truth only in Book 21, alongside Philoetius."
-        : "You confided in your son alone. Eumaeus still sees a stranger.",
+      c.result ? endings[c.result][1] : "",
     ],
   ];
   return books
@@ -424,6 +455,7 @@ export function account(c: Chapter) {
       adaptation,
       journey,
       alternate:
-        (i === 1 && (c.called || c.revealed)) || (i === 3 && c.revealed),
+        (i === 1 && (c.called || c.claim !== "none" || !c.tale)) ||
+        (i === 3 && (c.result !== "secret" || c.helpedSon)),
     }));
 }

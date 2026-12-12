@@ -139,8 +139,15 @@ export function evening() {
       flare.material.opacity = clamp(0.55 + 0.57 * cos(i * 13 + t * 2)) * k;
     };
   });
-  return (t: number, dt: number, night: boolean, player: T.Vector3) => {
-    dusk.value += (Number(night) - dusk.value) * (1 - Math.exp(-dt * 2.2));
+  return (
+    t: number,
+    dt: number,
+    night: boolean,
+    player: T.Vector3,
+    twilight = 0,
+  ) => {
+    dusk.value +=
+      ((night ? 1 : twilight) - dusk.value) * (1 - Math.exp(-dt * 2.2));
     const k = dusk.value;
     // Pool the nearest lamp light on the moving characters.
     if (k > 0.001) {

@@ -1,22 +1,23 @@
 # Ithaca
 
-[Play Ithaca](https://petroslafaz.github.io/ithacagame/) in a phone or desktop browser.
+[Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.5) in a phone or desktop browser.
 
-## Version 0.4 • Father and son
+## Version 0.5 • Before nightfall
 
-Odysseus wakes at Phorcys Bay and meets a young shepherd. Follow the path to Eumaeus’s farm and decide how much to tell an old friend. The chapter ends as father and son prepare for the palace.
+Odysseus wakes at Phorcys Bay. Find the swineherd, decide whom to trust and prepare for Telemachus’s return. If you’ve played the opening, pause and choose **Start at the farm**.
 
-- Tap the objective under the location or the gold diamond to walk to an encounter. You can also explore on foot.
-- Tap an answer or press 1 or 2. Revealing your identity to Eumaeus early changes what he asks of you and how he introduces you to Telemachus.
-- Open the journal and select a completed episode under **Homer’s account** to compare the poem, the game’s interpretation and your choices.
-- Tap the sun or moon, or press T, to change the light. Pinch, scroll or press + and − to zoom.
-- Use **Return to the beach** in the pause menu to try a different path. Progress lasts for the current session.
+- At the farm, tap a label in the world, walk close and press E, or open **Options** with the top left button or Q. You can inspect a choice and leave without spending time.
+- You have three actions before nightfall. Walking is free. A little exploration can save time on a task. The farmhand heads for the shore after the first action and leaves for town after the second.
+- Consider what Eumaeus knows about you and who might overhear. Information you discover before nightfall can open new ways to speak to your son.
+- Read the journal for relationships, discoveries and **Homer’s account**. Five outcomes change who believes you, who can help you and what reaches the palace. This chapter ends before the journey into town.
+- Tap **Try another path** after an ending to replay the farm. The latest checkpoint and the outcomes found are stored in this browser when local storage is available. Use **Resume journey** on the beach or **Load checkpoint** in the pause menu. A new farm run replaces the current checkpoint and retains the record of endings.
+- Tap the sun or moon or press T to change the lighting. This costs no actions. Pinch, scroll or press + and − to zoom.
 
 ### Following Homer
 
 The chapter adapts Books 13–16 of [the Odyssey](https://www.gutenberg.org/ebooks/1727). Dialogue is original, the geography is compressed and events advance through interactions. The four dogs belong to Eumaeus. Argos’s encounter at the palace entrance in Book 17 falls outside this chapter.
 
-For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. The other choices explore alternate events. Both routes lead to a private reunion with Telemachus. Athena warns him in Sparta and he avoids the ambush at sea.
+For the route closest to the poem, crouch and drop the staff, then tell Eumaeus a Cretan tale. Keep your name private until Athena urges you to reveal yourself to your son. The farmhand, optional chores and three-action deadline are inventions. The poem’s events and alternate choices are compared in the journal after each episode.
 
 ## Play locally
 
@@ -25,11 +26,11 @@ Use Node.js 22.12 or newer. Run `npm ci`, then `npm run dev` and open the local 
 - Walk with WASD or the arrow keys. Click or tap a destination to walk there.
 - Click the marked character to approach them. Press E or tap a nearby action to interact.
 - Use J for the journal, M for ambient sound and Escape to pause or resume.
-- Return to the beach from the pause menu to reset. Refreshing also resets progress.
+- Return to the beach from the pause menu to restart the opening.
 
 ## Test
 
-Run `npm run test:story` to check the story transitions, then `npm run standalone && npm run test:chapter` to play through both outcomes with simulated touch input. These scripts use Node 22.12+ with TypeScript stripping and the same Chromium executable as the tests below.
+Run `npm run test:story` to check the story transitions, then `npm run standalone && npm run test:chapter` to play through all five outcomes with simulated touch and keyboard input, including a page reload. Use `SHORT=1` for the uneasy alliance and trusted household, or `EXTRA=1` for the other three outcomes. These scripts use Node 22.12+ with TypeScript stripping and the same Chromium executable as the tests below.
 
 Start the preview on port 3000 and run `npm test` in another terminal. The Playwright test uses /usr/bin/chromium by default. Set CHROMIUM to another installed Chromium executable if needed.
 

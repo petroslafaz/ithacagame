@@ -16,9 +16,11 @@ import {
 } from "./art";
 import { top } from "./island";
 
-export function human(role: "king" | "beggar" | "farmer" | "shepherd" | "son") {
+export function human(
+  role: "king" | "beggar" | "farmer" | "shepherd" | "son" | "hand",
+) {
   const player = role === "beggar",
-    youth = role === "son" || role === "shepherd";
+    youth = role === "son" || role === "hand" || role === "shepherd";
 
   const root = group(scene),
     torso = group(root),
@@ -31,6 +33,7 @@ export function human(role: "king" | "beggar" | "farmer" | "shepherd" | "son") {
   const skin = "#db7d42",
     tunic = {
       king: "#932f40",
+      hand: "#ffc363",
       beggar: "#544575",
       farmer: "#de6321",
       son: "#ffebba",
@@ -164,6 +167,7 @@ export function human(role: "king" | "beggar" | "farmer" | "shepherd" | "son") {
     body,
     {
       king: "#ba3644",
+      hand: "#bc4433",
       beggar: "#574b9d",
       farmer: "#ffae30",
       shepherd: "#f1c47c",
@@ -281,7 +285,11 @@ export function human(role: "king" | "beggar" | "farmer" | "shepherd" | "son") {
       0.076,
       14,
     );
-    if (role !== "farmer") {
+    if (role === "hand") {
+      cyl(head, "#cc802d", 0, 0.305, 0, 0.62, 0.64, 0.057, 14);
+      cyl(head, "#eab054", 0, 0.422, 0, 0.24, 0.44, 0.24, 12);
+      cyl(head, "#9b3e23", 0, 0.375, 0, 0.385, 0.43, 0.072, 12);
+    } else if (role !== "farmer") {
       ball(body, mantle, 0, 0.95, -0.334, 0.47, 0.73, 0.205);
       stick(body, mantle, [0.33, 1.43, 0.18], [-0.28, 1.05, 0.28], 0.118);
       ball(body, "#ffcc5f", 0.25, 1.41, 0.391, 0.09);

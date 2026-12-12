@@ -75,6 +75,8 @@
       </svg>
       <span id="objective">Ask the shepherd</span>
     </button>
+    <button id="resumeSave" class="pill" hidden>Resume journey ›</button>
+    <div id="places" hidden></div>
     <nav>
       <button
         id="audio"
@@ -119,15 +121,23 @@
         <button id="name">Reveal my name</button>
         <button id="stranger">Stay disguised</button>
       </div>
+      <button id="leave" hidden>Keep exploring</button>
       <button id="next">Continue ›</button>
     </aside>
     <dialog id="panel">
       <button id="close" aria-label="Close">×</button><small>ITHACA</small>
+      <section id="plan" hidden>
+        <h2 id="clock"></h2>
+        <p id="warning"></p>
+        <div id="routes"></div>
+      </section>
       <section id="notes">
         <h2>Journal</h2>
         <h3 id="episode"></h3>
         <div id="identity"></div>
         <p id="story"></p>
+        <button class="wide" id="retry" hidden></button>
+        <div id="people"></div>
         <h3 class="account">Homer’s account</h3>
         <p id="locked">
           Finish an episode to compare your journey with the poem.
@@ -136,13 +146,17 @@
       </section>
       <section id="menu">
         <h2>Paused</h2>
-        <small>VERSION 0.4</small>
+        <small>VERSION 0.5</small>
         <p>
           Walk with WASD or the arrow keys, or choose a spot on the ground. Tap
-          the objective to walk there. Press E or tap a prompt to interact.
-          Pinch or scroll to zoom. Tap the sun or moon to change the light.
+          the objective to walk there. Press E or tap a prompt to interact. At
+          the farm, tap Options or press Q to pick a destination. Walking costs
+          no time. Pinch or scroll to zoom. Tap the sun or moon to change the
+          light.
         </p>
         <button id="resume" class="wide">Resume</button>
+        <button id="load" class="wide">Load checkpoint</button>
+        <button id="replay" class="wide">Replay from the farm</button>
         <button id="restart" class="wide">Return to the beach</button>
       </section>
     </dialog>
