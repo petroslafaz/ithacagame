@@ -1,8 +1,21 @@
 import * as T from "three";
-import { group, scene, ball, stick, box, bake, cos, sin } from "./art";
+import { group, scene, cyl, ball, stick, box, bake, cos, sin } from "./art";
 import { top } from "./island";
 import type { Chapter } from "./story";
 export function farmProps() {
+  const meal = group(scene, 12.18, top + 0.04, 3.97);
+  box(meal, "#268b8c", 0, 0.024, 0, 1.94, 0.043, 1.06);
+  for (const i of [-1, 1]) {
+    for (const x of [0.78, 0.86])
+      box(meal, "#ffe5ab", i * x, 0.049, 0, 0.046, 0.018, 1.06);
+    cyl(meal, "#c6602c", 0.57 * i, 0.16, -0.16, 0.14, 0.085, 0.24);
+    cyl(meal, "#7c2d22", 0.57 * i, 0.284, -0.16, 0.112, 0.112, 0.016);
+  }
+  cyl(meal, "#984828", 0, 0.09, 0, 0.41, 0.32, 0.09);
+  ball(meal, "#ffa93a", 0, 0.19, 0, 0.36, 0.134, 0.23);
+  for (const i of [-1, 0, 1])
+    box(meal, "#ffe28a", i * 0.153, 0.312, 0, 0.041, 0.024, 0.194, -0.33);
+  bake(meal, undefined, false);
   const coil = group(scene, 1.68, 0.08, 3.93);
   for (let j = 0; j < 3; j++)
     for (let i = 0; i < 14; i++) {
@@ -53,6 +66,7 @@ export function farmProps() {
   glow.position.y = 0.62;
   return {
     update(t: number, c: Chapter) {
+      meal.visible = c.privateClaim && c.claim === "known";
       coil.visible = c.stage === "farm" && !c.rope && !c.helped;
       latch.visible = c.helped;
       flames.scale.y = 0.85 + 0.13 * sin(t * 8) + 0.14 * sin(19 * t);

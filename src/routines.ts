@@ -1,16 +1,16 @@
 import { escort } from "./village";
 import { Vector3 } from "three";
 import { human } from "./actors";
-import { dist } from "./navigation";
+import { dist, type navigator } from "./navigation";
 import { top, height } from "./island";
 import type { Stage, Chapter } from "./story";
-import { wary, trusted, type Action } from "./farm";
+import { wellGuest, wary, trusted, type Action } from "./farm";
 
 const chores = [
   [7.78, -5.23],
-  [9.06, -6.04],
+  [10.86, -5.93],
   [6.83, -5.49],
-  [4.17, -6.18],
+  [5.08, -6.39],
 ];
 function move(
   actor: ReturnType<typeof human>,
@@ -30,7 +30,16 @@ function move(
   }
   return step;
 }
-export function routines() {
+export const strawHat = new Vector3(10.37, top, -3.52);
+const gate = new Vector3(7.78, top, -5.23);
+const trough = new Vector3(11.9, top, -6.75);
+export function routines(route: ReturnType<typeof navigator>) {
+  const watcher = human("antinous");
+  const w = watcher.root.position;
+  const meeting = gate.clone();
+  let atWell = false;
+  let path: ReturnType<typeof route> = [];
+
   const hand = human("hand"),
     h = hand.root.position;
   const farmer = human("farmer"),
@@ -40,7 +49,11 @@ export function routines() {
   let chore = 0,
     wait = 3;
   function reset() {
-    h.set(9.26, top, -4.42);
+    h.copy(strawHat);
+    w.set(16.8, top, -6);
+    atWell = false;
+    path = [];
+    meeting.copy(gate);
     f.set(7.78, top, -5.23);
     s.set(12, top, -4.55);
     chore = 0;
@@ -57,6 +70,20 @@ export function routines() {
     chapter: Chapter,
     selected?: Action,
   ) {
+    // A crimson cloak on the far road closes in only if word got out.
+    watcher.root.visible =
+      !chapter.village && (stage === "farm" || stage === "cloak");
+    const heard = chapter.word === "spread";
+    const advance = watcher.root.visible
+      ? move(
+          watcher,
+          heard ? 11.9 : 16.13,
+          heard ? -4.02 : -5.87,
+          dt * 3.2,
+          hero,
+        )
+      : 0;
+    watcher.pose(t, advance, dt);
     if (chapter.palace) {
       for (const a of [farmer, son, hand]) {
         a.root.visible = false;
@@ -91,15 +118,24 @@ export function routines() {
     if (hand.root.visible) {
       const destination =
         chapter.turn === 0
-          ? [9.26, -4.42]
+          ? [strawHat.x, strawHat.z]
           : h.x > 5.2
             ? [5.17, -5.17]
             : h.x > -0.62
               ? [-0.64, 0.64]
               : [-2.64, 0.74];
-      const step = move(hand, destination[0], destination[1], dt * 4.5, hero);
+      const listening = selected === "farmer" || dist(h, hero) < 4.9;
+      const step = move(
+        hand,
+        destination[0],
+        destination[1],
+        dt * 4.5,
+        listening ? hero : trough,
+      );
       h.y = height(h.x, h.z);
       hand.pose(t, step, dt, false, chapter.word === "overheard" && !step);
+      if (listening && chapter.turn === 0) hand.root.rotation.x = 0.16;
+      else hand.root.rotation.x = 0;
     } else hand.pose(t, 0, dt);
     const welcoming = stage === "welcome",
       hug = stage === "embrace";
@@ -190,13 +226,40 @@ export function routines() {
       z = stage === "end" && chapter.result === "household" ? -6.21 : -5.73;
       speed = stage === "return" ? 6 : 3.25;
     }
+    // Use the same walkable route as the player, including on cancellation.
+    const visit = selected === "well" || (atWell && !!speaker && !selected);
+    if (visit !== atWell) {
+      atWell = visit;
+      path = route(f, visit ? wellGuest : gate);
+    }
+    while (path.length && dist(f, path[0]) < 0.045) path.shift();
+    if (path.length) {
+      ({ x, z } = path[0]);
+      speed = 4.62;
+    } else if (atWell) {
+      x =
+        wellGuest.x +
+        (chapter.privateClaim && chapter.claim === "doubted" ? 0.54 : 0);
+      z = wellGuest.z;
+      speed = 1.75;
+    }
+    const feeding =
+      stage === "farm" &&
+      !selected &&
+      !speaker &&
+      !atWell &&
+      !path.length &&
+      !trusted(chapter) &&
+      chapter.suspicion === 0 &&
+      dist(f, trough) < 1.5;
     const moved = move(
       farmer,
       x,
       z,
       speed * dt,
-      welcoming || stage === "message" ? s : hero,
+      welcoming || stage === "message" ? s : feeding ? trough : hero,
     );
+    meeting.copy(atWell || path.length ? gate : f);
     farmer.root.visible = f.x < 17.95;
     farmer.pose(
       t,
@@ -205,8 +268,15 @@ export function routines() {
       speaker === "Eumaeus",
       stage === "rescue" ||
         welcoming ||
-        (stage === "farm" && trusted(chapter) && dist(hero, f) > 2.55),
+        (stage === "farm" &&
+          trusted(chapter) &&
+          !moved &&
+          dist(hero, f) > 2.55),
     );
+    if (feeding && !moved) {
+      farmer.arm.rotation.x = -1.04 + 0.32 * Math.sin(4 * t);
+      farmer.head.rotation.x = 0.42;
+    }
   }
-  return { reset, update, farmer: f, son: s };
+  return { reset, update, farmer: f, meeting, son: s, hand: h };
 }

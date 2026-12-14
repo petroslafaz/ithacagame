@@ -84,6 +84,10 @@ import {
 } from "./village";
 import {
   options,
+  wellSide,
+  wellGuest,
+  besideWell,
+  discoverWell,
   resolve,
   watch,
   impressions,
@@ -94,7 +98,8 @@ import {
 import { farmProps } from "./props";
 import { athena } from "./athena";
 import { homecoming } from "./return";
-import { routines } from "./routines";
+import { wellTerrace } from "./well";
+import { routines, strawHat } from "./routines";
 import {
   climbAhead,
   takeRoad,
@@ -150,6 +155,7 @@ skiff();
 farm();
 nature();
 square();
+wellTerrace();
 bake(land);
 breeze();
 const draw = prepare(renderer, sun, cam);
@@ -189,7 +195,7 @@ const prints = footsteps(),
   illuminate = evening(),
   guide = athena(),
   ship = homecoming(),
-  villagers = routines(),
+  villagers = routines(islandRoute),
   gifts = offering(),
   props = farmProps(),
   locals = townspeople(beggar),
@@ -248,7 +254,8 @@ const points: Record<Target, T.Vector3> = {
   goddess: shepherd.root.position,
   gifts: gifts.spot,
   stairs: new T.Vector3(4.9, top, -4.9),
-  farmer: villagers.farmer,
+  farmer: villagers.meeting,
+  well: new T.Vector3(wellSide.x, top, wellSide.z),
   pen: new T.Vector3(11.9, top, -6.38),
   house: new T.Vector3(3.44, top, -7.24),
   sea: ship.view,
@@ -256,7 +263,7 @@ const points: Record<Target, T.Vector3> = {
   grove: new T.Vector3(9, top, -1.34),
   rest: new T.Vector3(3.44, top, -7.24),
   hearth: new T.Vector3(6.15, top, -7.17),
-  shoreline: new T.Vector3(9.26, top, -4.42),
+  shoreline: strawHat,
   rope: gifts.spot,
   visitor: new T.Vector3(3.86, top, -5.44),
 };
@@ -342,8 +349,7 @@ function refresh() {
             : free()
               ? options(chapter)
               : [];
-  points.shoreline =
-    chapter.turn === 0 ? new T.Vector3(9.26, top, -4.42) : boat;
+  points.shoreline = chapter.turn === 0 ? strawHat : boat;
   el("places").replaceChildren();
   el("routes").replaceChildren();
   for (const o of available) {
@@ -355,6 +361,7 @@ function refresh() {
         ? o.label
         : {
             farmer: "Eumaeus",
+            well: "Private word",
             grove: "Observe",
             pen: "Pen",
             hearth: "Fire",
@@ -369,7 +376,11 @@ function refresh() {
     row.dataset.id = o.id;
     const hint = document.createElement("span");
     const who = role(
-      "speaker" in o ? o.speaker : o.id === "farmer" ? "Eumaeus" : "",
+      "speaker" in o
+        ? o.speaker
+        : o.id === "farmer" || o.id === "well"
+          ? "Eumaeus"
+          : "",
     );
     hint.textContent =
       (who && !who.startsWith("You ·") ? who + " · " : "") + o.hint;
@@ -381,6 +392,19 @@ function refresh() {
     el("routes").append(row);
   }
   if (chapter.stage === "farm") {
+    if (!available.some((o) => o.id === "well")) {
+      const trail = document.createElement("button");
+      trail.dataset.id = "trail";
+      trail.innerHTML = chapter.foundWell
+        ? "Return to the well<span>Behind the olive trees · Free</span>"
+        : "Follow the stepping stones<span>See where they lead · Free</span>";
+      trail.onclick = () => {
+        panel.close();
+        stop();
+        path = route(pos, points.well);
+      };
+      el("routes").append(trail);
+    }
     const road = document.createElement("button");
     road.dataset.id = "road";
     road.innerHTML =
@@ -461,7 +485,7 @@ function select(o: Option) {
       [
         "speaker" in o
           ? o.speaker
-          : o.id === "farmer" || o.id === "hearth"
+          : o.id === "farmer" || o.id === "hearth" || o.id === "well"
             ? "Eumaeus"
             : o.name,
         o.prompt,
@@ -475,9 +499,26 @@ function farmMarkers() {
   el("places").hidden = !!script.length || !free();
   if (el("places").hidden) return;
   const occupied: { x: number; y: number }[] = [];
+  const nearby =
+    chapter.stage === "farm"
+      ? available
+          .filter(
+            (o) =>
+              dist(points[o.id], pos) < 3.68 &&
+              (o.id !== "well" || besideWell(pos)),
+          )
+          .sort((a, b) => dist(points[a.id], pos) - dist(points[b.id], pos))
+          .slice(0, 2)
+      : null;
   for (const { id } of available) {
     const b = badge[id]!,
       point = points[id].clone();
+    if (nearby && (!nearby.some((o) => o.id === id) || approaching)) {
+      b.hidden = true;
+      continue;
+    }
+    // Put the label over the well rather than over Odysseus on the path.
+    if (id === "well") point.set(13.95, top + 1.62, 1.61);
     point.y += [
       "signal",
       "appeal",
@@ -535,14 +576,22 @@ function farmMarkers() {
     }
   }
 }
-const slot = "ithaca-010";
+const farmTest =
+  new URLSearchParams(location.search).has("farm") ||
+  document.body.hasAttribute("data-farm");
+const slot = "ithaca-living-farm-011";
+
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,
   save: Chapter | undefined,
   completed = new Set<string>();
 try {
+  const experiment = localStorage.getItem(slot);
+
   const data = JSON.parse(
-    localStorage.getItem(slot) ||
+    experiment ||
+      (farmTest ? "{}" : null) ||
+      localStorage.getItem("ithaca-010") ||
       localStorage.getItem("ithaca-09") ||
       localStorage.getItem("ithaca-08") ||
       localStorage.getItem("ithaca-07") ||
@@ -568,6 +617,7 @@ function checkpoint() {
     previous[chapter.result] = structuredClone(chapter);
   }
   save = structuredClone(chapter);
+  save.savedAtWell = chapter.stage === "farm" && besideWell(pos);
   if (!chapter.village) farmSave = save;
   try {
     localStorage.setItem(
@@ -647,7 +697,11 @@ function restore(c: Chapter) {
     else pos.set(17, top, -5.16);
   } else
     pos.copy(
-      chapter.stage === "shore" ? start : new T.Vector3(5.16, top, -4.87),
+      chapter.stage === "shore"
+        ? start
+        : chapter.stage === "farm" && chapter.savedAtWell
+          ? points.well
+          : new T.Vector3(5.16, top, -4.87),
     );
   hero.root.rotation.y = 0.69;
   script = [];
@@ -840,11 +894,13 @@ const near = (p: T.Vector3) =>
 const seatSide = new T.Vector3(30.25, top, -85.03);
 const basinSide = new T.Vector3(37.04, top, -80.68);
 const standingSpot = () =>
-  task.target === "queen"
-    ? seatSide
-    : task.target === "basin"
-      ? basinSide
-      : undefined;
+  task.target === "well"
+    ? points.well
+    : task.target === "queen"
+      ? seatSide
+      : task.target === "basin"
+        ? basinSide
+        : undefined;
 function inPosition() {
   const spot = standingSpot();
   return !spot || dist(pos, spot) < 0.23;
@@ -854,6 +910,8 @@ const ready = () =>
   (!free() || !!selected) &&
   (!approaching || inPosition()) &&
   near(target()) &&
+  (task.target !== "well" || dist(villagers.farmer, wellGuest) < 0.14) &&
+  (task.target !== "farmer" || dist(villagers.farmer, target()) < 0.2) &&
   (chapter.stage !== "dogs" || pos.y === top);
 function stop() {
   held.clear();
@@ -1082,11 +1140,12 @@ function progress(second?: boolean) {
     return;
   }
   if (main && selected && !("cost" in selected) && free()) {
+    const previousTurn = chapter.turn;
     const feedback = resolve(chapter, selected.id, !!second);
     advance(chapter);
     refresh();
     checkpoint();
-    if (chapter.stage === "cloak") lighting(true);
+    if (chapter.turn !== previousTurn) lighting(chapter.stage === "cloak");
     if (feedback) {
       speak([[watch(chapter), feedback]], old!);
       return;
@@ -1118,6 +1177,8 @@ function progress(second?: boolean) {
   }
   paint();
 }
+const dialogueTarget = () =>
+  task.target === "well" ? villagers.farmer : target();
 function interact() {
   if (panel.open) return;
   if (script.length) {
@@ -1135,7 +1196,7 @@ function interact() {
       approach();
       return;
     }
-    speak(task.lines, target());
+    speak(task.lines, dialogueTarget());
     return;
   }
   const item = scenery.find(([p]) => near(p));
@@ -1695,6 +1756,10 @@ function walk(dt: number) {
     pos.x = next.x;
     pos.z = next.z;
     pos.y = height(pos.x, pos.z);
+    if (chapter.stage === "farm" && besideWell(pos) && discoverWell(chapter)) {
+      checkpoint();
+      if (!selected) refresh();
+    }
     if (chapter.morning && crossLane(chapter.morning, pos.x, pos.z)) {
       refresh();
       checkpoint();
@@ -1716,7 +1781,17 @@ function notify(text: string, duration = 4) {
 }
 function routeHint() {
   if (approaching || script.length) return "";
-  if (!chapter.village && chapter.stage !== "end" && pos.x > 14)
+  if (chapter.stage === "farm" && besideWell(pos)) {
+    if (chapter.privateClaim && chapter.claim === "known")
+      return "Bread for two. Eumaeus has kept your secret.";
+    if (!chapter.tale && chapter.claim === "none")
+      return "Behind the wall, the voices in the yard fade.";
+  }
+  if (
+    !chapter.village &&
+    chapter.stage !== "end" &&
+    (pos.x > 16 || (pos.x > 14 && pos.z < -2.9))
+  )
     return "Town ahead · Leave now and miss the reunion";
   if (task.book === 13 && step(pos.x, pos.z))
     return "Climb now and leave your gifts behind";
@@ -1743,7 +1818,9 @@ function updateUI() {
   el("resumeSave").hidden =
     chapter.stage !== "shore" || !save || !!script.length || approaching;
   const title = approaching
-    ? "Walking…"
+    ? selected?.id === "well" && !path.length
+      ? "Eumaeus is coming…"
+      : "Walking…"
     : chapter.contest
       ? phase21(chapter.contest) + (free() ? " · Options" : "")
       : chapter.morning && free()
@@ -1809,9 +1886,11 @@ function updateUI() {
                       ? "Market Square"
                       : "Palace Road"
                 : pos.y === top
-                  ? pos.x > 6.4 && pos.z > -3
-                    ? "Olive Grove"
-                    : "Eumaeus’s Farm"
+                  ? besideWell(pos)
+                    ? "Olive Well"
+                    : pos.x > 6.4 && pos.z > -3
+                      ? "Olive Grove"
+                      : "Eumaeus’s Farm"
                   : pos.y > 0
                     ? "Coastal Steps"
                     : "Phorcys Bay";
@@ -1820,7 +1899,9 @@ function updateUI() {
 }
 function render(now: number) {
   requestAnimationFrame(render);
-  const dt = Math.min((now - last) / 1000, 0.15);
+  // On a cold launch the first frame can predate scene creation. Never
+  // integrate a negative step into actors already at their destination.
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.15));
   last = now;
   frame(now, panel.open);
   if (panel.open) return;
@@ -1834,8 +1915,16 @@ function render(now: number) {
       !script.length &&
       ((approaching && ready()) || (chapter.stage === "dogs" && pos.y === top))
     )
-      speak(task.lines, target());
-    else if (!path.length && approaching) {
+      speak(task.lines, dialogueTarget());
+    else if (
+      !path.length &&
+      approaching &&
+      !(
+        near(target()) &&
+        inPosition() &&
+        (task.target === "well" || task.target === "farmer")
+      )
+    ) {
       approaching = false;
       if (selected) refresh();
     }
@@ -1953,7 +2042,7 @@ function render(now: number) {
           : chapter.village
             ? chapter.village.used * 0.12
             : free()
-              ? chapter.turn * 0.28
+              ? [0, 0.3, 0.69][chapter.turn]
               : 0,
   );
   for (const move of animals) move(t);
@@ -1964,11 +2053,27 @@ function render(now: number) {
     cursor.position.set(x, height(x, z) + 0.06, z);
     cursor.scale.setScalar(1 + 0.15 * sin(t * 5));
   }
-  camera.update(pos, dt, focus, focus === ship.view, focus === points.argos);
+  camera.update(
+    pos,
+    dt,
+    focus,
+    focus === ship.view,
+    focus === points.argos,
+    chapter.stage === "farm" && !chapter.turn && selected?.id === "farmer"
+      ? villagers.hand
+      : undefined,
+    chapter.stage === "farm" && pos.y === top,
+  );
   cam.updateMatrixWorld();
   marker();
   distanceToSea(pos.x);
   updateUI();
-  draw(!!chapter.palace);
+  draw(!!chapter.palace, chapter.stage === "farm");
 }
 requestAnimationFrame(render);
+
+// A shareable farm playtest. Reload resumes this experiment only.
+if (farmTest) {
+  if (save) restore(save);
+  else replay();
+}

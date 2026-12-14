@@ -29,6 +29,7 @@ export type Target =
   | "sea"
   | "son"
   | "visitor"
+  | "well"
   | "grove"
   | "hearth"
   | "shoreline"
@@ -52,6 +53,7 @@ export type Chapter = Farm & {
   morning?: Morning;
   contest?: Contest;
   earlyRoad?: boolean;
+  savedAtWell?: boolean;
 };
 export function freshChapter(): Chapter {
   return { ...farmState(), stage: "shore", called: false };
@@ -467,12 +469,15 @@ export function account(c: Chapter) {
     [
       "14 · The swineherd",
       "Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak.",
-      "The farm tasks, the travelling farmhand and the deadline are invented. Argos appears at the palace in Book 17.",
+      "The well meeting, farm tasks, farmhand, lookout and deadline are inventions. Argos appears at the palace in Book 17.",
       (c.called
         ? "You called for help instead of crouching. "
         : "You dropped the staff. ") +
         (c.claim !== "none"
-          ? "You spoke your name early. In Homer, Eumaeus recognises the scar in Book 21."
+          ? (c.privateClaim
+              ? "Only Eumaeus heard your claim at the well. "
+              : "You spoke your name early. ") +
+            "In Homer, Eumaeus recognises the scar in Book 21."
           : c.tale
             ? "You told the Cretan story."
             : "You kept your name secret without the Cretan story."),

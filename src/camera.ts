@@ -84,6 +84,8 @@ export function followCamera(
     subject?: T.Vector3,
     channel = false,
     closeUp = false,
+    witness?: T.Vector3,
+    farm = false,
   ) {
     let framing = zoom;
     if (channel && subject) {
@@ -98,6 +100,12 @@ export function followCamera(
       );
       if (closeUp) framing = Math.min(3.25, cam.right / 3.76, cam.top / 2.38);
       goal.copy(pos).lerp(subject, 0.5);
+      if (witness) {
+        const left = Math.min(pos.x, subject.x, witness.x),
+          right = Math.max(pos.x, subject.x, witness.x);
+        goal.x = (left + right) * 0.5;
+        framing = Math.min(framing, (cam.right * 2) / (right - left + 2.48));
+      }
       goal.y += 1.03 - (cam.top * 0.24) / framing;
     } else {
       const ahead = clamp(1 - (2.68 - pos.z) * 0.21) / zoom;
@@ -106,6 +114,15 @@ export function followCamera(
         pos.y + 0.75 + 0.35 * ahead,
         pos.z - 1.25 - 3.09 * ahead,
       );
+      // Keep the farmhand and the first paving stones just inside a phone frame.
+      if (farm && cam.right < 7) {
+        const yard =
+          clamp((10 - pos.x) / 4) *
+          clamp((-pos.z - 1) / 2) *
+          clamp((pos.x - 3) / 2);
+        goal.x += (yard * 1.66) / zoom;
+        framing *= 1 - 0.11 * yard;
+      }
       // Tight views should always keep the hero inside the lower edge.
       goal.z = Math.max(goal.z, pos.z - 4.55 / zoom);
     }

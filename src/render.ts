@@ -98,14 +98,29 @@ export function prepare(
     night = new T.Color(0x989fee);
   const mid = sky.color.clone(),
     twilight = new T.Color(0x777dd5);
-  return (palace: boolean) => {
+  const amber = new T.Color(0xffaa54),
+    rose = new T.Color(0xffc39b);
+  return (palace: boolean, farm: boolean) => {
     const d = dusk.value;
-    sun.color.copy(day).lerp(night, d);
+    const gold = farm
+      ? Math.max(0, 1 - Math.abs(d - 0.3) / 0.39) * Math.min(1, d / 0.3)
+      : 0;
+    sun.color
+      .copy(day)
+      .lerp(night, d)
+      .lerp(amber, gold * 0.82);
     sun.intensity = 2.28 - 1.01 * d;
-    sky.color.copy(mid).lerp(twilight, d);
+    sky.color
+      .copy(mid)
+      .lerp(twilight, d)
+      .lerp(rose, gold * 0.48);
     sky.intensity = 1.73 - 0.49 * d;
     if (cacheTint)
-      cacheTint.setRGB(1 - 0.865 * d, 1 - 0.802 * d, 1 - 0.419 * d);
+      cacheTint.setRGB(
+        1 - 0.865 * d + 0.33 * gold,
+        1 - 0.802 * d - 0.018 * gold,
+        1 - 0.419 * d - 0.38 * gold,
+      );
     if (ambient) {
       sunlight.color.copy(sun.color);
       sunlight.intensity = sun.intensity * 0.96;

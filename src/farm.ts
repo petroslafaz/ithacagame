@@ -1,5 +1,12 @@
 export type Action =
-  "pen" | "grove" | "farmer" | "hearth" | "shoreline" | "rest" | "rope";
+  | "pen"
+  | "grove"
+  | "farmer"
+  | "hearth"
+  | "shoreline"
+  | "rest"
+  | "rope"
+  | "well";
 export type Outcome = "secret" | "household" | "uneasy" | "rumour" | "missed";
 export const endings: Record<Outcome, [string, string]> = {
   secret: [
@@ -26,6 +33,8 @@ export const endings: Record<Outcome, [string, string]> = {
 export function farmState() {
   return {
     turn: 0,
+    foundWell: false,
+    privateClaim: false,
     rushed: false,
     rope: false,
     helped: false,
@@ -50,7 +59,20 @@ export const watch = (c: Farm) =>
   ["Afternoon", "Late afternoon", "Dusk", "Nightfall"][c.turn];
 export const trusted = (c: Farm) => c.helped && c.suspicion === 0;
 export const wary = (c: Farm) => c.suspicion > 0 || c.word === "spread";
-export const proof = (c: Farm) => trusted(c) && c.observed;
+export const proof = (c: Farm, byWell = false) =>
+  trusted(c) && (c.observed || byWell);
+// The bend in the path puts the well beyond the farmhand’s hearing.
+// Discovery persists, but only a conversation here gets privacy.
+export const wellSide = { x: 11.32, z: 2.87 };
+export const wellGuest = { x: 12.87, z: 2.63 };
+export const besideWell = (p: { x: number; z: number }) =>
+  p.z > 1.25 && Math.hypot(p.x - wellSide.x, p.z - wellSide.z) < 2.24;
+export function discoverWell(c: Farm) {
+  if (c.foundWell || c.turn >= 3) return false;
+  c.foundWell = true;
+  c.log.push("A well behind the olives. From here I can barely hear the yard.");
+  return true;
+}
 export const confidant = (c: Farm) => c.claim === "known";
 
 export type Opportunity = {
@@ -132,8 +154,24 @@ export function options(c: Farm): Opportunity[] {
       can
         ? "I’d know my king by the old scar on his leg. We’re alone. You can speak freely."
         : c.turn === 0
-          ? "Who are you, stranger? Mind your words. That lad carries every story to town."
+          ? "Who are you, stranger? Mind your words. The lad in the straw hat carries every story to town."
           : "You ask after Odysseus like a friend. Who are you, stranger?",
+      c.tale ? "Keep my secret" : "Tell a Cretan tale",
+      can ? "Show my scar" : "Reveal my name",
+      true,
+    );
+  }
+  if (c.foundWell && c.claim === "none" && (!c.tale || trusted(c))) {
+    const can = proof(c, true);
+    add(
+      "well",
+      "Speak by the well",
+      can ? "Show your scar away from the yard" : "Only Eumaeus can hear you",
+      can
+        ? "You mended my gate. I’ll hear you out. My king had a scar from a boar. Do you?"
+        : c.turn === 0
+          ? "Even that lad can’t hear us here. Now, stranger, who are you?"
+          : "Only the olives are listening. Who are you, stranger?",
       c.tale ? "Keep my secret" : "Tell a Cretan tale",
       can ? "Show my scar" : "Reveal my name",
       true,
@@ -151,7 +189,7 @@ export function options(c: Farm): Opportunity[] {
       c.suspicion > 0
         ? "I’ll share my bread. I won’t share the queen’s business with someone I can’t trust."
         : trusted(c) || c.observed
-          ? "The others are out. What do you want to know of the queen?"
+          ? "Come closer. What do you want to know of the queen?"
           : "The queen has troubles enough. Why would a stranger ask about her?",
       c.suspicion > 0
         ? "Offer an apology"
@@ -193,26 +231,34 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
       break;
     case "grove":
       c.observed = true;
-      text =
-        "“Zeus, send my master home.” Eumaeus sets aside the finest cut. He’s loyal. With his trust, my old scar could prove my name.";
+      text = confidant(c)
+        ? "Eumaeus sets aside the finest cut. “Zeus, let his son come home safely too.”"
+        : "“Zeus, send my master home.” He’s loyal. If I earn his trust, my scar could prove my name.";
       break;
+    case "well":
     case "farmer":
       if (!second) {
         if (c.tale) return null;
         c.tale = true;
         text =
           "You tell a tale of Crete and a king still alive. Eumaeus shakes his head. “Eat. You owe me no stories.”";
-      } else if (proof(c)) {
+      } else if (proof(c, id === "well")) {
+        c.privateClaim = id === "well";
         c.claim = "known";
-        text =
-          "He traces the scar left by the boar. “My king!” He embraces you, then lowers his voice. “Your son must hear it from you.”";
+        text = c.privateClaim
+          ? "He touches the scar. “My king.” He sets out bread for two. “Let the boy hear it from you.”"
+          : "He traces the scar. “My king!” He embraces you. “Your son must hear it from you.”";
       } else {
         c.claim = "doubted";
         c.suspicion++;
-        if (c.turn === 0) {
+        if (id === "well") {
+          c.privateClaim = true;
+          text =
+            "“I’ve fed too many false kings.” Eumaeus draws back. No one else heard your name.";
+        } else if (c.turn === 0) {
           c.word = "overheard";
           text =
-            "“Another false king!” The farmhand heard your name. Catch him at the skiff on your next action or he’ll take the story to town.";
+            "“Another false king!” The farmhand heard you. Catch him at the skiff before your next errand.";
         } else
           text =
             "“Don’t trade on a dead man’s name.” Eumaeus steps back. “I’ll warn the boy.”";
@@ -265,7 +311,8 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
   c.turn++;
   if (c.turn >= 2 && c.word === "overheard") {
     c.word = "spread";
-    text += " Too late. The lad left with your name.";
+    text +=
+      " Too late. The lad took your name to town. A suitor watches the road.";
   } else if (c.turn === 2 && c.word !== "stopped")
     text += " The farmhand has left for town.";
   c.log.push(text);
@@ -305,7 +352,9 @@ export function impressions(c: Farm) {
         ? "The lad knows your name. Reach the skiff before dusk."
         : c.word === "stopped"
           ? "The farmhand agreed to keep quiet."
-          : "No word of your return has reached town.";
+          : c.privateClaim
+            ? "Only Eumaeus heard you at the well. The road is quiet."
+            : "No word of your return has reached town.";
   return [
     ["Eumaeus", farmer],
     ["Telemachus", son],

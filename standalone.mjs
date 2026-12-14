@@ -41,3 +41,11 @@ if (/(src="|href="|url\()\/assets\//.test(html))
   throw new Error("External asset reference");
 mkdirSync("docs", { recursive: true });
 writeFileSync("docs/index.html", html);
+// A separate, self-contained entry point for the farm study.
+if (process.env.FARM_OUT) {
+  mkdirSync(process.env.FARM_OUT, { recursive: true });
+  writeFileSync(
+    process.env.FARM_OUT + "/index.html",
+    html.replace("<body>", "<body data-farm>"),
+  );
+}

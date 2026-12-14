@@ -6,6 +6,9 @@ import {
   endings,
   confidence,
   proof,
+  discoverWell,
+  besideWell,
+  wellSide,
   impressions,
 } from "./src/farm.ts";
 
@@ -98,6 +101,39 @@ act(canonical, "rest");
 assert.equal(play(canonical), "secret");
 assert.ok(account(canonical).every((book) => !book.alternate));
 
+// Hold the first decision and action cost constant. Change only the place.
+assert.equal(besideWell(wellSide), true);
+assert.equal(besideWell({ x: 10.5, z: -3.5 }), false);
+const privateRun = enterFarm();
+assert.equal(resolve(privateRun, "well", true), null);
+assert.equal(discoverWell(privateRun), true);
+assert.equal(discoverWell(privateRun), false);
+assert.equal(privateRun.turn, 0);
+const yard = structuredClone(privateRun);
+act(yard, "farmer", true);
+act(privateRun, "well", true);
+assert.equal(yard.turn, privateRun.turn);
+assert.equal(yard.claim, privateRun.claim);
+assert.equal(yard.word, "overheard");
+assert.equal(privateRun.word, "quiet");
+for (const run of [yard, privateRun]) {
+  act(run, "grove");
+  act(run, "rest");
+}
+assert.equal(play(yard), "rumour");
+assert.equal(play(privateRun), "uneasy");
+assert.match(account(privateRun)[1].journey, /well/);
+const guest = enterFarm();
+act(guest, "rope");
+act(guest, "pen");
+discoverWell(guest);
+assert.equal(guest.turn, 0);
+assert.equal(guest.observed, false);
+act(guest, "well", true);
+assert.equal(guest.claim, "known");
+assert.equal(guest.turn, 1);
+act(guest, "rest");
+assert.equal(play(guest), "household");
 const counts = {};
 function explore(c) {
   if (c.stage === "cloak") {
@@ -108,7 +144,7 @@ function explore(c) {
       }
     return;
   }
-  assert.ok(c.log.length <= 5);
+  assert.ok(c.log.length <= (c.foundWell ? 6 : 5));
   const available = options(c);
   assert.ok(available.some((a) => a.id === "rest"));
   for (const o of available) {
@@ -118,7 +154,7 @@ function explore(c) {
       assert.deepEqual(c, copy);
     }
     for (const second of o.second ? [false, true] : [false]) {
-      if (c.tale && o.id === "farmer" && !second) continue;
+      if (c.tale && ["farmer", "well"].includes(o.id) && !second) continue;
       const next = structuredClone(c);
       act(next, o.id, second);
       explore(next);
@@ -126,6 +162,9 @@ function explore(c) {
   }
 }
 explore(enterFarm());
+const allPlaces = enterFarm();
+discoverWell(allPlaces);
+explore(allPlaces);
 assert.deepEqual(Object.keys(counts).sort(), Object.keys(endings).sort());
 console.log("All five outcomes reachable. Checked terminal branches", counts);
 
