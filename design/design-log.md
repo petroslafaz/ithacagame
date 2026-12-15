@@ -2,9 +2,19 @@
 
 **15 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 
-**Current question** — Can a player who walks past Athena feel the risk of being recognised and choose to go back?
+**Current question** — Can someone who walks past Athena read the risk of being recognised and deliberately turn back or press on?
 
-[Latest feedback](#the-stranger) · [Living Farm](#the-living-farm) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
+[Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
+
+## What did the player mean to do?
+
+**15 December · I10 and I11 · Design process pilot**
+
+Keep one question per experiment. Record the hypothesis before building, invite three independent reviews and try five blind motivations alongside the existing audience tasks. Petros decides after human playtests.
+
+**[011 · The Living Farm](experiments/011-living-farm.md)** — Two AI players missed the reunion. One chose the cost in Options. One tried to speak to a stranger and walked into town. Two others avoided a witness by listening to the prayer first. Nobody spoke at the well. The three reviews and five visits raised two follow-ups, I12 and I13. Human discovery remains open.
+
+**[012 · The Stranger](experiments/012-the-stranger.md)** — Keep the stairs open. Test whether one visible second look helps a player predict who might recognise them. Record why they turn round or continue. A deliberate risk counts as agency. This is a proposal. No gameplay or release changed.
 
 ## The Stranger
 
@@ -98,6 +108,8 @@ These IDs carry forward the 13 December tracker. The spreadsheet’s version tar
 | I09 | Island · Restore peace | Review Book 24. Separate recovering the palace from reunion with Laertes and peace on Ithaca. |
 | I10 | Farm · Find privacy | Observe fresh players on v0.11. The scripted routes work. Human discovery remains unmeasured. |
 | I11 | Opening · Feel the cost of skipping Athena | Compare the two arrivals and a return visit. Preserve the open stairs. |
+| I12 | Farm · Know when a walk commits me to leaving | Compare approaching the man by the pen with taking the road from Options. Can a player predict when the reunion will be lost? |
+| I13 | Farm · Know whether proof is still possible | After a doubted claim and a repair, reconcile the prayer with the available actions. Decide between a second chance and a clear refusal. |
 
 **I01 study** — In A, the journal mentions an unnamed messenger. In B, change only that line to “The weaver might know who carries messages to Telemachus.” Keep the road notice, map, markers and costs fixed. Try three fresh players per version. Record help given and whether the flock route still feels available.
 
@@ -126,4 +138,4 @@ Keep design decisions here. The original tracker remains useful for anonymous se
 
 For each design discussion or build, add a dated entry above the older ones. Record the player question, what prompted it, what changed or is proposed, what evidence exists and what remains open. Link the playable build and revision when available. Preserve earlier reasoning when a decision changes.
 
-Separate producer observations, scripted checks and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
+Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
