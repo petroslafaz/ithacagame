@@ -14,6 +14,8 @@ Climb without asking the shepherd and you arrive as yourself. Disguise affects w
 
 Scripted checks reached all five farm outcomes. A first disguise protected against the rumour while leaving doubt and the missed reunion possible. Keep the comparison open until fresh human players try it.
 
+In the [ten blind AI visits](experiments/012-the-stranger.md#blind-ai-visits), only two B visitors reached the farm in their own face. Neither mentioned the second look. Still captures could miss a brief gesture. In the human test, listen for what players noticed before they turned back or pressed on.
+
 ## What did the player mean to do?
 
 **15 December · I10 and I11 · Design process pilot**

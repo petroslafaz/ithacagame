@@ -102,3 +102,21 @@ The portrait camera has shifted slightly from the [earlier farm](011-living-farm
 | ![Phorcys Bay in mist.](012/beach.jpg) | ![Beach torches lit.](012/beach-dusk.jpg) | ![Yard with firelight.](012/farm-dusk.jpg) |
 
 </details>
+
+## Blind AI visits
+
+Ten separate visits to a local copy of the Pages build. Each AI player received one [motivation](../player-attitudes.md) and a fresh mobile session with touch input and still captures. The harness paused between taps. Some sessions needed extra time to load under concurrent software rendering. These observations can tell us which paths players tried. They cannot measure whether a brief animation works at normal speed on a phone.
+
+| Motivation | A · usual work | B · second look |
+| --- | --- | --- |
+| Cautious | Heard the shepherd out, protected the gifts and accepted the disguise. Stopped at the dogs. | Same route. Cited Athena’s warning and the sight of the staff. |
+| Impatient | Climbed immediately, crouched at the dogs and left before the reunion. Reached the palace road. | Skipped the shepherd. Accepted the warning about missing the son, followed the flock and took bread to the palace. |
+| Curious | Skipped the shepherd, learned of the ambush from the farmhand and reached the prayer prompt in the grove. | Tried the chest first. Followed a dog, tried to turn back, then met the dogs. Asked the farmhand about ships. Expected the prayer to unlock proof, but Eumaeus doubted the claim. |
+| Cunning | Climbed without a disguise. After the warning about the straw hat, told the Cretan story. Eumaeus withheld news of the queen. | Tried the chest twice, stayed to protect it, then took the disguise. Wondered who else might see through it. |
+| Emotional | Spoke to Athena, checked the gifts and climbed before taking a disguise. Crouched at the dogs. | Expected to find Penelope, then heard about the son. Accepted the disguise and wondered how they would recognise each other. |
+
+Four A visits ended before the players could give their accounts. The impatient, curious, cunning and emotional routes in that column come from captured screens alone. We cannot tell why those players acted.
+
+**What remains open.** Only two B visitors arrived without a disguise. Neither reported the second look or returned for a disguise. Both cautious visitors mentioned the gifts. The curious visitor in B tried to turn back on the stairs, before seeing the farmhand. Counting that attempt as a response to him would be misleading.
+
+**Next human check.** Keep both versions available. Let fresh players try one version each at normal speed. Before the journal gives an explanation, ask what they noticed and what they expect to happen next. If they turn back, listen for whether they mention the gifts, their face or something else. We have no human result yet.
