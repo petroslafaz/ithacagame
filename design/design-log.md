@@ -1,0 +1,129 @@
+# Ithaca · Design log
+
+**15 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
+
+**Current question** — Can a player who walks past Athena feel the risk of being recognised and choose to go back?
+
+[Latest feedback](#the-stranger) · [Living Farm](#the-living-farm) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
+
+## The Stranger
+
+**15 December · I11 · Producer feedback and a proposal for v0.12**
+The proposed route has yet to be built or approved for release.
+
+### What Petros noticed
+
+The opening moves too fast. Being able to walk straight to the farm feels good, and the coastal stairs are one of the best parts of the game. Keep them open. Give the player a reason to come back down.
+
+The game explains the consequences of a choice. Would a player feel them before the explanation appears? If Odysseus skips Athena, who sees him? Why would Eumaeus distrust him? Could he disguise himself later, before town or the palace?
+
+### What happens today
+
+On the [early climb](../src/story.ts), Athena still disguises Odysseus. The gifts stay in view and suspicion rises. The player never gets to experience arriving as himself.
+
+The [farm rules](../src/farm.ts) let the player ease suspicion by hiding the gifts or repairing the pen. Eumaeus trusts a guest who helped him and raised no remaining doubts. Skipping Athena need not cost his friendship.
+
+**To reproduce**, start on the beach in v0.10 and climb without speaking to the shepherd. Check the journal at the farm. The direct v0.11 playtest starts after that choice.
+
+### What to try first
+
+Keep the same stairs, errands and clock. Change what happens when the player climbs before meeting Athena.
+
+| Player choice | What the player might notice |
+| --- | --- |
+| Accept Athena’s disguise | The farmhand carries on with his work. Eumaeus makes room for a stranger. |
+| Climb as yourself | The farmhand sets down his basket and watches. Eumaeus glances at him before speaking. |
+| Return to Athena, then climb again | The same man looks up briefly and goes back to work. The player can see what the disguise changed. |
+
+Let the player keep going after either arrival. Show the reaction first and keep a short explanation in the journal for anyone who wants it. Walking, looking and changing one’s mind stay free.
+
+**A trade-off to test** — A familiar face might make it easier to persuade an old friend and harder to pass unnoticed. Keep four questions separate.
+
+| Question | Evidence in the scene |
+| --- | --- |
+| Will Eumaeus welcome me? | He offers food and shelter even when he doubts the stranger. |
+| Does he trust me? | He shares something about the household in confidence. |
+| Does he recognise me? | He believes this is Odysseus. |
+| Will he help me? | He takes a risk or promises a way into the palace. |
+
+**Still open** — Can Athena meet him again in the grove? Could Eumaeus lend clothes that fool strangers but leave his face familiar? How far can he go undisguised? Does a witness remember the face after the disguise changes? Test the return to the beach first.
+
+**Homer’s account** — Athena disguises Odysseus before he visits the swineherd in Book 13. Eumaeus welcomes the stranger in Book 14. Odysseus shows Eumaeus and Philoetius his scar in Book 21. An undisguised first visit, an early recognition and a later choice of disguise are game inventions. Compare them only after the player reaches the relevant scene.
+
+### How to tell whether it works
+
+Give a fresh player this prompt without mentioning Athena, a disguise or the way back.
+
+> You’ve been away for twenty years. You want to know whether it’s safe to go home. Where would you go first?
+
+Record the first place they choose and the first reaction they notice. Before they open the journal, ask “What do you think just happened?” Then ask what they might do differently. On replay, can they predict who will behave differently and why?
+
+A player who understands the danger and deliberately keeps walking has made a meaningful choice. Count that separately from missing the clue. If returning to Athena feels compulsory, revisit the design.
+
+## The Living Farm
+
+**14 December · I10 · [Published playtest](https://github.com/petroslafaz/ithacagame/commit/f3145b0)**
+The regular game remains v0.10. The farm has a separate save.
+
+**Question** — Can the same words land differently because of where you stand?
+
+The farmhand in a straw hat can overhear an early claim in the yard. Beyond the olives, a well offers privacy. The portrait camera keeps the listener visible. Nearby labels, a trail of stones, Eumaeus’s chores and the changing light help the player read the scene.
+
+| Matched run | What happened |
+| --- | --- |
+| Reveal your name in the yard, then listen in the grove | The farmhand carries the story to town. A suitor comes closer. The run ends in *A dangerous rumour*. |
+| Reveal your name at the well, then listen in the grove | Eumaeus still doubts you. The farmhand hears nothing. The run ends in *An uneasy alliance*. |
+| Repair the pen, then show the scar by the well | Eumaeus recognises you. Bread for two remains when you return. The run reaches *A trusted household*. |
+
+**Checks** — Scripted simulations reached all five farm endings. A phone-sized browser reached the well with one tap on the stones and all three actions left. Reload restored the discovery. The five scripted persona routes completed. The earlier beach save problem remains open under I02.
+
+**What we still need to learn** — Can someone find privacy unaided and explain who heard them? Several visual changes landed together. We cannot attribute discovery to one cue or infer enjoyment from a scripted run.
+
+**Delivery decision** — Private previews repeatedly required sign-in on the producer’s phone. Use a separate GitHub Pages path for approved playtests. Verify the link in a signed-out mobile browser and preserve the previous build.
+
+## Open ideas
+
+These IDs carry forward the 13 December tracker. The spreadsheet’s version targets were provisional. I10 became the v0.11 experiment. I01 remains a separate question.
+
+| ID | Player need | Next check |
+| --- | --- | --- |
+| I01 | Niko · Recover after leaving early | Test the village journal clue below. Can players send word unaided and still name another route? |
+| I02 | Maya · Resume a short visit | Save after hiding the gifts. Reload at “Return to Athena” without replaying the shore. |
+| I03 | Maya · Understand the bay | Offer a short note after the cave. Can the player retell a detail and distinguish the imagined setting from modern Ithaca? |
+| I04 | Eleni · Explain a departure from Homer | Offer Book 14 after the dogs. The scripted route found it at tap 61. Keep reading optional. |
+| I05 | Alex · Find the old dog | Try a spoiler-free scene index. Argos stays at the palace entrance, too weak to stand, as in Book 17. |
+| I06 | Alex · Know what they played | Label supplied history “Story so far”. A palace start currently credits the player with an unplayed reunion. |
+| I07 | Sam · Predict who will speak up | Distinguish backing a guest’s turn from vouching for his identity. Ask who will support the claim before replay. |
+| I08 | Family · Recognition after the contest | Give Penelope a test of her own. Review Books 22–23, earlier disclosures and classroom suitability. |
+| I09 | Island · Restore peace | Review Book 24. Separate recovering the palace from reunion with Laertes and peace on Ithaca. |
+| I10 | Farm · Find privacy | Observe fresh players on v0.11. The scripted routes work. Human discovery remains unmeasured. |
+| I11 | Opening · Feel the cost of skipping Athena | Compare the two arrivals and a return visit. Preserve the open stairs. |
+
+**I01 study** — In A, the journal mentions an unnamed messenger. In B, change only that line to “The weaver might know who carries messages to Telemachus.” Keep the road notice, map, markers and costs fixed. Try three fresh players per version. Record help given and whether the flock route still feels available.
+
+## Build history
+
+The first eleven rows come from the tracker and Git history. Outcome counts belong to each episode.
+
+| Build | Revision | What changed |
+| --- | --- | --- |
+| First walk | `8675ff5` | Explore the shore and farm, talk and open the journal. |
+| Mobile | `bd95838` | Landscape controls and GitHub Pages releases. |
+| v0.2 | `8053da0` | Dusk, zoom and a following dog. The Argos placement was corrected in v0.7. |
+| v0.3 | `de640e4` | Trust and identity affect a warning for Telemachus. |
+| v0.4 | `4031137` | Compare the journey with Books 13–16 in the journal. |
+| v0.5 | `aae38d4` | Three farm actions, a rumour and five outcomes. |
+| v0.6 | `35a4e2c` | Village loyalties and six palace arrivals. |
+| v0.7 | `74f5c28` | Argos at the palace and five feast outcomes. |
+| v0.8 | `aa8a510` | Penelope, the scar, six nightfall outcomes and an optional frame counter. |
+| v0.9 | `f2f277a` | Seven dawn outcomes shaped by witnesses and omens. |
+| v0.10 | `b621137` | Open routes, cast reminders and eight contest outcomes. The story ends before Book 22. |
+| v0.11 | `f3145b0` on Pages | The Living Farm playtest runs alongside v0.10. |
+
+## How to update
+
+Keep design decisions here. The original tracker remains useful for anonymous session rows. Link findings to the same idea IDs. Keep personal details out of this public log.
+
+For each design discussion or build, add a dated entry above the older ones. Record the player question, what prompted it, what changed or is proposed, what evidence exists and what remains open. Link the playable build and revision when available. Preserve earlier reasoning when a decision changes.
+
+Separate producer observations, scripted checks and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
