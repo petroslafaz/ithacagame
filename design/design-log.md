@@ -131,7 +131,7 @@ These IDs carry forward the 13 December tracker. The spreadsheet’s version tar
 
 ## Build history
 
-The first eleven rows come from the tracker and Git history. Outcome counts belong to each episode.
+The first eleven rows come from the tracker and Git history. Outcome counts belong to each episode. See the [player guide](../guides/playing.md) for chapter details and the [development guide](../guides/development.md) for release checks.
 
 | Build | Revision | What changed |
 | --- | --- | --- |
