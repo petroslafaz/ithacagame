@@ -4,7 +4,13 @@ import { human } from "./actors";
 import { dist, type navigator } from "./navigation";
 import { top, height } from "./island";
 import type { Stage, Chapter } from "./story";
-import { wellGuest, wary, trusted, type Action } from "./farm";
+import {
+  wellGuest,
+  wary,
+  trusted,
+  listening as inEarshot,
+  type Action,
+} from "./farm";
 
 const chores = [
   [7.78, -5.23],
@@ -38,6 +44,7 @@ export function routines(route: ReturnType<typeof navigator>) {
   const w = watcher.root.position;
   const meeting = gate.clone();
   let atWell = false;
+  let arrived: number | undefined;
   let path: ReturnType<typeof route> = [];
 
   const hand = human("hand"),
@@ -49,6 +56,7 @@ export function routines(route: ReturnType<typeof navigator>) {
   let chore = 0,
     wait = 3;
   function reset() {
+    arrived = undefined;
     h.copy(strawHat);
     w.set(16.8, top, -6);
     atWell = false;
@@ -69,6 +77,7 @@ export function routines(route: ReturnType<typeof navigator>) {
     stay: boolean,
     chapter: Chapter,
     selected?: Action,
+    secondLook = false,
   ) {
     // A crimson cloak on the far road closes in only if word got out.
     watcher.root.visible =
@@ -116,15 +125,15 @@ export function routines(route: ReturnType<typeof navigator>) {
     const leaving = chapter.waiting;
     hand.root.visible = stage === "farm" && chapter.turn < 2;
     if (hand.root.visible) {
-      const destination =
-        chapter.turn === 0
-          ? [strawHat.x, strawHat.z]
-          : h.x > 5.2
-            ? [5.17, -5.17]
-            : h.x > -0.62
-              ? [-0.64, 0.64]
-              : [-2.64, 0.74];
-      const listening = selected === "farmer" || dist(h, hero) < 4.9;
+      const destination = inEarshot(chapter)
+        ? [strawHat.x, strawHat.z]
+        : h.x > 5.2
+          ? [5.17, -5.17]
+          : h.x > -0.62
+            ? [-0.64, 0.64]
+            : [-2.64, 0.74];
+      const listening =
+        !chapter.guise && (selected === "farmer" || dist(h, hero) < 4.9);
       const step = move(
         hand,
         destination[0],
@@ -136,6 +145,33 @@ export function routines(route: ReturnType<typeof navigator>) {
       hand.pose(t, step, dt, false, chapter.word === "overheard" && !step);
       if (listening && chapter.turn === 0) hand.root.rotation.x = 0.16;
       else hand.root.rotation.x = 0;
+      if (chapter.guise === "bare" && inEarshot(chapter)) {
+        // Both variants share the same position, chores, hearing and clock.
+        // Let the phone camera settle after the dogs leave the foreground.
+        arrived ??= t;
+        const elapsed = t - arrived;
+        const glance = (begin: number, end: number) => {
+          const x = Math.max(
+            0,
+            Math.min(1, (elapsed - begin) / 0.32, (end - elapsed) / 0.36),
+          );
+          return x * x * (3 - 2 * x);
+        };
+        const attention = secondLook
+          ? glance(0.56, 1.7) + glance(1.88, 4.25)
+          : 0;
+        const working = 1 - attention;
+        const yaw =
+          Math.atan2(hero.x - h.x, hero.z - h.z) - hand.root.rotation.y;
+        hand.root.rotation.y +=
+          attention * Math.atan2(Math.sin(yaw), Math.cos(yaw));
+        hand.root.rotation.x =
+          working * (0.24 + 0.09 * Math.sin(t * 4)) - attention * 0.09;
+        hand.head.rotation.x = 0.18 * working - 0.14 * attention;
+        hand.arm.rotation.x =
+          working * (-0.82 + 0.43 * Math.sin(t * 4)) - attention * 1.85;
+        hand.arm.rotation.z = -0.58 * attention;
+      }
     } else hand.pose(t, 0, dt);
     const welcoming = stage === "welcome",
       hug = stage === "embrace";

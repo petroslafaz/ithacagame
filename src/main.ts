@@ -88,6 +88,7 @@ import {
   wellGuest,
   besideWell,
   discoverWell,
+  listening,
   resolve,
   watch,
   impressions,
@@ -203,7 +204,16 @@ const prints = footsteps(),
 let assembly: ReturnType<typeof makeAssembly> | undefined;
 let yard: ReturnType<typeof makeYard> | undefined;
 let hearth: ReturnType<typeof makeHearth> | undefined;
-let chapter = freshChapter(),
+const params = new URLSearchParams(location.search);
+const farmTest = params.has("farm") || document.body.hasAttribute("data-farm");
+const trial = farmTest ? null : params.get("trial") === "A" ? "A" : "B";
+const newRun = () => freshChapter(!!trial);
+if (trial) {
+  document.querySelector("#menu small")!.textContent =
+    "VERSION 0.12 · THE STRANGER · " + trial;
+  el("restart").textContent = "Restart on the beach";
+}
+let chapter = newRun(),
   task = episode(chapter),
   script: Line[] = [],
   index = 0;
@@ -349,7 +359,7 @@ function refresh() {
             : free()
               ? options(chapter)
               : [];
-  points.shoreline = chapter.turn === 0 ? strawHat : boat;
+  points.shoreline = listening(chapter) ? strawHat : boat;
   el("places").replaceChildren();
   el("routes").replaceChildren();
   for (const o of available) {
@@ -360,6 +370,7 @@ function refresh() {
       "label" in o
         ? o.label
         : {
+            shepherd: chapter.metAthena ? "Athena" : "Shepherd",
             farmer: "Eumaeus",
             well: "Private word",
             grove: "Observe",
@@ -485,9 +496,11 @@ function select(o: Option) {
       [
         "speaker" in o
           ? o.speaker
-          : o.id === "farmer" || o.id === "hearth" || o.id === "well"
-            ? "Eumaeus"
-            : o.name,
+          : o.id === "shepherd"
+            ? "Athena"
+            : o.id === "farmer" || o.id === "hearth" || o.id === "well"
+              ? "Eumaeus"
+              : o.name,
         o.prompt,
       ],
     ],
@@ -541,6 +554,7 @@ function farmMarkers() {
       "singer",
       "jars",
       "farmer",
+      "shepherd",
       "shoreline",
       "loom",
       "baker",
@@ -576,10 +590,7 @@ function farmMarkers() {
     }
   }
 }
-const farmTest =
-  new URLSearchParams(location.search).has("farm") ||
-  document.body.hasAttribute("data-farm");
-const slot = "ithaca-living-farm-011";
+const slot = trial ? "ithaca-stranger-012-" + trial : "ithaca-living-farm-011";
 
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,
@@ -588,17 +599,7 @@ let farmSave: Chapter | undefined,
 try {
   const experiment = localStorage.getItem(slot);
 
-  const data = JSON.parse(
-    experiment ||
-      (farmTest ? "{}" : null) ||
-      localStorage.getItem("ithaca-010") ||
-      localStorage.getItem("ithaca-09") ||
-      localStorage.getItem("ithaca-08") ||
-      localStorage.getItem("ithaca-07") ||
-      localStorage.getItem("ithaca-06") ||
-      localStorage.getItem("ithaca-05") ||
-      "{}",
-  );
+  const data = JSON.parse(experiment || "{}");
   if (
     data.chapter &&
     Array.isArray(data.chapter.log) &&
@@ -828,7 +829,8 @@ el("depart").onclick = () => startVillage(chapter);
 el("skip").onclick = () =>
   startVillage(chapter.result ? chapter : save?.result ? save : undefined);
 function replay() {
-  const c = freshChapter();
+  const c = newRun();
+  if (trial) c.guise = "masked";
   c.stage = "farm";
   c.called = chapter.called;
   restore(c);
@@ -848,6 +850,8 @@ function detour() {
   if (!active() || selected) return;
   if (chapter.stage === "shore" || chapter.stage === "gifts")
     return { text: "Climb now · Leave the gifts", point: points.stairs };
+  if (trial && chapter.stage === "disguise")
+    return { text: "Climb as I am", point: points.stairs };
   if (chapter.village && !chapter.village.response)
     return { text: "Walk past the goatherd", point: { x: 25.5, z: -5 } };
   if (["message", "visit", "cloak"].includes(chapter.stage))
@@ -951,7 +955,9 @@ function paint() {
           ? selected.cost
           : selected.id === "rest"
             ? "Ends day"
-            : selected.id === "rope" || (selected.id === "pen" && chapter.rope)
+            : selected.id === "shepherd" ||
+                selected.id === "rope" ||
+                (selected.id === "pen" && chapter.rope)
               ? "Free"
               : "1 action")
       : "");
@@ -1141,7 +1147,9 @@ function progress(second?: boolean) {
   }
   if (main && selected && !("cost" in selected) && free()) {
     const previousTurn = chapter.turn;
+    if (selected.id === "shepherd") chapter.metAthena = true;
     const feedback = resolve(chapter, selected.id, !!second);
+    if (selected.id === "shepherd" && feedback) gifts.flash(t, pos);
     advance(chapter);
     refresh();
     checkpoint();
@@ -1166,7 +1174,11 @@ function progress(second?: boolean) {
     const stage = chapter.stage;
     if (stage === "smile") gifts.flash(t, points.goddess);
     if (stage === "disguise") gifts.flash(t, points.gifts);
-    if (stage === "beggar" || stage === "reveal" || stage === "return")
+    if (
+      stage === "beggar" ||
+      (stage === "reveal" && chapter.guise !== "bare") ||
+      stage === "return"
+    )
       gifts.flash(t, pos);
     if (stage === "cloak" || stage === "return") lighting(true);
     if (stage === "welcome") lighting(false);
@@ -1226,11 +1238,13 @@ el("next").onclick = el("action").onclick = interact;
 el("marker").onclick = approach;
 el("goal").onclick = () => (free() ? chooseRoute() : approach());
 const disguised = () =>
-  chapter.stage === "beggar" ||
-  task.book === 14 ||
-  task.book === 15 ||
-  (task.book === 16 && !["reveal", "embrace"].includes(chapter.stage)) ||
-  chapter.stage === "end";
+  chapter.guise === "bare"
+    ? chapter.stage === "return" || chapter.stage === "end"
+    : chapter.stage === "beggar" ||
+      task.book === 14 ||
+      task.book === 15 ||
+      (task.book === 16 && !["reveal", "embrace"].includes(chapter.stage)) ||
+      chapter.stage === "end";
 function journal() {
   el("episode").textContent = chapter.result
     ? endings[chapter.result][0]
@@ -1533,7 +1547,19 @@ function menu(notes: boolean) {
 el("journal").onclick = () => menu(true);
 el("pause").onclick = () => menu(false);
 el("close").onclick = el("resume").onclick = () => panel.close();
-el("restart").onclick = () => restore(freshChapter());
+el("restart").onclick = () => {
+  if (trial) {
+    // Keep completed journeys available for comparison.
+    save = farmSave = undefined;
+    try {
+      localStorage.setItem(
+        slot,
+        JSON.stringify({ completed: [...completed], journeys: previous }),
+      );
+    } catch {}
+  }
+  restore(newRun());
+};
 el("sky").onclick = () => lighting(!night);
 el("audio").onclick = () =>
   el("audio").setAttribute("aria-pressed", String(toggle()));
@@ -1615,6 +1641,7 @@ const camera = followCamera(
           e,
           points[o.id],
           o.id === "farmer" ||
+            o.id === "shepherd" ||
             o.id === "shoreline" ||
             "court" in o ||
             "night" in o ||
@@ -1699,12 +1726,13 @@ function walk(dt: number) {
     if (!pass(pos, next)) continue;
     if (task.book === 13 && height(next.x, next.z) > 0.2) {
       climbAhead(chapter);
-      gifts.flash(t, pos);
+      if (!trial) gifts.flash(t, pos);
       refresh();
-      notify(
-        "Athena lends you a disguise. Your gold still lies on the beach.",
-        5,
-      );
+      if (!trial)
+        notify(
+          "Athena lends you a disguise. Your gold still lies on the beach.",
+          5,
+        );
     }
     if (!chapter.village && next.x > 17.94) {
       takeRoad(chapter);
@@ -1716,7 +1744,9 @@ function walk(dt: number) {
       checkpoint();
       notify(
         chapter.earlyRoad
-          ? "You left before the reunion. The weaver may help you reach your son."
+          ? chapter.guise === "bare"
+            ? "Athena masks you for town. You missed your son. The weaver may help."
+            : "You left before the reunion. The weaver may help you reach your son."
           : "The road to town. Stop at the fountain or walk past.",
         5,
       );
@@ -1940,8 +1970,13 @@ function render(now: number) {
     selected?.id === "farmer" && (approaching || !!script.length),
     chapter,
     selected && !("cost" in selected) ? selected.id : undefined,
+    trial === "B",
   );
-  shepherd.root.visible = stage === "shore";
+  const returning = stage === "farm" && chapter.guise === "bare";
+  const atShore =
+    returning &&
+    (chapter.metAthena || (selected?.id === "shepherd" && !!script.length));
+  shepherd.root.visible = stage === "shore" || (returning && !atShore);
   shepherd.root.rotation.y = Math.atan2(
     pos.x - points.shepherd.x,
     pos.z - points.shepherd.z,
@@ -1949,15 +1984,15 @@ function render(now: number) {
   shepherd.pose(t, 0, dt, speaker === "Shepherd");
   if (stage === "rescue" || stage === "return" || stage === "welcome")
     hero.root.rotation.y = Math.atan2(target().x - pos.x, target().z - pos.z);
-  if (task.book === 13 || stage === "visit")
+  if (task.book === 13 || stage === "visit" || atShore)
     guide.root.position.copy(
-      task.book === 13 ? points.goddess : points.visitor,
+      task.book === 13 || atShore ? points.goddess : points.visitor,
     );
   guide.update(
     t,
     pos,
     speaker === "Athena",
-    stage === "shore" || (task.book !== 13 && stage !== "visit"),
+    stage === "shore" || (task.book !== 13 && stage !== "visit" && !atShore),
   );
   ship.update(t, stage === "voyage" ? t - began : -1);
   gifts.update(
@@ -1967,7 +2002,7 @@ function render(now: number) {
       stage === "shore" ||
       stage === "smile" ||
       stage === "gifts" ||
-      (chapter.rushed && !chapter.rope)
+      (chapter.rushed && !chapter.giftsHidden && !chapter.rope)
     ),
   );
   prints.update(t, moved, hero);
@@ -1981,7 +2016,7 @@ function render(now: number) {
     dt,
     speaker === "Odysseus",
     false,
-    false,
+    stage === "rescue" && !chapter.called,
     stage === "embrace",
   );
   beggar.pose(
@@ -2059,10 +2094,11 @@ function render(now: number) {
     focus,
     focus === ship.view,
     focus === points.argos,
-    chapter.stage === "farm" && !chapter.turn && selected?.id === "farmer"
+    chapter.stage === "farm" && listening(chapter) && selected?.id === "farmer"
       ? villagers.hand
       : undefined,
     chapter.stage === "farm" && pos.y === top,
+    chapter.guise === "bare" && !chapter.turn,
   );
   cam.updateMatrixWorld();
   marker();

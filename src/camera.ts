@@ -86,6 +86,7 @@ export function followCamera(
     closeUp = false,
     witness?: T.Vector3,
     farm = false,
+    arrival = false,
   ) {
     let framing = zoom;
     if (channel && subject) {
@@ -121,6 +122,12 @@ export function followCamera(
           clamp((-pos.z - 1) / 2) *
           clamp((pos.x - 3) / 2);
         goal.x += (yard * 1.66) / zoom;
+        // At the top step, keep the whole straw hat in portrait, even at a pinch zoom.
+        if (arrival && pos.x < 6 && pos.z < -3) {
+          const entry = clamp((pos.x - 3) / 1.2);
+          goal.x += (7.26 - goal.x) * entry;
+          framing = Math.min(framing, cam.right / 4.73);
+        }
         framing *= 1 - 0.11 * yard;
       }
       // Tight views should always keep the hero inside the lower edge.

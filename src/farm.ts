@@ -1,4 +1,5 @@
 export type Action =
+  | "shepherd"
   | "pen"
   | "grove"
   | "farmer"
@@ -36,6 +37,10 @@ export function farmState() {
     foundWell: false,
     privateClaim: false,
     rushed: false,
+    // Old experiments have no guise. In The Stranger appearance is independent of trust.
+    guise: undefined as "bare" | "masked" | "late" | undefined,
+    metAthena: false,
+    giftsHidden: false,
     rope: false,
     helped: false,
     observed: false,
@@ -55,6 +60,8 @@ export function farmState() {
   };
 }
 export type Farm = ReturnType<typeof farmState>;
+export const listening = (c: Farm) =>
+  c.turn === 0 && (!c.guise || c.guise === "bare");
 export const watch = (c: Farm) =>
   ["Afternoon", "Late afternoon", "Dusk", "Nightfall"][c.turn];
 export const trusted = (c: Farm) => c.helped && c.suspicion === 0;
@@ -107,10 +114,21 @@ export function options(c: Farm): Opportunity[] {
   else if (c.turn < 2 && !c.heard)
     add(
       "shoreline",
-      c.turn === 0 ? "Meet the farmhand" : "Visit the skiff",
+      listening(c) ? "Meet the farmhand" : "Visit the skiff",
       "Ask about the crossing before dusk",
       "The lad knows every sailor in the bay. Ask him why the harbour is so quiet?",
       "Ask about ships",
+    );
+  if (c.guise === "bare")
+    add(
+      "shepherd",
+      c.metAthena ? "Speak to Athena" : "Speak to the shepherd",
+      "Down on the shore · Free",
+      c.metAthena
+        ? "A familiar face draws eyes. Shall I give you the face of an old beggar?"
+        : "You walked past a goddess, Odysseus. Shall I give you a face no one here will know?",
+      "Take the disguise",
+      "Stay as I am",
     );
   if (!c.helped) {
     if (!c.rope)
@@ -118,7 +136,7 @@ export function options(c: Farm): Opportunity[] {
         "rope",
         "Search the beach",
         "Look around the old cave · Free",
-        c.rushed
+        c.rushed && !c.giftsHidden
           ? "The gifts still glint in the open. Hide them and bring the rope back for the pen?"
           : "A coil of good rope lies beside the cave. I could put it to use at the pen.",
         "Take the rope",
@@ -148,14 +166,16 @@ export function options(c: Farm): Opportunity[] {
       "Speak to Eumaeus",
       can
         ? "You can show your scar in private"
-        : c.turn === 0
+        : listening(c)
           ? "The farmhand can hear you"
           : "Decide how much to tell him",
       can
         ? "I’d know my king by the old scar on his leg. We’re alone. You can speak freely."
-        : c.turn === 0
+        : listening(c)
           ? "Who are you, stranger? Mind your words. The lad in the straw hat carries every story to town."
-          : "You ask after Odysseus like a friend. Who are you, stranger?",
+          : c.guise && !c.turn
+            ? "The lad’s gone down to the bay. Just us now. Who are you, stranger?"
+            : "You ask after Odysseus like a friend. Who are you, stranger?",
       c.tale ? "Keep my secret" : "Tell a Cretan tale",
       can ? "Show my scar" : "Reveal my name",
       true,
@@ -214,9 +234,19 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
   if (!o || (second && !o.second)) return null;
   let text = "";
   switch (id) {
+    case "shepherd":
+      c.guise = "late";
+      c.metAthena = true;
+      text =
+        c.word === "quiet"
+          ? "Athena brushes your cheek. Your back bends. A beggar’s staff rests in your hand."
+          : "Athena changes your face. The farmhand still remembers the name you gave.";
+      c.log.push(text);
+      return text;
     case "rope":
       c.rope = true;
-      if (c.rushed) {
+      if (c.rushed && !c.giftsHidden) {
+        c.giftsHidden = true;
         c.suspicion = Math.max(0, c.suspicion - 1);
         text =
           "You hide the gifts in the cave and take the rope. No riches left to give you away.";
@@ -253,12 +283,17 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
         c.suspicion++;
         if (id === "well") {
           c.privateClaim = true;
-          text =
-            "“I’ve fed too many false kings.” Eumaeus draws back. No one else heard your name.";
-        } else if (c.turn === 0) {
+          text = c.guise
+            ? "“I’ve heard too many tales of my master.” Eumaeus draws back. No one else heard your name."
+            : "“I’ve fed too many false kings.” Eumaeus draws back. No one else heard your name.";
+        } else if (listening(c)) {
           c.word = "overheard";
+          text = c.guise
+            ? "“I’ve heard too many tales of my master.” The farmhand heard you. Catch him at the skiff before your next errand."
+            : "“Another false king!” The farmhand heard you. Catch him at the skiff before your next errand.";
+        } else if (c.guise && !c.turn) {
           text =
-            "“Another false king!” The farmhand heard you. Catch him at the skiff before your next errand.";
+            "“I’ve heard too many tales of my master.” Eumaeus draws back. No one else heard your name.";
         } else
           text =
             "“Don’t trade on a dead man’s name.” Eumaeus steps back. “I’ll warn the boy.”";
@@ -291,7 +326,9 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
       if (c.word === "overheard") {
         c.word = "stopped";
         text =
-          "The lad pockets your silver. “One old beggar on the hill. That’s all I saw.” Your name is safe. Eumaeus still has his doubts.";
+          c.guise === "bare"
+            ? "The lad pockets your silver. “I saw a traveller. That’s all.” Your name is safe. Eumaeus still has doubts."
+            : "The lad pockets your silver. “One old beggar on the hill. That’s all I saw.” Your name is safe. Eumaeus still has his doubts.";
       } else {
         c.heard = true;
         text =
@@ -344,7 +381,9 @@ export function impressions(c: Farm) {
         : "He knows you and will help."
       : wary(c)
         ? "Eumaeus fears for his safety. Expect a wary welcome."
-        : "He hasn’t seen through your disguise.";
+        : c.guise === "bare"
+          ? "He was a baby when you left. Will he know you?"
+          : "He hasn’t seen through your disguise.";
   const town =
     c.word === "spread"
       ? "The suitors have heard a rumour of your return."

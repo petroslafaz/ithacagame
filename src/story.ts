@@ -55,14 +55,20 @@ export type Chapter = Farm & {
   earlyRoad?: boolean;
   savedAtWell?: boolean;
 };
-export function freshChapter(): Chapter {
-  return { ...farmState(), stage: "shore", called: false };
+export function freshChapter(stranger = false): Chapter {
+  return {
+    ...farmState(),
+    guise: stranger ? "bare" : undefined,
+    stage: "shore",
+    called: false,
+  };
 }
 const od = "Odysseus",
   eu = "Eumaeus",
   te = "Telemachus",
   at = "Athena";
 export function scenes(c: Chapter) {
+  const bare = c.guise === "bare";
   return {
     shore: {
       book: 13,
@@ -146,7 +152,7 @@ export function scenes(c: Chapter) {
           "Four dogs rush out barking. The swineherd looks up from his work.",
         ],
       ],
-      choices: ["Crouch & drop staff", "Call for help"],
+      choices: [bare ? "Crouch low" : "Crouch & drop staff", "Call for help"],
     },
     rescue: {
       book: 14,
@@ -160,7 +166,9 @@ export function scenes(c: Chapter) {
           eu,
           c.called
             ? "I heard you shout just in time. Give them a wide berth."
-            : "Quick thinking, old man. They nearly tore you to pieces.",
+            : bare
+              ? "Quick thinking, stranger. They nearly tore you to pieces."
+              : "Quick thinking, old man. They nearly tore you to pieces.",
         ],
         [
           eu,
@@ -273,15 +281,20 @@ export function scenes(c: Chapter) {
           at,
           c.suspicion >= 2 && !c.helpedSon
             ? "He won’t stay alone with you. You gave him too many reasons for doubt. He’s leaving for town."
-            : wary(c) && !c.helpedSon
-              ? "Your son is wary. Show him your face now or he’ll leave without you."
-              : "It’s time. Let him see his father. If you wait, he’ll leave for town.",
+            : bare
+              ? "He was a baby when you left. Tell him who you are now, or let him go."
+              : wary(c) && !c.helpedSon
+                ? "Your son is wary. Show him your face now or he’ll leave without you."
+                : "It’s time. Let him see his father. If you wait, he’ll leave for town.",
         ],
       ],
       choices:
         c.suspicion >= 2 && !c.helpedSon
           ? undefined
-          : ["Show my face", "Stay hidden"],
+          : [
+              bare ? "Tell him my name" : "Show my face",
+              bare ? "Say nothing" : "Stay hidden",
+            ],
     },
     missed: {
       book: 16,
@@ -293,7 +306,9 @@ export function scenes(c: Chapter) {
         [te, "Tell Eumaeus I’ve gone ahead."],
         [
           od,
-          "I watched him go. Now I’ll have to find my son in a palace full of enemies.",
+          bare
+            ? "I watched him go. Athena, give me a beggar’s face. I’ll find my son in the palace."
+            : "I watched him go. Now I’ll have to find my son in a palace full of enemies.",
         ],
       ],
     },
@@ -301,23 +316,36 @@ export function scenes(c: Chapter) {
       book: 16,
       title: "Return to your son",
       target: "son",
-      lines: [
-        [
-          te,
-          wary(c) && !c.helpedSon
-            ? "Eumaeus warned me about you. An old man one moment, a god the next!"
-            : "Your clothes, your face … you must be a god!",
-        ],
-        [od, "No god. I’m your father, the man you grieve for."],
-        [
-          te,
-          "No mortal could change like this. Some spirit is playing with me.",
-        ],
-        [
-          od,
-          "Athena made me old and made me young again. After twenty years, my son, I’m home.",
-        ],
-      ],
+      lines: bare
+        ? [
+            [te, "Why do you look at me like that?"],
+            [od, "You were small enough to carry in one arm. I’m your father."],
+            [
+              te,
+              "Strangers have promised his return all my life. How can I believe you?",
+            ],
+            [
+              od,
+              "Look at me, Telemachus. You have my eyes. Your mother always said so.",
+            ],
+          ]
+        : [
+            [
+              te,
+              wary(c) && !c.helpedSon
+                ? "Eumaeus warned me about you. An old man one moment, a god the next!"
+                : "Your clothes, your face … you must be a god!",
+            ],
+            [od, "No god. I’m your father, the man you grieve for."],
+            [
+              te,
+              "No mortal could change like this. Some spirit is playing with me.",
+            ],
+            [
+              od,
+              "Athena made me old and made me young again. After twenty years, my son, I’m home.",
+            ],
+          ],
     },
     embrace: {
       book: 16,
@@ -352,12 +380,17 @@ export function scenes(c: Chapter) {
     },
     return: {
       book: 16,
-      title: "The disguise returns",
+      title: bare ? "A beggar’s face" : "The disguise returns",
       target: "farmer",
       automatic: true,
       delay: 1.95,
       lines: [
-        ["Dusk", "Athena makes you old again before Eumaeus returns."],
+        [
+          "Dusk",
+          bare
+            ? "Before Eumaeus returns, Athena gives you a beggar’s face for the road to town."
+            : "Athena makes you old again before Eumaeus returns.",
+        ],
         [
           eu,
           "The queen knows you’re safe. I saw another ship coming in. The suitors are back.",
@@ -406,6 +439,9 @@ const next: Record<
 };
 export function advance(c: Chapter, second?: boolean) {
   if (episode(c).choices && second === undefined) return;
+  if (c.stage === "smile") c.metAthena = true;
+  if (c.stage === "gifts") c.giftsHidden = true;
+  if (c.stage === "disguise" && c.guise) c.guise = "masked";
   switch (c.stage) {
     case "dogs":
       c.called = !!second;
@@ -435,10 +471,22 @@ export function advance(c: Chapter, second?: boolean) {
   }
 }
 export function climbAhead(c: Chapter) {
-  if (c.stage !== "shore" && c.stage !== "gifts") return;
+  if (
+    c.stage !== "shore" &&
+    c.stage !== "gifts" &&
+    !(c.guise && c.stage === "disguise")
+  )
+    return;
   c.stage = "dogs";
   c.rushed = true;
-  c.suspicion++;
+  if (!c.giftsHidden) c.suspicion++;
+  if (c.guise) {
+    c.log.push(
+      "You climbed in your own face." +
+        (c.giftsHidden ? "" : " The gifts still lie on the shore."),
+    );
+    return;
+  }
   c.log.push(
     "Athena disguised you on the steps. A beggar with a chest of gold draws questions. Return to the cave for the rope to hide the gifts.",
   );
@@ -458,13 +506,21 @@ export function account(c: Chapter) {
     [
       "13 · The mist lifts",
       "Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him.",
-      "The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.",
-      c.rushed
-        ? "You climbed straight to the farm. Athena disguised you on the steps. " +
-          (c.rope
-            ? "You hid the gifts later."
-            : "Your gifts remained on the shore.")
-        : "You hid the gifts and took the disguise, as in Homer.",
+      c.guise && c.rushed
+        ? "The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented."
+        : "The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.",
+      c.guise && c.rushed
+        ? "You climbed without a disguise. " +
+          (c.guise === "late" ? "You went back to Athena for one. " : "") +
+          (c.giftsHidden
+            ? "The gifts are safe."
+            : "You left the gifts in sight.")
+        : c.rushed
+          ? "You climbed straight to the farm. Athena disguised you on the steps. " +
+            (c.rope
+              ? "You hid the gifts later."
+              : "Your gifts remained on the shore.")
+          : "You hid the gifts and took the disguise, as in Homer.",
     ],
     [
       "14 · The swineherd",
@@ -472,7 +528,9 @@ export function account(c: Chapter) {
       "The well meeting, farm tasks, farmhand, lookout and deadline are inventions. Argos appears at the palace in Book 17.",
       (c.called
         ? "You called for help instead of crouching. "
-        : "You dropped the staff. ") +
+        : c.rushed && c.guise
+          ? "You crouched without a staff. "
+          : "You dropped the staff. ") +
         (c.claim !== "none"
           ? (c.privateClaim
               ? "Only Eumaeus heard your claim at the well. "

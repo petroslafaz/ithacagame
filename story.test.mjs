@@ -135,16 +135,17 @@ assert.equal(guest.turn, 1);
 act(guest, "rest");
 assert.equal(play(guest), "household");
 const counts = {};
-function explore(c) {
+function explore(c, results = counts) {
   if (c.stage === "cloak") {
     for (const learn of confidence(c) ? [false, true] : [false])
       for (const wait of [false, true]) {
         const result = play(structuredClone(c), learn, wait);
-        counts[result] = (counts[result] ?? 0) + 1;
+        results[result] = (results[result] ?? 0) + 1;
       }
     return;
   }
-  assert.ok(c.log.length <= (c.foundWell ? 6 : 5));
+  // The early climb and a later transformation can each add one free entry.
+  assert.ok(c.log.length <= (c.foundWell ? 6 : 5) + (c.rushed ? 2 : 0));
   const available = options(c);
   assert.ok(available.some((a) => a.id === "rest"));
   for (const o of available) {
@@ -157,7 +158,7 @@ function explore(c) {
       if (c.tale && ["farmer", "well"].includes(o.id) && !second) continue;
       const next = structuredClone(c);
       act(next, o.id, second);
-      explore(next);
+      explore(next, results);
     }
   }
 }
@@ -654,3 +655,93 @@ for (const morning of [
   exploreTrial(trialFrom(morning));
 assert.deepEqual([...seen21].sort(), Object.keys(results21).sort());
 console.log("All eight contest endings reached across", paths21, "paths");
+
+// The Stranger. Camera gestures never enter the deterministic simulation.
+function arrival(route) {
+  const c = freshChapter(true);
+  if (route === "masked" || route === "hidden") {
+    for (let i = 0; i < 3; i++) advance(c);
+    assert.equal(c.stage, "disguise");
+    if (route === "masked") {
+      advance(c);
+      advance(c);
+    } else climbAhead(c);
+  } else climbAhead(c);
+  assert.equal(c.stage, "dogs");
+  assert.equal(episode(c).choices[0].includes("staff"), route === "masked");
+  advance(c, false);
+  assert.match(JSON.stringify(episode(c).lines), /bread/);
+  advance(c);
+  assert.equal(c.stage, "farm");
+  if (route === "late") act(c, "shepherd");
+  assert.equal(c.turn, 0);
+  assert.equal(c.word, "quiet");
+  return c;
+}
+for (const route of ["bare", "hidden", "masked", "late"]) {
+  const c = arrival(route);
+  const bare = c.guise === "bare";
+  assert.equal(bare, ["hidden", "bare"].includes(route));
+  const privateVisit = structuredClone(c);
+  discoverWell(privateVisit);
+  act(privateVisit, "well", true);
+  assert.equal(privateVisit.word, "quiet");
+  assert.equal(privateVisit.claim, "doubted");
+  const yard = structuredClone(c);
+  act(yard, "farmer", true);
+  assert.equal(yard.word, bare ? "overheard" : "quiet");
+  assert.equal(yard.claim, "doubted");
+  assert.equal(yard.turn, 1);
+  if (bare) {
+    act(yard, "shepherd");
+    assert.equal(yard.turn, 1);
+    const saved = JSON.parse(JSON.stringify(yard));
+    assert.equal(saved.word, "overheard");
+    act(saved, "shoreline");
+    assert.equal(saved.word, "stopped");
+    act(yard, "grove");
+    assert.equal(yard.word, "spread");
+  }
+  const patience = structuredClone(c);
+  act(patience, "pen");
+  act(patience, "farmer", true);
+  assert.equal(patience.word, "quiet");
+  const repaired = structuredClone(c);
+  act(repaired, "rope");
+  act(repaired, "pen");
+  assert.equal(repaired.turn, 0);
+  act(repaired, "farmer", true);
+  assert.equal(repaired.word, bare ? "overheard" : "quiet");
+  act(c, "rest");
+  for (let i = 0; i < 3; i++) advance(c);
+  advance(c, false);
+  advance(c, false);
+  assert.equal(c.stage, "reveal");
+  assert.equal(JSON.stringify(episode(c).lines).includes("made me old"), !bare);
+  advance(c);
+  advance(c);
+  assert.equal(JSON.stringify(episode(c).lines).includes("old again"), !bare);
+  advance(c);
+  assert.equal(c.stage, "end");
+  assert.equal(account(c)[0].alternate, route !== "masked");
+}
+console.log(
+  "The Stranger passed four arrivals, two claims, both repairs, interception, reload and reunion",
+);
+
+// Search from the three beach choices. The late disguise is a free action
+// reachable from either bare arrival, including after a name has leaked.
+for (const route of ["bare", "hidden", "masked"]) {
+  const trialCounts = {};
+  const start = arrival(route);
+  explore(start, trialCounts);
+  discoverWell(start);
+  explore(start, trialCounts);
+  assert.deepEqual(
+    Object.keys(trialCounts).sort(),
+    Object.keys(endings)
+      .filter((id) => route !== "masked" || id !== "rumour")
+      .sort(),
+  );
+  console.log("Stranger", route, trialCounts);
+}
