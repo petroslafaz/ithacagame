@@ -29,7 +29,7 @@ Run `npm test` in a second terminal while the preview is running on port 3000. F
 | `npm run test:morning` | Both lanes, gate reload and portrait replay | `LEGACY=1` for a v0.8 ending or `POEM=1` for the Book 20 route |
 | `npm run test:contest` | Mobile layouts, backing out, three endings, reload and the early road to town | |
 
-For tests specific to an experiment, follow the build notes in [The Living Farm](../design/experiments/011-living-farm.md) or [The Stranger](../design/experiments/012-the-stranger.md).
+For tests specific to an experiment, follow the build notes in [The Living Farm](../design/experiments/011-living-farm.md), [The Stranger](../design/experiments/012-the-stranger.md) or [The Face of a King](../design/experiments/013-the-face-of-a-king.md).
 
 ## Rendering and sound
 
@@ -39,7 +39,7 @@ The island is laid out by hand. The Three.js scene uses original meshes, seeded 
 
 GitHub Pages serves the root of `gh-pages`. A normal push to `main` updates the source and documentation without publishing the game.
 
-**Preserve the live experiments.** The [deployment script](../deploy.mjs) replaces the entire Pages tree with the committed contents of `docs/`. An experiment present only on `gh-pages` would disappear. Before a release, compare the paths and preserve every published experiment, including `living-farm/` and `stranger/`.
+**Preserve the live experiments.** The [deployment script](../deploy.mjs) replaces the entire Pages tree with the committed contents of `docs/`. An experiment present only on `gh-pages` would disappear. Before a release, compare the paths and preserve every published experiment, including `living-farm/`, `stranger/` and `face/`.
 
 ```sh
 git fetch origin gh-pages

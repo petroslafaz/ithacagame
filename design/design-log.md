@@ -2,9 +2,17 @@
 
 **15 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 
-**Current question** — Can someone who walks past Athena read the risk of being recognised and deliberately turn back or press on?
+**Current question** — Can a player explain what they gain by staying anonymous and what they gain by being recognised?
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
+
+## The Face of a King is playable
+
+**15 December · I11 · [Arrival A](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=B) · [Start on the beach](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=shore) · [Test record](experiments/013-the-face-of-a-king.md)**
+
+Both visitors get bread. The same welcome can now lead to news of Penelope or a chance to prove your identity in private. A later disguise preserves the memory of that meeting. The earlier experiment remains playable.
+
+Scripted tests reached all five farm outcomes across the two arrivals. All ten blind AI readers of the mobile captures said they would approach Eumaeus first. His optional reply now mentions a place where the conversation could continue. Human discovery and replay remain open.
 
 ## The Face of a King
 
@@ -154,6 +162,7 @@ The first eleven rows come from the tracker and Git history. Outcome counts belo
 | v0.10 | `b621137` | Open routes, cast reminders and eight contest outcomes. The story ends before Book 22. |
 | v0.11 | `f3145b0` on Pages | The Living Farm playtest runs alongside v0.10. |
 | v0.12 | `6685bbb` on Pages | The Stranger tests the same early climb with and without a visible reaction. |
+| v0.13 | `be22dbb` on Pages | The Face of a King compares two welcomes and keeps a separate full beach start. |
 
 ## How to update
 

@@ -145,7 +145,10 @@ function explore(c, results = counts) {
     return;
   }
   // The early climb and a later transformation can each add one free entry.
-  assert.ok(c.log.length <= (c.foundWell ? 6 : 5) + (c.rushed ? 2 : 0));
+  assert.ok(
+    c.log.length <=
+      (c.foundWell ? 6 : 5) + (c.rushed ? 2 : 0) + Number(!!c.welcomeAs),
+  );
   const available = options(c);
   assert.ok(available.some((a) => a.id === "rest"));
   for (const o of available) {
@@ -155,7 +158,12 @@ function explore(c, results = counts) {
       assert.deepEqual(c, copy);
     }
     for (const second of o.second ? [false, true] : [false]) {
-      if (c.tale && ["farmer", "well"].includes(o.id) && !second) continue;
+      if (
+        (c.tale || c.claim === "doubted") &&
+        ["farmer", "well"].includes(o.id) &&
+        !second
+      )
+        continue;
       const next = structuredClone(c);
       act(next, o.id, second);
       explore(next, results);
@@ -744,4 +752,134 @@ for (const route of ["bare", "hidden", "masked"]) {
       .sort(),
   );
   console.log("Stranger", route, trialCounts);
+}
+
+// v0.13 matched starts supply the approach, keeping the guest's first face.
+import { welcomeStart } from "./src/story.ts";
+const seated = (guise) => {
+  const c = welcomeStart(guise);
+  assert.equal(c.stage, "rescue");
+  assert.equal(c.guise, guise);
+  assert.match(episode(c).lines[0][1], /bread/);
+  assert.match(
+    episode(c).lines[1][1],
+    guise === "masked" ? /set a place/ : /his name/,
+  );
+  advance(c);
+  assert.match(account(c)[0].journey, /Story so far/);
+  assert.equal(c.turn, 0);
+  assert.equal(c.claim, "none");
+  assert(c.giftsHidden && !c.called && !c.suspicion);
+  return c;
+};
+function dawn(c) {
+  act(c, "rest");
+  for (let i = 0; i < 3; ++i) advance(c);
+  assert.equal(c.stage, "message");
+  return episode(c);
+}
+for (const guise of ["masked", "bare"]) {
+  const byFire = seated(guise);
+  assert.match(
+    options(byFire).find((o) => o.id === "farmer").prompt,
+    guise === "bare" ? /olives/ : /fire/,
+  );
+  assert.equal(byFire.claim, "none");
+  act(byFire, "hearth");
+  assert.equal(byFire.turn, 1);
+  assert.equal(byFire.weaving, guise === "masked");
+  assert.equal(byFire.observed, false);
+  assert.equal(byFire.helped, false);
+  if (guise === "masked") {
+    assert.match(dawn(structuredClone(byFire)).choices[0], /loom/);
+    act(byFire, "shoreline");
+    assert.match(dawn(byFire).choices[0], /loom and ambush/);
+    advance(byFire, false);
+    assert.match(episode(byFire).lines[0][1], /weaving.*ship/);
+  }
+  const byWell = seated(guise);
+  discoverWell(byWell);
+  act(byWell, "well", true);
+  assert.equal(byWell.turn, 1);
+  assert.equal(byWell.claim, guise === "bare" ? "known" : "doubted");
+  assert.equal(byWell.word, "quiet");
+  assert(!byWell.observed && !byWell.helped);
+  if (guise === "bare") {
+    act(byWell, "shepherd");
+    assert.match(dawn(byWell).lines[1][1], /trust him/);
+    assert.match(episode(byWell).lines[0][1], /stranger/);
+  }
+  const missed = seated(guise);
+  takeRoad(missed);
+  assert.equal(missed.result, "missed");
+  const beach = freshChapter(true, true);
+  for (let i = 0; i < 3; i++) advance(beach);
+  if (guise === "bare") climbAhead(beach);
+  else {
+    advance(beach);
+    advance(beach);
+  }
+  advance(beach, false);
+  advance(beach);
+  assert.equal(beach.welcomeAs, guise);
+  assert.equal(beach.suppliedArrival, false);
+  assert(!account(beach)[0].journey.includes("Story so far"));
+  const trialCounts = {};
+  const start = seated(guise);
+  explore(start, trialCounts);
+  discoverWell(start);
+  explore(start, trialCounts);
+  assert.deepEqual(
+    Object.keys(trialCounts).sort(),
+    Object.keys(endings)
+      .filter((id) => guise !== "masked" || id !== "rumour")
+      .sort(),
+  );
+  console.log("Face of a King", guise, trialCounts);
+}
+const remembered = seated("bare");
+act(remembered, "shepherd");
+const resumed = JSON.parse(JSON.stringify(remembered));
+assert.equal(resumed.turn, 0);
+assert.equal(resumed.welcomeAs, "bare");
+assert.equal(resumed.guise, "late");
+assert.equal(
+  options(resumed).find((o) => o.id === "hearth").yes,
+  "Ask about Penelope",
+);
+discoverWell(resumed);
+act(resumed, "well", true);
+assert.equal(resumed.claim, "known");
+assert.equal(resumed.word, "quiet");
+const leaked = seated("bare");
+act(leaked, "farmer", true);
+act(leaked, "shepherd");
+const later = JSON.parse(JSON.stringify(leaked));
+discoverWell(later);
+assert.equal(resolve(later, "well", false), null);
+assert.equal(later.turn, 1);
+act(later, "well", true);
+assert.equal(later.claim, "known");
+assert.equal(later.word, "spread");
+act(later, "rest");
+assert.equal(play(later), "rumour");
+assert.match(account(later)[1].journey, /yard.*well/);
+console.log(
+  "Welcome, later disguise, proof after doubt, persistent rumour and both dawn topics passed",
+);
+
+// Each guest can still earn both advantages inside the original three errands.
+for (const guise of ["masked", "bare"]) {
+  const c = seated(guise);
+  discoverWell(c);
+  if (guise === "masked") act(c, "hearth");
+  else act(c, "well", true);
+  act(c, "pen");
+  if (guise === "masked") act(c, "well", true);
+  else act(c, "hearth");
+  assert.equal(c.turn, 3);
+  assert.equal(c.claim, "known");
+  assert.equal(c.weaving, true);
+  assert.equal(c.observed, false);
+  assert.equal(play(c, true), "household");
 }

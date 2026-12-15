@@ -39,6 +39,9 @@ export function farmState() {
     rushed: false,
     // Old experiments have no guise. In The Stranger appearance is independent of trust.
     guise: undefined as "bare" | "masked" | "late" | undefined,
+    // A later transformation never changes who sat down to share bread.
+    welcomeAs: undefined as "pending" | "bare" | "masked" | undefined,
+    suppliedArrival: false,
     metAthena: false,
     giftsHidden: false,
     rope: false,
@@ -66,8 +69,12 @@ export const watch = (c: Farm) =>
   ["Afternoon", "Late afternoon", "Dusk", "Nightfall"][c.turn];
 export const trusted = (c: Farm) => c.helped && c.suspicion === 0;
 export const wary = (c: Farm) => c.suspicion > 0 || c.word === "spread";
+const remembersFace = (c: Farm) => c.welcomeAs === "bare";
+const emptyPlace = (c: Farm) =>
+  c.welcomeAs === "masked" && c.claim === "none" && !c.suspicion;
+const canConfide = (c: Farm) => emptyPlace(c) || trusted(c) || c.observed;
 export const proof = (c: Farm, byWell = false) =>
-  trusted(c) && (c.observed || byWell);
+  (byWell && remembersFace(c)) || (trusted(c) && (c.observed || byWell));
 // The bend in the path puts the well beyond the farmhand’s hearing.
 // Discovery persists, but only a conversation here gets privacy.
 export const wellSide = { x: 11.32, z: 2.87 };
@@ -171,28 +178,46 @@ export function options(c: Farm): Opportunity[] {
           : "Decide how much to tell him",
       can
         ? "I’d know my king by the old scar on his leg. We’re alone. You can speak freely."
-        : listening(c)
-          ? "Who are you, stranger? Mind your words. The lad in the straw hat carries every story to town."
-          : c.guise && !c.turn
-            ? "The lad’s gone down to the bay. Just us now. Who are you, stranger?"
-            : "You ask after Odysseus like a friend. Who are you, stranger?",
+        : emptyPlace(c) && c.turn === 0
+          ? "I could tell you about him by the fire. But who are you, stranger?"
+          : remembersFace(c) && c.turn === 0
+            ? listening(c)
+              ? "Who are you? Careful, that lad hears everything. Beyond the olives, I draw water alone."
+              : "There’s something familiar about you. I draw water alone beyond the olives. Who are you, stranger?"
+            : listening(c)
+              ? "Who are you, stranger? Mind your words. The lad in the straw hat carries every story to town."
+              : c.guise && !c.turn
+                ? "The lad’s gone down to the bay. Just us now. Who are you, stranger?"
+                : "You ask after Odysseus like a friend. Who are you, stranger?",
       c.tale ? "Keep my secret" : "Tell a Cretan tale",
       can ? "Show my scar" : "Reveal my name",
       true,
     );
   }
-  if (c.foundWell && c.claim === "none" && (!c.tale || trusted(c))) {
+  if (
+    c.foundWell &&
+    !confidant(c) &&
+    (remembersFace(c) || (c.claim === "none" && (!c.tale || trusted(c))))
+  ) {
     const can = proof(c, true);
     add(
       "well",
       "Speak by the well",
       can ? "Show your scar away from the yard" : "Only Eumaeus can hear you",
-      can
-        ? "You mended my gate. I’ll hear you out. My king had a scar from a boar. Do you?"
-        : c.turn === 0
-          ? "Even that lad can’t hear us here. Now, stranger, who are you?"
-          : "Only the olives are listening. Who are you, stranger?",
-      c.tale ? "Keep my secret" : "Tell a Cretan tale",
+      remembersFace(c)
+        ? c.guise === "late"
+          ? "You have a different face, but I know that voice. My king carried a scar from a boar."
+          : "I’d still stand by my king. A boar left a scar on his leg. Could you be him?"
+        : can
+          ? "You mended my gate. I’ll hear you out. My king had a scar from a boar. Do you?"
+          : c.turn === 0
+            ? "Even that lad can’t hear us here. Now, stranger, who are you?"
+            : "Only the olives are listening. Who are you, stranger?",
+      c.claim === "doubted"
+        ? "Leave it"
+        : c.tale
+          ? "Keep my secret"
+          : "Tell a Cretan tale",
       can ? "Show my scar" : "Reveal my name",
       true,
     );
@@ -203,19 +228,25 @@ export function options(c: Farm): Opportunity[] {
       "Sit by the fire",
       c.suspicion > 0
         ? "He’s wary of questions"
-        : trusted(c) || c.observed
-          ? "Ask in confidence about Penelope"
-          : "He may need a reason to trust you",
+        : emptyPlace(c)
+          ? "A place set for someone absent"
+          : canConfide(c)
+            ? "Ask in confidence about Penelope"
+            : "He may need a reason to trust you",
       c.suspicion > 0
         ? "I’ll share my bread. I won’t share the queen’s business with someone I can’t trust."
-        : trusted(c) || c.observed
-          ? "Come closer. What do you want to know of the queen?"
-          : "The queen has troubles enough. Why would a stranger ask about her?",
+        : emptyPlace(c)
+          ? "My master sat there. His wife still keeps his place, too."
+          : canConfide(c)
+            ? "Come closer. What do you want to know of the queen?"
+            : "The queen has troubles enough. Why would a stranger ask about her?",
       c.suspicion > 0
         ? "Offer an apology"
-        : c.observed
-          ? "Mention his prayer"
-          : "Ask about Penelope",
+        : emptyPlace(c)
+          ? "Ask about his wife"
+          : c.observed
+            ? "Mention his prayer"
+            : "Ask about Penelope",
       confidant(c) ? "Leave it" : "Press for names",
       !confidant(c),
     );
@@ -261,23 +292,31 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
       break;
     case "grove":
       c.observed = true;
-      text = confidant(c)
-        ? "Eumaeus sets aside the finest cut. “Zeus, let his son come home safely too.”"
-        : "“Zeus, send my master home.” He’s loyal. If I earn his trust, my scar could prove my name.";
+      text =
+        c.welcomeAs && c.claim === "doubted"
+          ? "“Zeus, send my master home.” He still hopes, even though he doubted me."
+          : confidant(c)
+            ? "Eumaeus sets aside the finest cut. “Zeus, let his son come home safely too.”"
+            : "“Zeus, send my master home.” He’s loyal. If I earn his trust, my scar could prove my name.";
       break;
     case "well":
     case "farmer":
       if (!second) {
-        if (c.tale) return null;
+        if (c.tale || c.claim !== "none") return null;
         c.tale = true;
         text =
           "You tell a tale of Crete and a king still alive. Eumaeus shakes his head. “Eat. You owe me no stories.”";
       } else if (proof(c, id === "well")) {
         c.privateClaim = id === "well";
+        // A scar can settle a doubt, but never recall a public disclosure.
+        if (c.claim === "doubted") c.suspicion = Math.max(0, c.suspicion - 1);
         c.claim = "known";
-        text = c.privateClaim
-          ? "He touches the scar. “My king.” He sets out bread for two. “Let the boy hear it from you.”"
-          : "He traces the scar. “My king!” He embraces you. “Your son must hear it from you.”";
+        text =
+          c.welcomeAs && c.privateClaim
+            ? "He traces the scar and embraces you. “My king. Let the boy hear it from you.”"
+            : c.privateClaim
+              ? "He touches the scar. “My king.” He sets out bread for two. “Let the boy hear it from you.”"
+              : "He traces the scar. “My king!” He embraces you. “Your son must hear it from you.”";
       } else {
         c.claim = "doubted";
         c.suspicion++;
@@ -310,11 +349,12 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
         c.asked = true;
         text =
           "You apologise. “We’ve both known hard days,” he says. “I’ll speak more gently of you.”";
-      } else if (trusted(c) || c.observed) {
+      } else if (canConfide(c)) {
         c.asked = true;
         c.weaving = true;
-        text =
-          "“The queen still weeps for him. She unpicked her weaving each night to keep the suitors waiting.” Your son might listen if you speak of her.";
+        text = emptyPlace(c)
+          ? "“Penelope unpicked her weaving each night to keep the suitors waiting. She bought her son time.”"
+          : "“The queen still weeps for him. She unpicked her weaving each night to keep the suitors waiting.” Your son might listen if you speak of her.";
       } else {
         c.pressed = true;
         c.suspicion++;

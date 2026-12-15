@@ -55,13 +55,24 @@ export type Chapter = Farm & {
   earlyRoad?: boolean;
   savedAtWell?: boolean;
 };
-export function freshChapter(stranger = false): Chapter {
+export function freshChapter(stranger = false, face = false): Chapter {
   return {
     ...farmState(),
     guise: stranger ? "bare" : undefined,
+    welcomeAs: face ? "pending" : undefined,
     stage: "shore",
     called: false,
   };
+}
+// Matched visits supply an identical past except for Athena’s disguise.
+export function welcomeStart(guise: "bare" | "masked"): Chapter {
+  const c = freshChapter(true, true);
+  c.suppliedArrival = c.giftsHidden = c.metAthena = true;
+  c.guise = guise;
+  c.rushed = guise === "bare";
+  c.stage = "dogs";
+  advance(c, false);
+  return c;
 }
 const od = "Odysseus",
   eu = "Eumaeus",
@@ -69,6 +80,20 @@ const od = "Odysseus",
   at = "Athena";
 export function scenes(c: Chapter) {
   const bare = c.guise === "bare";
+  const both = c.welcomeAs && c.heard && c.weaving;
+  const bread: Line[] = [
+    [eu, "Here, stranger. Share my bread. Zeus watches over every guest."],
+    [
+      eu,
+      bare
+        ? "For a moment there, I nearly called you by his name."
+        : "Twenty years, and I still set a place for him.",
+    ],
+    [
+      "Before nightfall",
+      "Your son Telemachus is due at dawn. Stay for up to three errands or take the east road without him.",
+    ],
+  ];
   return {
     shore: {
       book: 13,
@@ -160,25 +185,29 @@ export function scenes(c: Chapter) {
       target: "farmer",
       automatic: true,
       delay: 0.95,
-      lines: [
-        [eu, "Back! Away with you!"],
-        [
-          eu,
-          c.called
-            ? "I heard you shout just in time. Give them a wide berth."
-            : bare
-              ? "Quick thinking, stranger. They nearly tore you to pieces."
-              : "Quick thinking, old man. They nearly tore you to pieces.",
-        ],
-        [
-          eu,
-          "The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers.",
-        ],
-        [
-          "Before nightfall",
-          "Your son Telemachus is due at dawn. Stay for up to three errands or take the east road to town without him.",
-        ],
-      ],
+      lines: c.welcomeAs
+        ? c.suppliedArrival
+          ? bread
+          : [[eu, "Back! Away with you!"], ...bread]
+        : [
+            [eu, "Back! Away with you!"],
+            [
+              eu,
+              c.called
+                ? "I heard you shout just in time. Give them a wide berth."
+                : bare
+                  ? "Quick thinking, stranger. They nearly tore you to pieces."
+                  : "Quick thinking, old man. They nearly tore you to pieces.",
+            ],
+            [
+              eu,
+              "The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers.",
+            ],
+            [
+              "Before nightfall",
+              "Your son Telemachus is due at dawn. Stay for up to three errands or take the east road to town without him.",
+            ],
+          ],
     },
     farm: { book: 14, title: "Explore the farm", target: "farmer", lines: [] },
     cloak: {
@@ -250,7 +279,14 @@ export function scenes(c: Chapter) {
         [te, "Go quickly, Eumaeus. Tell my mother I’m safe. Tell her alone."],
       ],
       choices: confidence(c)
-        ? [c.heard ? "Warn of the ambush" : "Speak of the loom", "Say nothing"]
+        ? [
+            both
+              ? "Tell of loom and ambush"
+              : c.heard
+                ? "Warn of the ambush"
+                : "Speak of the loom",
+            "Say nothing",
+          ]
         : undefined,
     },
     bond: {
@@ -261,9 +297,11 @@ export function scenes(c: Chapter) {
       lines: [
         [
           od,
-          c.heard
-            ? "Those men at sea will be coming back. Don’t let them catch you on the road."
-            : "Your mother undid the web at night. She’s been protecting your place here.",
+          both
+            ? "Your mother undid the weaving to protect you. Now the suitors have a ship watching for you."
+            : c.heard
+              ? "Those men at sea will be coming back. Don’t let them catch you on the road."
+              : "Your mother undid the web at night. She’s been protecting your place here.",
         ],
         [te, "You’ve been listening. Perhaps I was too quick to judge you."],
       ],
@@ -445,7 +483,18 @@ export function advance(c: Chapter, second?: boolean) {
   switch (c.stage) {
     case "dogs":
       c.called = !!second;
+      if (c.welcomeAs === "pending")
+        c.welcomeAs = c.guise === "bare" ? "bare" : "masked";
       c.stage = "rescue";
+      break;
+    case "rescue":
+      if (c.welcomeAs)
+        c.log.push(
+          c.welcomeAs === "bare"
+            ? "Over bread, Eumaeus almost called me by another name."
+            : "Eumaeus still sets a place for his absent master.",
+        );
+      c.stage = "farm";
       break;
     case "farm":
       if (c.turn >= 3) c.stage = "cloak";
@@ -509,32 +558,44 @@ export function account(c: Chapter) {
       c.guise && c.rushed
         ? "The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented."
         : "The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.",
-      c.guise && c.rushed
-        ? "You climbed without a disguise. " +
-          (c.guise === "late" ? "You went back to Athena for one. " : "") +
-          (c.giftsHidden
-            ? "The gifts are safe."
-            : "You left the gifts in sight.")
-        : c.rushed
-          ? "You climbed straight to the farm. Athena disguised you on the steps. " +
-            (c.rope
-              ? "You hid the gifts later."
-              : "Your gifts remained on the shore.")
-          : "You hid the gifts and took the disguise, as in Homer.",
+      c.suppliedArrival
+        ? "Story so far · The gifts were hidden. " +
+          (c.welcomeAs === "bare"
+            ? "Odysseus reached the farm in his own face."
+            : "Athena disguised Odysseus before the climb.") +
+          (c.guise === "late" ? " You returned for a disguise." : "")
+        : c.guise && c.rushed
+          ? "You climbed without a disguise. " +
+            (c.guise === "late" ? "You went back to Athena for one. " : "") +
+            (c.giftsHidden
+              ? "The gifts are safe."
+              : "You left the gifts in sight.")
+          : c.rushed
+            ? "You climbed straight to the farm. Athena disguised you on the steps. " +
+              (c.rope
+                ? "You hid the gifts later."
+                : "Your gifts remained on the shore.")
+            : "You hid the gifts and took the disguise, as in Homer.",
     ],
     [
       "14 · The swineherd",
       "Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak.",
-      "The well meeting, farm tasks, farmhand, lookout and deadline are inventions. Argos appears at the palace in Book 17.",
-      (c.called
-        ? "You called for help instead of crouching. "
-        : c.rushed && c.guise
-          ? "You crouched without a staff. "
-          : "You dropped the staff. ") +
+      c.welcomeAs
+        ? "The empty stool and the early chance to prove your name are inventions. In Homer, Eumaeus sees the scar in Book 21."
+        : "The well meeting, farm tasks, farmhand, lookout and deadline are inventions. Argos appears at the palace in Book 17.",
+      (c.suppliedArrival
+        ? "Story so far · Eumaeus drove off the dogs. "
+        : c.called
+          ? "You called for help instead of crouching. "
+          : c.rushed && c.guise
+            ? "You crouched without a staff. "
+            : "You dropped the staff. ") +
         (c.claim !== "none"
-          ? (c.privateClaim
-              ? "Only Eumaeus heard your claim at the well. "
-              : "You spoke your name early. ") +
+          ? (c.welcomeAs && c.word !== "quiet" && c.privateClaim
+              ? "You gave your name in the yard, then proved it by the well. "
+              : c.privateClaim
+                ? "Only Eumaeus heard your claim at the well. "
+                : "You spoke your name early. ") +
             "In Homer, Eumaeus recognises the scar in Book 21."
           : c.tale
             ? "You told the Cretan story."

@@ -39,9 +39,12 @@ const html = built
   );
 if (/(src="|href="|url\()\/assets\//.test(html))
   throw new Error("External asset reference");
-const output = process.env.STRANGER_OUT || "docs";
+const output = process.env.FACE_OUT || process.env.STRANGER_OUT || "docs";
 mkdirSync(output, { recursive: true });
-writeFileSync(output + "/index.html", html);
+writeFileSync(
+  output + "/index.html",
+  process.env.FACE_OUT ? html.replace("<body>", "<body data-face>") : html,
+);
 // A separate, self-contained entry point for the farm study.
 if (process.env.FARM_OUT) {
   mkdirSync(process.env.FARM_OUT, { recursive: true });

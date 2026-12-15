@@ -1,5 +1,6 @@
 import { escort } from "./village";
 import { Vector3 } from "three";
+import { loaf } from "./props";
 import { human } from "./actors";
 import { dist, type navigator } from "./navigation";
 import { top, height } from "./island";
@@ -42,6 +43,7 @@ const trough = new Vector3(11.9, top, -6.75);
 export function routines(route: ReturnType<typeof navigator>) {
   const watcher = human("antinous");
   const w = watcher.root.position;
+  const hostAtFire = new Vector3(7.31, top, -5.94);
   const meeting = gate.clone();
   let atWell = false;
   let arrived: number | undefined;
@@ -53,6 +55,8 @@ export function routines(route: ReturnType<typeof navigator>) {
     son = human("son"),
     f = farmer.root.position,
     s = son.root.position;
+  const bread = loaf(farmer.right);
+  bread.position.set(0.13, -0.5, 0.33);
   let chore = 0,
     wait = 3;
   function reset() {
@@ -78,7 +82,10 @@ export function routines(route: ReturnType<typeof navigator>) {
     chapter: Chapter,
     selected?: Action,
     secondLook = false,
+    breadLine = -1,
+    recognition = false,
   ) {
+    bread.visible = breadLine >= 0 && breadLine < 2;
     // A crimson cloak on the far road closes in only if word got out.
     watcher.root.visible =
       !chapter.village && (stage === "farm" || stage === "cloak");
@@ -225,11 +232,15 @@ export function routines(route: ReturnType<typeof navigator>) {
         wait = 3;
       }
     } else if (stage === "rescue") {
-      x = hero.x + 1.83;
+      x = hero.x + (chapter.welcomeAs ? 2.08 : 1.83);
       z = hero.z - 0.55;
       speed = 5;
     } else if (stage === "farm") {
-      if (selected === "hearth" || trusted(chapter)) {
+      if (chapter.welcomeAs && selected === "hearth") {
+        x = hostAtFire.x;
+        z = hostAtFire.z;
+        speed = 3.5;
+      } else if (selected === "hearth" || trusted(chapter)) {
         x = 5.06;
         z = -6.25;
         speed = 2.75;
@@ -246,7 +257,11 @@ export function routines(route: ReturnType<typeof navigator>) {
           wait = 2;
         }
       }
-      if (stay || dist(f, hero) < 1.26) speed = 0;
+      if (
+        stay ||
+        (dist(f, hero) < 1.26 && !(chapter.welcomeAs && selected === "hearth"))
+      )
+        speed = 0;
     } else if (stage === "cloak" || stage === "voyage") {
       x = 4.92;
       z = -6.33;
@@ -274,7 +289,8 @@ export function routines(route: ReturnType<typeof navigator>) {
       speed = 4.62;
     } else if (atWell) {
       x =
-        wellGuest.x +
+        wellGuest.x -
+        (recognition ? 0.56 : 0) +
         (chapter.privateClaim && chapter.claim === "doubted" ? 0.54 : 0);
       z = wellGuest.z;
       speed = 1.75;
@@ -302,17 +318,29 @@ export function routines(route: ReturnType<typeof navigator>) {
       moved,
       dt,
       speaker === "Eumaeus",
-      stage === "rescue" ||
+      (stage === "rescue" && breadLine < 0) ||
         welcoming ||
         (stage === "farm" &&
           trusted(chapter) &&
           !moved &&
           dist(hero, f) > 2.55),
+      false,
+      recognition,
     );
+    if (bread.visible) {
+      const pause = breadLine === 1 && chapter.welcomeAs === "bare";
+      const serving = breadLine === 0;
+      const tilt = pause ? 1.38 : serving ? 1.1 : 0.54 + 0.13 * Math.sin(3 * t);
+      farmer.right.rotation.x = -tilt;
+      farmer.right.rotation.z = serving ? -0.35 : 0.1;
+      bread.rotation.x = tilt;
+      farmer.head.rotation.x = pause ? -0.09 : serving ? 0.08 : 0.47;
+      farmer.head.rotation.y = pause ? 0 : serving ? 0.15 : 0.55;
+    }
     if (feeding && !moved) {
       farmer.arm.rotation.x = -1.04 + 0.32 * Math.sin(4 * t);
       farmer.head.rotation.x = 0.42;
     }
   }
-  return { reset, update, farmer: f, meeting, son: s, hand: h };
+  return { reset, update, farmer: f, meeting, hostAtFire, son: s, hand: h };
 }

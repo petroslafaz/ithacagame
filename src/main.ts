@@ -105,6 +105,7 @@ import {
   climbAhead,
   takeRoad,
   freshChapter,
+  welcomeStart,
   episode,
   advance,
   account,
@@ -207,11 +208,21 @@ let hearth: ReturnType<typeof makeHearth> | undefined;
 const params = new URLSearchParams(location.search);
 const farmTest = params.has("farm") || document.body.hasAttribute("data-farm");
 const trial = farmTest ? null : params.get("trial") === "A" ? "A" : "B";
-const newRun = () => freshChapter(!!trial);
+const face =
+  !farmTest &&
+  (document.body.hasAttribute("data-face") || params.has("arrival"));
+const arrival =
+  face && (params.get("arrival") === "A" || params.get("arrival") === "B")
+    ? params.get("arrival")
+    : null;
+const newRun = () => freshChapter(!!trial, face);
 if (trial) {
-  document.querySelector("#menu small")!.textContent =
-    "VERSION 0.12 · THE STRANGER · " + trial;
-  el("restart").textContent = "Restart on the beach";
+  document.querySelector("#menu small")!.textContent = face
+    ? "VERSION 0.13 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
+    : "VERSION 0.12 · THE STRANGER · " + trial;
+  el("restart").textContent = arrival
+    ? "Play from the beach"
+    : "Restart on the beach";
 }
 let chapter = newRun(),
   task = episode(chapter),
@@ -590,7 +601,11 @@ function farmMarkers() {
     }
   }
 }
-const slot = trial ? "ithaca-stranger-012-" + trial : "ithaca-living-farm-011";
+const slot = face
+  ? "ithaca-face-013-" + (arrival ?? "shore")
+  : trial
+    ? "ithaca-stranger-012-" + trial
+    : "ithaca-living-farm-011";
 
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,
@@ -714,7 +729,8 @@ function restore(c: Chapter) {
   updateUI();
   paint();
   panel.close();
-  if (chapter.palace && task.automatic) speak(task.lines, target());
+  if ((chapter.palace || chapter.stage === "rescue") && task.automatic)
+    speak(task.lines, target());
 }
 function palaceEntry(source?: Chapter) {
   const c = source?.village?.arrival ? structuredClone(source) : freshChapter();
@@ -829,6 +845,13 @@ el("depart").onclick = () => startVillage(chapter);
 el("skip").onclick = () =>
   startVillage(chapter.result ? chapter : save?.result ? save : undefined);
 function replay() {
+  if (face) {
+    // During the short welcome, reload should restart it, not the previous visit.
+    clearActiveSave();
+    const bare = arrival ? arrival === "B" : chapter.welcomeAs === "bare";
+    restore(welcomeStart(bare ? "bare" : "masked"));
+    return;
+  }
   const c = newRun();
   if (trial) c.guise = "masked";
   c.stage = "farm";
@@ -897,14 +920,17 @@ const near = (p: T.Vector3) =>
 // Stand to one side during the close-ups so both faces stay in shot.
 const seatSide = new T.Vector3(30.25, top, -85.03);
 const basinSide = new T.Vector3(37.04, top, -80.68);
+const guestAtFire = new T.Vector3(5.41, top, -5.97);
 const standingSpot = () =>
-  task.target === "well"
-    ? points.well
-    : task.target === "queen"
-      ? seatSide
-      : task.target === "basin"
-        ? basinSide
-        : undefined;
+  face && task.target === "hearth"
+    ? guestAtFire
+    : task.target === "well"
+      ? points.well
+      : task.target === "queen"
+        ? seatSide
+        : task.target === "basin"
+          ? basinSide
+          : undefined;
 function inPosition() {
   const spot = standingSpot();
   return !spot || dist(pos, spot) < 0.23;
@@ -914,6 +940,9 @@ const ready = () =>
   (!free() || !!selected) &&
   (!approaching || inPosition()) &&
   near(target()) &&
+  (!face ||
+    task.target !== "hearth" ||
+    dist(villagers.farmer, villagers.hostAtFire) < 0.18) &&
   (task.target !== "well" || dist(villagers.farmer, wellGuest) < 0.14) &&
   (task.target !== "farmer" || dist(villagers.farmer, target()) < 0.2) &&
   (chapter.stage !== "dogs" || pos.y === top);
@@ -1190,7 +1219,11 @@ function progress(second?: boolean) {
   paint();
 }
 const dialogueTarget = () =>
-  task.target === "well" ? villagers.farmer : target();
+  face && task.target === "hearth"
+    ? villagers.hostAtFire
+    : task.target === "well"
+      ? villagers.farmer
+      : target();
 function interact() {
   if (panel.open) return;
   if (script.length) {
@@ -1536,8 +1569,11 @@ function menu(notes: boolean) {
       ? "Take the road to town"
       : "Start at village · Secret reunion";
   el("skip").hidden = !chapter.result && chapter.stage !== "shore";
-  el("replay").textContent =
-    chapter.stage === "shore" ? "Start at the farm" : "Replay from the farm";
+  el("replay").textContent = face
+    ? "Replay the welcome"
+    : chapter.stage === "shore"
+      ? "Start at the farm"
+      : "Replay from the farm";
   el("menu").hidden = notes;
   el("notes").hidden = !notes;
   if (notes) journal();
@@ -1547,17 +1583,22 @@ function menu(notes: boolean) {
 el("journal").onclick = () => menu(true);
 el("pause").onclick = () => menu(false);
 el("close").onclick = el("resume").onclick = () => panel.close();
+function clearActiveSave() {
+  // Keep completed journeys available for comparison.
+  save = farmSave = undefined;
+  try {
+    localStorage.setItem(
+      slot,
+      JSON.stringify({ completed: [...completed], journeys: previous }),
+    );
+  } catch {}
+}
 el("restart").onclick = () => {
-  if (trial) {
-    // Keep completed journeys available for comparison.
-    save = farmSave = undefined;
-    try {
-      localStorage.setItem(
-        slot,
-        JSON.stringify({ completed: [...completed], journeys: previous }),
-      );
-    } catch {}
+  if (arrival) {
+    location.assign("?v=0.13&arrival=shore");
+    return;
   }
+  if (trial) clearActiveSave();
   restore(newRun());
 };
 el("sky").onclick = () => lighting(!night);
@@ -1952,7 +1993,9 @@ function render(now: number) {
       !(
         near(target()) &&
         inPosition() &&
-        (task.target === "well" || task.target === "farmer")
+        (task.target === "well" ||
+          task.target === "farmer" ||
+          (face && task.target === "hearth"))
       )
     ) {
       approaching = false;
@@ -1961,6 +2004,12 @@ function render(now: number) {
   }
   const stage = chapter.stage,
     speaker = script[index]?.[0];
+  const recognising =
+    !!chapter.welcomeAs &&
+    chapter.claim === "known" &&
+    focus === villagers.farmer &&
+    !active() &&
+    !!script.length;
   villagers.update(
     t,
     dt,
@@ -1969,8 +2018,14 @@ function render(now: number) {
     speaker,
     selected?.id === "farmer" && (approaching || !!script.length),
     chapter,
-    selected && !("cost" in selected) ? selected.id : undefined,
-    trial === "B",
+    face && focus === villagers.hostAtFire
+      ? "hearth"
+      : selected && !("cost" in selected)
+        ? selected.id
+        : undefined,
+    !face && trial === "B",
+    stage === "rescue" && face ? index - (chapter.suppliedArrival ? 0 : 1) : -1,
+    recognising,
   );
   const returning = stage === "farm" && chapter.guise === "bare";
   const atShore =
@@ -2016,8 +2071,8 @@ function render(now: number) {
     dt,
     speaker === "Odysseus",
     false,
-    stage === "rescue" && !chapter.called,
-    stage === "embrace",
+    stage === "rescue" && !chapter.called && !face,
+    stage === "embrace" || recognising,
   );
   beggar.pose(
     t,
@@ -2025,8 +2080,9 @@ function render(now: number) {
     dt,
     speaker === "Odysseus",
     false,
-    (stage === "rescue" && !chapter.called) ||
+    (stage === "rescue" && !chapter.called && !face) ||
       (chapter.audience?.stage === "bath" && active()),
+    recognising,
   );
   for (const dog of dogs)
     dog.update(t, dt, stage, stage === "dogs" && active(), pos, villagers.son);
@@ -2098,7 +2154,7 @@ function render(now: number) {
       ? villagers.hand
       : undefined,
     chapter.stage === "farm" && pos.y === top,
-    chapter.guise === "bare" && !chapter.turn,
+    (face || chapter.guise === "bare") && !chapter.turn,
   );
   cam.updateMatrixWorld();
   marker();
@@ -2109,7 +2165,7 @@ function render(now: number) {
 requestAnimationFrame(render);
 
 // A shareable farm playtest. Reload resumes this experiment only.
-if (farmTest) {
+if (farmTest || arrival) {
   if (save) restore(save);
   else replay();
 }

@@ -523,7 +523,7 @@ export function human(
     shadow.position.copy(root.position);
     shadow.position.y += 0.025;
   }
-  return { root, pose, head, arm: arms[0] };
+  return { root, pose, head, arm: arms[0], right: arms[1] };
 }
 export function pigs() {
   return [
