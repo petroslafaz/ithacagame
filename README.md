@@ -2,6 +2,8 @@
 
 [Play Ithaca](https://petroslafaz.github.io/ithacagame/?v=0.10) in a phone or desktop browser.
 
+[Design log](design/design-log.md) · [Mood board](design/Ithaca-mood-board.pdf) · [Living Farm playtest](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11)
+
 ## Version 0.10 • The bow contest
 
 A guest in your own hall, you have a choice. Step forward now, meet your son’s eyes, slip outside to the herdsmen or leave the decision to the people.
