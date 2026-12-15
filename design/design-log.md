@@ -6,6 +6,16 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## The Stranger is playable
+
+**15 December · I11 · [Play A](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=A) · [Play B](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=B) · [Test record](experiments/012-the-stranger.md)**
+
+Climb without asking the shepherd and you arrive as yourself. Disguise affects who can overhear you. Eumaeus offers bread either way. A return to the shore is free and cannot undo a disclosure. Only B adds a second look from the farmhand. Both shift the portrait camera slightly to keep the listener in frame at the top step.
+
+Scripted checks reached all five farm outcomes. A first disguise protected against the rumour while leaving doubt and the missed reunion possible. Keep the comparison open until fresh human players try it.
+
+In the [ten blind AI visits](experiments/012-the-stranger.md#blind-ai-visits), only two B visitors reached the farm in their own face. Neither mentioned the second look. Still captures could miss a brief gesture. In the human test, listen for what players noticed before they turned back or pressed on.
+
 ## What did the player mean to do?
 
 **15 December · I10 and I11 · Design process pilot**
@@ -14,12 +24,12 @@ Keep one question per experiment. Record the hypothesis before building, invite 
 
 **[011 · The Living Farm](experiments/011-living-farm.md)** — Two AI players missed the reunion. One chose the cost in Options. One tried to speak to a stranger and walked into town. Two others avoided a witness by listening to the prayer first. Nobody spoke at the well. The three reviews and five visits raised two follow-ups, I12 and I13. Human discovery remains open.
 
-**[012 · The Stranger](experiments/012-the-stranger.md)** — Keep the stairs open. Test whether one visible second look helps a player predict who might recognise them. Record why they turn round or continue. A deliberate risk counts as agency. This is a proposal. No gameplay or release changed.
+**[012 · The Stranger](experiments/012-the-stranger.md)** — Keep the stairs open. Test whether one visible second look helps a player predict who might recognise them. Record why they turn round or continue. A deliberate risk counts as agency. At the time of this proposal, no gameplay or release had changed.
 
 ## The Stranger
 
 **15 December · I11 · Producer feedback and a proposal for v0.12**
-The proposed route has yet to be built or approved for release.
+Original proposal, followed by the [public experiment](experiments/012-the-stranger.md).
 
 ### What Petros noticed
 
@@ -27,7 +37,7 @@ The opening moves too fast. Being able to walk straight to the farm feels good, 
 
 The game explains the consequences of a choice. Would a player feel them before the explanation appears? If Odysseus skips Athena, who sees him? Why would Eumaeus distrust him? Could he disguise himself later, before town or the palace?
 
-### What happens today
+### What happened before v0.12
 
 On the [early climb](../src/story.ts), Athena still disguises Odysseus. The gifts stay in view and suspicion rises. The player never gets to experience arriving as himself.
 
@@ -131,6 +141,7 @@ The first eleven rows come from the tracker and Git history. Outcome counts belo
 | v0.9 | `f2f277a` | Seven dawn outcomes shaped by witnesses and omens. |
 | v0.10 | `b621137` | Open routes, cast reminders and eight contest outcomes. The story ends before Book 22. |
 | v0.11 | `f3145b0` on Pages | The Living Farm playtest runs alongside v0.10. |
+| v0.12 | `6685bbb` on Pages | The Stranger tests the same early climb with and without a visible reaction. |
 
 ## How to update
 
