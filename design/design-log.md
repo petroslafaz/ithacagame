@@ -6,6 +6,12 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## The Face of a King
+
+**15 December · I11 · [Proposal for v0.13](experiments/013-the-face-of-a-king.md)**
+
+Petros asked what Odysseus loses by giving up anonymity. Try a single welcome over bread. In disguise, a guest might hear a confidence sooner. In his own face, Odysseus might gain a private chance to prove who he is. Can players predict what they would gain and lose on the other path? The v0.12 experiment remains open.
+
 ## Experiment costs
 
 **15 December · Working method** · [Model settings and usage](working-method.md#model-settings-and-usage)
