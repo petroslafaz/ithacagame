@@ -1,8 +1,16 @@
 # 013 · The Face of a King
 
-**I11 · Proposal for v0.13 · 15 December 2026** · [Design log](../design-log.md) · [Previous experiment](012-the-stranger.md)
+**I11 · Live v0.13 playtest · 15 December 2026** · [Design log](../design-log.md) · [Previous experiment](012-the-stranger.md)
 
 > What can I learn while he thinks I’m a stranger? What do I gain by letting him recognise me?
+
+## Try one welcome first
+
+**[Arrival A](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=B) · [Full beach start](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=shore)**
+
+The matched links start just after the dogs, with hidden gifts and three errands left. They have separate saves. Choose **Pause → Replay the welcome** to start that visit again. On the beach, use **Resume journey** to load a saved checkpoint.
+
+Try one arrival before reading further. After the welcome, decide what to do first. Before opening the journal, say what you think Eumaeus knows. Predict what would change if you looked different, then try the other link.
 
 ## Why try this?
 
@@ -48,4 +56,76 @@ Look for someone who can name a specific opportunity they would gain or give up.
 
 Athena disguises Odysseus before he reaches the farm in [Book 13](https://www.gutenberg.org/cache/epub/1727/pg1727-images.html#chap13). Eumaeus feeds the stranger and speaks of his absent master in [Book 14](https://www.gutenberg.org/cache/epub/1727/pg1727-images.html#chap14). Telemachus initially doubts his father in [Book 16](https://www.gutenberg.org/cache/epub/1727/pg1727-images.html#chap16). The scar confirms Odysseus’s identity to the herdsmen in [Book 21](https://www.gutenberg.org/cache/epub/1727/pg1727-images.html#chap21). The place set for an absent king, early recognition at the well and both shortcuts are inventions.
 
-**Status** · Proposed only. No implementation, review runs, playtest results or release decision yet.
+## Build note · 15 December
+
+**[Source](https://github.com/petroslafaz/ithacagame/tree/experiment/face-of-a-king) · [Pages revision](https://github.com/petroslafaz/ithacagame/commit/be22dbb)**
+
+The original plan above is preserved. Both guests receive bread. Eumaeus lowers his gaze to the empty place in A. In B he stops with the loaf raised and looks at the guest. The stool stays visible. At the hearth, the two men stand on opposite sides of the fire. Only recognition at the well brings them together in an embrace.
+
+The host remembers the first welcome even after Athena changes your face. Asking about the empty place can lead to the loom story. A guest whose face seemed familiar can offer the scar in private. Eumaeus can reconsider an earlier claim, while the farmhand can still carry that name to town.
+
+### What the reviews changed
+
+| Independent review | Change made |
+| --- | --- |
+| Game design | A doubted public claim leaves a later chance for private proof. The time spent doing that can let a rumour spread. |
+| Homer | Show hospitality first. Let Odysseus volunteer proof or walk away. Telemachus still doubts him. |
+| Narrative | If you learn about the loom and the ambush, you can tell your son both. The earlier build only offered the warning. |
+
+### First impressions
+
+Ten independent AI readers saw the same two phone captures within each group, the welcome line and the yard. They each received one [motivation](../player-attitudes.md). All ten said they would tap **Eumaeus** first. These are intentions from stills. They do not establish what players will actually tap, how they will explore, or what they will understand at dawn.
+
+| Motivation | A | B |
+| --- | --- | --- |
+| Cautious | Unsure which label to choose. Wanted to speak to the host. | Read a likeness to someone familiar. |
+| Impatient | Expected a conversation was required to get home. | Looked for a way home. |
+| Curious | Understood the place was being kept for Odysseus. | Wondered whom the guest resembled. |
+| Cunning | Connected the empty place to Odysseus. | Suspected recognition. |
+| Emotional | Saw loyalty and hope. | Wanted to reconnect with family. |
+
+After this check, we added a line in the first optional conversation about the fire or drawing water beyond the olives. Players can back out for free. The stills preceded that change. We have no evidence yet that this clue works.
+
+### Mobile captures
+
+| A · The empty place | B · A familiar face |
+| --- | --- |
+| ![Eumaeus looks down beside a stool.](013/A-welcome.jpg) | ![Eumaeus raises his eyes to the stranger.](013/B-welcome.jpg) |
+| ![A private question by the fire.](013/hearth.jpg) | ![An embrace at the well.](013/well-result.jpg) |
+
+### Verification
+
+The deterministic tests start from each welcome with and without discovering the well. Counts describe reachable paths, including alternative replies at dawn. They cannot predict how often a person will make a choice.
+
+| Start | Secret reunion | Missed reunion | Trusted household | Uneasy alliance | Dangerous rumour |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 2,974 | 4,643 | 502 | 781 | 0 |
+| B | 12,160 | 24,229 | 4,771 | 4,665 | 901 |
+
+No name reaches the farmhand from A. Checks also cover the two shortcuts, a return to Athena, a saved doubt followed by proof, the earlier public disclosure, the combined dawn conversation and leaving early. Both guests can earn the loom story and private recognition in the original three errands. Earlier chapter tests through the contest passed.
+
+All three public links returned HTTP 200 without authentication. Each served the identical 856,209-byte release. The regular game and the v0.11 and v0.12 pages still match their earlier releases.
+
+In touch-enabled Chromium at 390 × 844, the first local pass exercised both shortcuts. A close-up placed the two characters too close together at the hearth. The revised layout puts them on opposite sides. The captures above show the updated scene. Reload kept the recognition from B, returning to A restored just the loom discovery, and replay brought back A’s welcome. On the published build, a signed-out phone-sized browser confirmed both opening exchanges and their different replies when approaching Eumaeus. These checks used emulation. Performance on a physical phone remains unmeasured.
+
+Reproduce on the experiment branch with Node 22.12+ and Chromium. Use `CHROMIUM` to specify the executable if needed. The separate build directory leaves the regular game alone.
+
+```sh
+npm ci
+npm run test:story
+FACE_OUT=/tmp/ithaca-face npm run standalone
+FACE_OUT=/tmp/ithaca-face node face.mjs
+GAME_URL=https://petroslafaz.github.io/ithacagame/face/ CHECK_LINKS=1 node face.mjs
+```
+
+### Models and usage
+
+| Work | Requested model and effort | Completed / attempted |
+| --- | --- | ---: |
+| Lead | Existing chat | One session |
+| Independent reviews | GPT-6.2 Sol · Medium | 3 / 3 |
+| Blind first impressions | GPT-6 Luna · Low | 10 / 10 |
+
+The launcher accepted explicit model and reasoning settings for the 13 delegated tasks. Independent runtime confirmation, token counts and credits were unavailable. The scripted tests use local code.
+
+**Decision open.** No human findings yet. Watch whether a player can turn a first impression into a meaningful choice, and whether a different arrival changes their prediction.

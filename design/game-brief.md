@@ -48,4 +48,4 @@ Keep simulation deterministic and separate from rendering. Meaningful actions ad
 
 No personal data or accounts. Get a separate producer decision before introducing tracking, a backend, accounts, multiplayer, live AI dialogue or imported models. Petros decides what is fun, what is faithful and what ships.
 
-**Still open** · End point and length, how to handle Book 22 for young players, product direction, target hardware, sound and licensing, the future of the text prototypes, live dialogue and recruiting human testers. The next design question is [The Stranger](experiments/012-the-stranger.md).
+**Still open** · End point and length, how to handle Book 22 for young players, product direction, target hardware, sound and licensing, the future of the text prototypes, live dialogue and recruiting human testers. The current farm question is in [The Face of a King](experiments/013-the-face-of-a-king.md).
