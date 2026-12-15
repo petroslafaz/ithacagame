@@ -6,6 +6,12 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Experiment costs
+
+**15 December · Working method** · [Model settings and usage](working-method.md#model-settings-and-usage)
+
+After the interrupted v0.12 visits, we could recover the routes but could not verify the models or token spend. Future experiments request High for design and implementation, Medium for expert reviews and Low for blind visits. Each batch records available usage and any gaps. The v0.12 costs remain unknown.
+
 ## The Stranger is playable
 
 **15 December · I11 · [Play A](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=A) · [Play B](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=B) · [Test record](experiments/012-the-stranger.md)**
