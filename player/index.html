@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123442" />
+    <title>Ithaca · The homecoming of Odysseus</title>
+    <style>
+      @font-face {
+        font-family: Cinzel;
+        font-weight: 600;
+        src: url(data:font/woff2;base64,CINZEL_FONT);
+      }
+      @font-face {
+        font-family: DM;
+        font-weight: 600;
+        src: url(data:font/woff2;base64,DM_FONT);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          600 16px/1.45 DM,
+          sans-serif;
+        color: #153542;
+        background: #f9f2e1;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      header {
+        background: #123442;
+        color: #fff4d7;
+      }
+      nav,
+      main,
+      footer,
+      .art {
+        width: min(100%, 660px);
+        margin: auto;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        padding: 10px 16px;
+        gap: 8px;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button {
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+      nav button {
+        min-height: 44px;
+        border: 1px solid #87ada865;
+        padding: 0 12px;
+        border-radius: 22px;
+        font-size: 14px;
+      }
+      nav button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      nav strong {
+        margin-right: auto;
+        font: 600 20px Cinzel;
+        letter-spacing: 0.09em;
+        color: #ffe0a2;
+      }
+      .art {
+        display: block;
+        max-height: 220px;
+      }
+      body:not(.cover) .art {
+        display: none;
+      }
+      main {
+        padding: 26px clamp(18px, 5vw, 36px) 12px;
+      }
+      .cover main {
+        padding-top: 18px;
+        text-align: center;
+      }
+      h1,
+      h2 {
+        font:
+          600 29px/1.2 Cinzel,
+          serif;
+      }
+      h1 {
+        font-size: clamp(44px, 11vw, 58px);
+        letter-spacing: 0.09em;
+      }
+      #eyebrow,
+      small {
+        font:
+          600 12px DM,
+          sans-serif;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #826022;
+      }
+      .cover #eyebrow {
+        margin-bottom: 8px;
+      }
+      #text {
+        font:
+          20px/1.45 Georgia,
+          serif;
+      }
+      #text p {
+        margin: 12px 0;
+      }
+      #text b {
+        display: block;
+        font: 600 14px DM;
+        color: #176462;
+        margin: 0 0 3px;
+      }
+      #text .inner {
+        font-style: italic;
+        padding-left: 15px;
+        border-left: 3px solid #a9894c;
+        color: #4c365f;
+      }
+      #text .inner b {
+        color: #654a79;
+      }
+      #text .title {
+        font: 600 24px Cinzel;
+        margin-top: 22px;
+      }
+      #text .meta {
+        font: 600 14px DM;
+        color: #675839;
+      }
+      #text .last {
+        font: 600 14px DM;
+        color: #7a5526;
+      }
+      .cover #text p {
+        margin: 0 0 25px;
+        font-style: italic;
+      }
+      #choices {
+        display: grid;
+        gap: 9px;
+        margin-top: 22px;
+      }
+      #choices button {
+        border: 1px solid #cbb88f;
+        background: #fffaf0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 12px 17px;
+        border-radius: 13px;
+        min-height: 51px;
+        box-shadow: 0 2px 0 #bba57933;
+        gap: 15px;
+      }
+      #choices button:after {
+        content: "›";
+        font: 24px/1 Georgia;
+        color: #9a6a29;
+      }
+      .cover #choices button:first-child,
+      #choices button:only-child {
+        background: #115958;
+        color: white;
+        border-color: #115958;
+      }
+      .cover #choices button:first-child:after,
+      #choices button:only-child:after {
+        color: #ffdb95;
+      }
+      #choices button.secondary {
+        color: #526660;
+        border: 1px dashed #aaad9a;
+        background: transparent;
+        box-shadow: none;
+      }
+      #choices button:hover,
+      #choices button:focus-visible {
+        border-color: #137270;
+        box-shadow: 0 0 0 2px #16706b38;
+      }
+      footer {
+        text-align: center;
+        padding: 12px 20px max(32px, env(safe-area-inset-bottom));
+        font-size: 13px;
+        color: #596a66;
+      }
+      footer p {
+        font-size: 13px;
+        margin: 8px auto 14px;
+      }
+      footer a {
+        display: inline-block;
+        padding: 12px 9px;
+        color: #145b5c;
+        text-underline-offset: 4px;
+        font-size: 14px;
+      }
+      .rule {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        letter-spacing: 0.12em;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+      .rule:before,
+      .rule:after {
+        content: "";
+        height: 1px;
+        flex: 1;
+        background: #c9b992;
+      }
+      dialog {
+        border: 1px solid #998461;
+        border-radius: 16px;
+        background: #fff8e9;
+        color: #193944;
+        padding: 24px;
+        width: min(360px, 92vw);
+      }
+      dialog::backdrop {
+        background: #102c39aa;
+      }
+      dialog p {
+        margin: 14px 0;
+      }
+      dialog button {
+        padding: 12px;
+        font-size: 16px;
+      }
+      dialog button[value="yes"] {
+        background: #115958;
+        color: white;
+        border-radius: 8px;
+      }
+      @media (max-width: 359px) {
+        nav strong {
+          font-size: 17px;
+        }
+        nav {
+          padding: 8px;
+        }
+        nav button {
+          padding: 0 9px;
+        }
+        #text {
+          font-size: 18px;
+        }
+      }
+      @media (max-height: 520px) {
+        .cover .art {
+          display: none;
+        }
+        main {
+          padding-top: 14px;
+        }
+        #choices {
+          margin-top: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body class="cover">
+    <header>
+      <nav>
+        <strong>Ithaca</strong><button id="undo" disabled>↶ Undo</button
+        ><button id="chapters">Chapters</button>
+      </nav>
+      <svg
+        class="art"
+        viewBox="0 0 500 186"
+        role="img"
+        aria-label="A small sailing boat approaches a hilly island in the evening"
+      >
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#123442" />
+            <stop offset=".57" stop-color="#367877" />
+            <stop offset="1" stop-color="#e6ba74" />
+          </linearGradient>
+          <linearGradient id="sea" x2="0" y2="1">
+            <stop stop-color="#358e8d" />
+            <stop offset="1" stop-color="#23505c" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H500V142H0z" />
+        <circle cx="300" cy="87" r="51" fill="#ffd88e" />
+        <circle
+          cx="300"
+          cy="87"
+          r="59"
+          fill="none"
+          stroke="#ffe9b0"
+          opacity=".47"
+        />
+        <path
+          fill="#437476"
+          d="M60 127 160 99 211 111 253 90 273 93 316 115 378 72 443 104V141H50Z"
+        />
+        <path fill="url(#sea)" d="M0 124H500V186H0z" />
+        <path
+          stroke="#e4cd87"
+          stroke-width="2"
+          d="M271 129h58m-46 6h36m-49 7h60m-44 6h24m-37 10h52m-32 9h20m-24 9h37"
+        />
+        <path
+          fill="#224854"
+          d="M0 18 45 55 75 61 120 88 142 89 175 108 220 119 235 127H0zM500 45 454 56 413 90 358 105 340 124H500Z"
+        />
+        <path
+          fill="#102e3b"
+          d="M0 45 61 82 78 117 132 125 174 145 0 168zM500 72 431 103 415 121 376 132 364 141 500 158Z"
+        />
+        <path fill="#173340" d="M378 104V83h12V72h8V79h20V98z" />
+        <path
+          fill="#f4c780"
+          d="M382 94v-6h3v6zM395 89v-6h3v6zM406 87v-6h3v6z"
+        />
+        <path
+          fill="none"
+          stroke="#ffe5ac"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          d="M150 41q8-2 12 5 4-8 12-9M177 57q5-1 9 4 3-6 8-6M91 143h25m35 12h27m170-4h17"
+        />
+        <path fill="#102c39" d="M176 135q27 10 61 0l-10 11h-37z" />
+        <path stroke="#152f3a" stroke-width="3" d="M204 137V81" />
+        <path fill="#fff1cc" d="M201 85q-22 18-23 43l23 3z" />
+        <path fill="#dfa862" d="M208 90l29 42-29-1q9-21 0-41" />
+        <path fill="#f9f2e1" d="M0 171q80-8 165 2t172 1 163 0v12H0Z" />
+      </svg>
+    </header>
+    <main>
+      <div id="eyebrow"></div>
+      <div id="text" aria-live="polite"></div>
+      <div id="choices"></div>
+    </main>
+    <footer>
+      <p id="save"></p>
+      <div class="rule">Story files</div>
+      <a href="Ithaca.ink" download>Ink source (.ink)</a
+      ><a href="Ithaca.json" download>Compiled (.json)</a>
+      <div>Story edition 0.13.4 · Runs on inkjs</div>
+    </footer>
+    <dialog id="confirm">
+      <form method="dialog">
+        <h2>Start again?</h2>
+        <p>
+          This replaces the current story on this device. Your 3D game save
+          stays separate.
+        </p>
+        <button value="cancel" autofocus>Cancel</button
+        ><button value="yes">Start again</button>
+      </form>
+    </dialog>
+    <template><!-- CREDIT --></template>
+    <script>
+      /* ENGINE */
+    </script>
+    <script id="source" type="application/json">
+      /* STORY */
+    </script>
+    <script>
+      /* READER */
+    </script>
+  </body>
+</html>
