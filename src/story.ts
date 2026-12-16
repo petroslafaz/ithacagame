@@ -1,3 +1,4 @@
+import { welcome } from "./eumaeus.ts";
 import type { Contest, Place21 } from "./contest.ts";
 import type { Morning, Place20 } from "./morning.ts";
 import type { Audience, Place19 } from "./audience.ts";
@@ -24,10 +25,8 @@ export const thought = (words: string, guidance?: string): Line => [
   "thought",
   guidance,
 ];
-const dawnThought = thought(
-  "My son Telemachus is due at dawn. Will I know him when I see him?",
-  "Up to three errands before nightfall. Take the east road to leave without him.",
-);
+const greetings = { bare: welcome("bare"), masked: welcome("masked") };
+const dawnThought = greetings.masked[2];
 export type Target =
   | Place
   | Station
@@ -96,16 +95,7 @@ const od = "Odysseus",
 export function scenes(c: Chapter) {
   const bare = c.guise === "bare";
   const both = c.welcomeAs && c.heard && c.weaving;
-  const bread: Line[] = [
-    [eu, "Here, stranger. Share my bread. Zeus watches over every guest."],
-    [
-      eu,
-      bare
-        ? "For a moment there, I nearly called you by his name."
-        : "Twenty years, and I still set a place for him.",
-    ],
-    dawnThought,
-  ];
+  const bread = bare ? greetings.bare : greetings.masked;
   return {
     shore: {
       book: 13,

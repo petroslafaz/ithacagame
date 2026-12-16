@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const read = (path) => readFileSync(path, "utf8");
 const credits = ["Three", "Cinzel", "DM-Sans"]
   .map((name) => read("licenses/" + name + ".txt"))
+  .concat(read("node_modules/inkjs/LICENSE.md"))
   .join("\n");
 const built = read("dist/index.html");
 const html = built

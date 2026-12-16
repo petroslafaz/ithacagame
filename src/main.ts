@@ -1,3 +1,5 @@
+import { entries } from "./eumaeus";
+import { storyDesk, wording } from "./desk";
 import { role, dramatis } from "./people";
 import { makeAssembly } from "./assembly";
 import {
@@ -84,6 +86,7 @@ import {
 } from "./village";
 import {
   options,
+  yardOpening,
   wellSide,
   wellGuest,
   besideWell,
@@ -219,7 +222,7 @@ const arrival =
 const newRun = () => freshChapter(!!trial, face);
 if (trial) {
   document.querySelector("#menu small")!.textContent = face
-    ? "VERSION 0.13.2 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
+    ? "VERSION 0.13.3 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
     : "VERSION 0.12 · THE STRANGER · " + trial;
   el("restart").textContent = arrival
     ? "Play from the beach"
@@ -525,6 +528,10 @@ function select(o: Option) {
         ],
     choices: [o.yes, o.no],
   };
+  if (o.id === "farmer") {
+    const yard = yardOpening(chapter);
+    if (yard) entries.set(task.lines[0], yard.entry);
+  }
   approach();
 }
 function farmMarkers() {
@@ -610,7 +617,7 @@ function farmMarkers() {
   }
 }
 const slot = face
-  ? "ithaca-reflection-0131-" + (arrival ?? "shore")
+  ? "ithaca-ink-0133-" + (arrival ?? "shore")
   : trial
     ? "ithaca-stranger-012-" + trial
     : "ithaca-living-farm-011";
@@ -1031,7 +1038,7 @@ function paint() {
       fill: "backwards",
     });
   }
-  el("line").textContent = line;
+  el("line").textContent = wording(script[index]) ?? line;
   el("next").textContent = guidance
     ? "Explore ›"
     : index < script.length - 1
@@ -1622,6 +1629,21 @@ function menu(notes: boolean) {
   panel.showModal();
   panel.scrollTop = 0;
 }
+const desk = el("desk");
+el("openDesk").hidden = !face;
+el("openDesk").onclick = () => {
+  el("menu").hidden = true;
+  desk.hidden = false;
+  panel.scrollTop = 0;
+  storyDesk(desk, chapter, script[index], () => {
+    if (script.length)
+      el("line").textContent = wording(script[index]) ?? script[index][1];
+  });
+};
+panel.addEventListener("close", () => {
+  desk.hidden = true;
+  desk.replaceChildren();
+});
 el("journal").onclick = () => menu(true);
 el("pause").onclick = () => menu(false);
 el("close").onclick = el("resume").onclick = () => panel.close();
@@ -1637,7 +1659,7 @@ function clearActiveSave() {
 }
 el("restart").onclick = () => {
   if (arrival) {
-    location.assign("?v=0.13.2&arrival=shore");
+    location.assign("?v=0.13.3&arrival=shore");
     return;
   }
   if (trial) clearActiveSave();
@@ -1653,6 +1675,7 @@ addEventListener("keydown", (e) => {
     progress(key === "2");
     return;
   }
+  if (panel.open && !desk.hidden) return;
   if (key == "escape") {
     e.preventDefault();
     menu(false);
@@ -2208,4 +2231,12 @@ requestAnimationFrame(render);
 if (farmTest || arrival) {
   if (save) restore(save);
   else replay();
+}
+
+if (face && params.get("desk") === "1") {
+  // Draw the island once before pausing behind the producer's overlay.
+  requestAnimationFrame(() => {
+    menu(false);
+    el("openDesk").click();
+  });
 }

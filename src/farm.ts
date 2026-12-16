@@ -1,3 +1,4 @@
+import { firstQuestion } from "./eumaeus.ts";
 export type Action =
   | "shepherd"
   | "pen"
@@ -89,6 +90,21 @@ export function discoverWell(c: Farm) {
 }
 export const confidant = (c: Farm) => c.claim === "known";
 
+// The pilot covers the first question before any paid errand.
+// Athena can change a face for free, but Eumaeus remembers the welcome.
+export function yardOpening(c: Farm) {
+  if (!c.welcomeAs || !c.guise || c.turn !== 0 || proof(c)) return;
+  return firstQuestion(
+    listening(c)
+      ? "bare"
+      : remembersFace(c)
+        ? "late"
+        : emptyPlace(c)
+          ? "masked"
+          : "guarded",
+  );
+}
+
 export type Opportunity = {
   id: Action;
   name: string;
@@ -168,6 +184,7 @@ export function options(c: Farm): Opportunity[] {
     );
   if (c.claim === "none" && (!c.tale || proof(c))) {
     const can = proof(c);
+    const opening = yardOpening(c);
     add(
       "farmer",
       "Speak to Eumaeus",
@@ -176,21 +193,16 @@ export function options(c: Farm): Opportunity[] {
         : listening(c)
           ? "The farmhand can hear you"
           : "Decide how much to tell him",
-      can
-        ? "I’d know my king by the old scar on his leg. We’re alone. You can speak freely."
-        : emptyPlace(c) && c.turn === 0
-          ? "I could tell you about him by the fire. But who are you, stranger?"
-          : remembersFace(c) && c.turn === 0
-            ? listening(c)
-              ? "Who are you? Careful, that lad hears everything. Beyond the olives, I draw water alone."
-              : "There’s something familiar about you. I draw water alone beyond the olives. Who are you, stranger?"
-            : listening(c)
-              ? "Who are you, stranger? Mind your words. The lad in the straw hat carries every story to town."
-              : c.guise && !c.turn
-                ? "The lad’s gone down to the bay. Just us now. Who are you, stranger?"
-                : "You ask after Odysseus like a friend. Who are you, stranger?",
-      c.tale ? "Keep my secret" : "Tell a Cretan tale",
-      can ? "Show my scar" : "Reveal my name",
+      opening?.prompt ??
+        (can
+          ? "I’d know my king by the old scar on his leg. We’re alone. You can speak freely."
+          : listening(c)
+            ? "Who are you, stranger? Mind your words. The lad in the straw hat carries every story to town."
+            : c.guise && !c.turn
+              ? "The lad’s gone down to the bay. Just us now. Who are you, stranger?"
+              : "You ask after Odysseus like a friend. Who are you, stranger?"),
+      opening?.tale.label ?? (c.tale ? "Keep my secret" : "Tell a Cretan tale"),
+      opening?.reveal.label ?? (can ? "Show my scar" : "Reveal my name"),
       true,
     );
   }
@@ -300,11 +312,13 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
             : "“Zeus, send my master home.” He’s loyal. If I earn his trust, my scar could prove my name.";
       break;
     case "well":
-    case "farmer":
+    case "farmer": {
+      const opening = id === "farmer" ? yardOpening(c) : undefined;
       if (!second) {
         if (c.tale || c.claim !== "none") return null;
         c.tale = true;
         text =
+          opening?.tale.result ??
           "You tell a tale of Crete and a king still alive. Eumaeus shakes his head. “Eat. You owe me no stories.”";
       } else if (proof(c, id === "well")) {
         c.privateClaim = id === "well";
@@ -327,17 +341,21 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
             : "“I’ve fed too many false kings.” Eumaeus draws back. No one else heard your name.";
         } else if (listening(c)) {
           c.word = "overheard";
-          text = c.guise
-            ? "“I’ve heard too many tales of my master.” The farmhand heard you. Catch him at the skiff before your next errand."
-            : "“Another false king!” The farmhand heard you. Catch him at the skiff before your next errand.";
+          text =
+            opening?.reveal.result ??
+            (c.guise
+              ? "“I’ve heard too many tales of my master.” The farmhand heard you. Catch him at the skiff before your next errand."
+              : "“Another false king!” The farmhand heard you. Catch him at the skiff before your next errand.");
         } else if (c.guise && !c.turn) {
           text =
+            opening?.reveal.result ??
             "“I’ve heard too many tales of my master.” Eumaeus draws back. No one else heard your name.";
         } else
           text =
             "“Don’t trade on a dead man’s name.” Eumaeus steps back. “I’ll warn the boy.”";
       }
       break;
+    }
     case "hearth":
       if (second) {
         c.pressed = true;

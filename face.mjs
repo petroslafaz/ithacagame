@@ -16,7 +16,7 @@ page.on("pageerror", (err) => {
   console.log(err);
   errors.push(err);
 });
-const base = process.env.GAME_URL || "https://ithaca.test/reflection/";
+const base = process.env.GAME_URL || "https://ithaca.test/ink/";
 if (!process.env.GAME_URL)
   await page.route("https://ithaca.test/**", (route) =>
     route.fulfill({
@@ -54,14 +54,13 @@ const frames = (n) =>
 const state = (key) =>
   page.evaluate(
     (key) =>
-      JSON.parse(localStorage.getItem("ithaca-reflection-0131-" + key))
-        ?.chapter,
+      JSON.parse(localStorage.getItem("ithaca-ink-0133-" + key))?.chapter,
     key,
   );
 const routes = (name) => tap('#routes [data-id="' + name + '"]');
 async function visit(key) {
   const url = new URL(base);
-  url.searchParams.set("v", "0.13.2");
+  url.searchParams.set("v", "0.13.3");
   url.searchParams.set("arrival", key);
   const res = await page.goto(url.href);
   assert(res.ok());
