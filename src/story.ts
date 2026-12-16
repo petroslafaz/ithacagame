@@ -12,7 +12,22 @@ import {
   endings,
   type Farm,
 } from "./farm.ts";
-export type Line = [speaker: string, words: string];
+export type Line = [
+  speaker: string,
+  words: string,
+  delivery?: "thought",
+  guidance?: string,
+];
+export const thought = (words: string, guidance?: string): Line => [
+  "Odysseus",
+  words,
+  "thought",
+  guidance,
+];
+const dawnThought = thought(
+  "My son Telemachus is due at dawn. Will I know him when I see him?",
+  "Up to three errands before nightfall. Take the east road to leave without him.",
+);
 export type Target =
   | Place
   | Station
@@ -89,10 +104,7 @@ export function scenes(c: Chapter) {
         ? "For a moment there, I nearly called you by his name."
         : "Twenty years, and I still set a place for him.",
     ],
-    [
-      "Before nightfall",
-      "Your son Telemachus is due at dawn. Stay for up to three errands or take the east road without him.",
-    ],
+    dawnThought,
   ];
   return {
     shore: {
@@ -160,10 +172,9 @@ export function scenes(c: Chapter) {
       automatic: true,
       delay: 0.65,
       lines: [
-        [
-          od,
+        thought(
           "My hands … an old man’s hands. Even my own son would pass me by.",
-        ],
+        ),
       ],
     },
     dogs: {
@@ -203,10 +214,7 @@ export function scenes(c: Chapter) {
               eu,
               "The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers.",
             ],
-            [
-              "Before nightfall",
-              "Your son Telemachus is due at dawn. Stay for up to three errands or take the east road to town without him.",
-            ],
+            dawnThought,
           ],
     },
     farm: { book: 14, title: "Explore the farm", target: "farmer", lines: [] },
@@ -342,12 +350,14 @@ export function scenes(c: Chapter) {
       delay: 1.25,
       lines: [
         [te, "Tell Eumaeus I’ve gone ahead."],
-        [
-          od,
-          bare
-            ? "I watched him go. Athena, give me a beggar’s face. I’ll find my son in the palace."
-            : "I watched him go. Now I’ll have to find my son in a palace full of enemies.",
-        ],
+        bare
+          ? [
+              od,
+              "I watched him go. Athena, give me a beggar’s face. I’ll find my son in the palace.",
+            ]
+          : thought(
+              "I watched him go. Now I’ll have to find my son in a palace full of enemies.",
+            ),
       ],
     },
     reveal: {

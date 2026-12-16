@@ -106,6 +106,7 @@ import {
   takeRoad,
   freshChapter,
   welcomeStart,
+  thought,
   episode,
   advance,
   account,
@@ -218,7 +219,7 @@ const arrival =
 const newRun = () => freshChapter(!!trial, face);
 if (trial) {
   document.querySelector("#menu small")!.textContent = face
-    ? "VERSION 0.13 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
+    ? "VERSION 0.13.1 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
     : "VERSION 0.12 · THE STRANGER · " + trial;
   el("restart").textContent = arrival
     ? "Play from the beach"
@@ -503,18 +504,25 @@ function select(o: Option) {
             : 14,
     title: o.name,
     target: o.id,
-    lines: [
-      [
-        "speaker" in o
-          ? o.speaker
-          : o.id === "shepherd"
-            ? "Athena"
-            : o.id === "farmer" || o.id === "hearth" || o.id === "well"
-              ? "Eumaeus"
-              : o.name,
-        o.prompt,
-      ],
-    ],
+    // Odysseus weighs these actions silently before the player commits.
+    lines: (
+      "speaker" in o
+        ? o.speaker === "Odysseus"
+        : ["grove", "rope", "pen", "rest"].includes(o.id)
+    )
+      ? [thought(o.prompt)]
+      : [
+          [
+            "speaker" in o
+              ? o.speaker
+              : o.id === "shepherd"
+                ? "Athena"
+                : o.id === "farmer" || o.id === "hearth" || o.id === "well"
+                  ? "Eumaeus"
+                  : o.name,
+            o.prompt,
+          ],
+        ],
     choices: [o.yes, o.no],
   };
   approach();
@@ -602,7 +610,7 @@ function farmMarkers() {
   }
 }
 const slot = face
-  ? "ithaca-face-013-" + (arrival ?? "shore")
+  ? "ithaca-reflection-0131-" + (arrival ?? "shore")
   : trial
     ? "ithaca-stranger-012-" + trial
     : "ithaca-living-farm-011";
@@ -956,9 +964,21 @@ const choice = () =>
   active() && task.choices && index === script.length - 1
     ? task.choices
     : undefined;
-const waiting = () => active() && t - began < (task.delay ?? 0);
+let reflection: Animation | undefined;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const waiting = () =>
+  reflection?.playState === "running" ||
+  (active() && t - began < (task.delay ?? 0));
 function paint() {
-  el("speech").hidden = !script.length;
+  reflection?.cancel();
+  reflection = undefined;
+  const speech = el("speech");
+  speech.hidden = !script.length;
+  const inner = script[index]?.[2] === "thought";
+  speech.classList.toggle("thought", inner);
+  const guidance = script[index]?.[3];
+  el("guidance").hidden = !guidance;
+  el("guidance").textContent = guidance ?? "";
   const other = detour();
   el("leave").hidden = !other && !(free() && selected?.second && active());
   el("leave").textContent = other?.text || "Keep exploring";
@@ -976,24 +996,40 @@ function paint() {
     el("stranger").textContent = answers[1];
   }
   const [speaker, line] = script[index];
-  el("speaker").textContent =
-    speaker +
-    (free() && selected && active()
-      ? " · " +
-        ("cost" in selected
-          ? selected.cost
-          : selected.id === "rest"
-            ? "Ends day"
-            : selected.id === "shepherd" ||
-                selected.id === "rope" ||
-                (selected.id === "pen" && chapter.rope)
-              ? "Free"
-              : "1 action")
-      : "");
-  el("role").textContent = role(speaker);
+  const cost =
+    free() && selected && active()
+      ? "cost" in selected
+        ? selected.cost
+        : selected.id === "rest"
+          ? "Ends day"
+          : selected.id === "shepherd" ||
+              selected.id === "rope" ||
+              (selected.id === "pen" && chapter.rope)
+            ? "Free"
+            : "1 action"
+      : "";
+  el("speaker").textContent = inner
+    ? "Odysseus’s thoughts"
+    : speaker + (cost ? " · " + cost : "");
+  el("role").textContent = inner ? cost : role(speaker);
+  // A quiet beat only at a handover, never on every action prompt.
+  if (
+    inner &&
+    index > 0 &&
+    script[index - 1][2] !== "thought" &&
+    !reducedMotion.matches
+  ) {
+    reflection = speech.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: 340,
+      duration: 180,
+      easing: "ease-out",
+      fill: "backwards",
+    });
+  }
   el("line").textContent = line;
-  el("next").textContent =
-    index < script.length - 1
+  el("next").textContent = guidance
+    ? "Explore ›"
+    : index < script.length - 1
       ? "Continue ›"
       : chapter.contest?.ending
         ? "Journal ›"
@@ -1012,6 +1048,7 @@ function paint() {
 }
 function lock() {
   const busy = waiting();
+  el("leave").toggleAttribute("disabled", reflection?.playState === "running");
   for (const id of ["next", "name", "stranger"])
     el(id).toggleAttribute("disabled", busy);
 }
@@ -1245,7 +1282,7 @@ function interact() {
     return;
   }
   const item = scenery.find(([p]) => near(p));
-  if (item) speak([["Odysseus", item[2]]], item[0]);
+  if (item) speak([thought(item[2])], item[0]);
 }
 function approach() {
   if (script.length || panel.open) return;
@@ -1595,7 +1632,7 @@ function clearActiveSave() {
 }
 el("restart").onclick = () => {
   if (arrival) {
-    location.assign("?v=0.13&arrival=shore");
+    location.assign("?v=0.13.1&arrival=shore");
     return;
   }
   if (trial) clearActiveSave();
@@ -2003,7 +2040,7 @@ function render(now: number) {
     }
   }
   const stage = chapter.stage,
-    speaker = script[index]?.[0];
+    speaker = script[index]?.[2] === "thought" ? undefined : script[index]?.[0];
   const recognising =
     !!chapter.welcomeAs &&
     chapter.claim === "known" &&

@@ -16,7 +16,7 @@ page.on("pageerror", (err) => {
   console.log(err);
   errors.push(err);
 });
-const base = process.env.GAME_URL || "https://ithaca.test/face/";
+const base = process.env.GAME_URL || "https://ithaca.test/reflection/";
 if (!process.env.GAME_URL)
   await page.route("https://ithaca.test/**", (route) =>
     route.fulfill({
@@ -54,19 +54,23 @@ const frames = (n) =>
 const state = (key) =>
   page.evaluate(
     (key) =>
-      JSON.parse(localStorage.getItem("ithaca-face-013-" + key))?.chapter,
+      JSON.parse(localStorage.getItem("ithaca-reflection-0131-" + key))
+        ?.chapter,
     key,
   );
 const routes = (name) => tap('#routes [data-id="' + name + '"]');
 async function visit(key) {
   const url = new URL(base);
-  url.searchParams.set("v", "0.13");
+  url.searchParams.set("v", "0.13.1");
   url.searchParams.set("arrival", key);
   const res = await page.goto(url.href);
   assert(res.ok());
   console.log(key, res.status(), page.url());
 }
 async function arrival(key) {
+  await page.emulateMedia({
+    reducedMotion: key === "B" ? "reduce" : "no-preference",
+  });
   await visit(key);
   await page.waitForSelector("#next");
   assert.match(await line(), /bread/);
@@ -75,12 +79,72 @@ async function arrival(key) {
   console.log(await line());
   assert.match(await line(), key === "A" ? /set a place/ : /his name/);
   await shot(key + "-welcome");
-  await next(2);
+  assert.equal(await page.locator("#speaker").innerText(), "Eumaeus");
+  await page.evaluate(() => {
+    document.querySelector("#next").addEventListener(
+      "click",
+      () => {
+        const panel = document.querySelector("#speech");
+        const motion = panel.getAnimations()[0];
+        window.handover = [
+          motion?.effect.getTiming().delay ?? 0,
+          document.querySelector("#next").disabled,
+        ];
+        if (motion)
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "e" }));
+      },
+      { once: true },
+    );
+  });
+  await next(1);
+  assert.deepEqual(
+    await page.evaluate(() => window.handover),
+    key === "A" ? [340, true] : [0, false],
+  );
+  await page.waitForSelector("#speech.thought #next:enabled");
+  assert.equal(
+    await page.locator("#speaker").innerText(),
+    "Odysseus’s thoughts",
+  );
+  assert.match(await line(), /^My son Telemachus/);
+  assert.match(
+    await page.locator("#guidance").innerText(),
+    /three errands.*east road/,
+  );
+  await shot(key + "-thought");
+  if (process.env.REFLECTION && key === "A") {
+    for (const [width, height] of [
+      [320, 568],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await frames(2);
+      const ok = await page.evaluate(() => {
+        const panel = document.querySelector("#speech").getBoundingClientRect();
+        const label = document
+          .querySelector("#speaker")
+          .getBoundingClientRect();
+        const button = document.querySelector("#next").getBoundingClientRect();
+        return (
+          panel.top > 0 &&
+          panel.bottom <= innerHeight &&
+          panel.left >= 0 &&
+          panel.right <= innerWidth &&
+          (label.right < button.left || label.bottom < button.top)
+        );
+      });
+      assert(ok, "Card fits screen at " + width);
+      await shot("thought-" + width);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  await next(1);
   await page.waitForSelector("#goal");
   const c = await state(key);
   assert.equal(c.welcomeAs, key === "A" ? "masked" : "bare");
   assert.equal(c.turn, 0);
   assert.equal(c.suspicion, 0);
+  if (process.env.REFLECTION) return;
   if (process.env.SHOTS) await frames(8);
   await shot(key + "-farm");
   // Follow the first tap suggested in the blind screen study.
@@ -111,7 +175,13 @@ async function well() {
   await page.locator("#places [data-id=well]").waitFor();
 }
 try {
-  if (process.env.CHECK_LINKS) {
+  if (process.env.REFLECTION) {
+    for (const key of ["A", "B"]) await arrival(key);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Both handovers, reduced motion, rapid input, mobile layouts and free exploration passed",
+    );
+  } else if (process.env.CHECK_LINKS) {
     for (const key of ["A", "B"]) await arrival(key);
     await visit("shore");
     await page.waitForSelector("#goal");

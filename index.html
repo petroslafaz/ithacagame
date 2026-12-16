@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Ithaca · The Living Farm</title>
+    <title>Ithaca · The Face of a King</title>
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,user-scalable=no"
@@ -117,8 +117,25 @@
     </div>
     <button hidden class="pill" id="action"></button>
     <aside hidden id="speech">
-      <div id="voice"><small id="speaker"></small><span id="role"></span></div>
-      <p id="line"></p>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="voice">
+          <svg id="sprig" viewBox="0 0 32 24" aria-hidden="true">
+            <path
+              d="M2 22Q15 17 26 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <path
+              fill="currentColor"
+              d="M8 19Q3 11 9 6Q13 14 8 19M13 16Q11 7 18 3Q18 12 13 16M19 12Q24 7 31 10Q26 15 19 12M12 17Q21 15 25 20Q17 23 12 17M22 9Q23 3 31 1Q29 7 22 9"
+            />
+          </svg>
+          <small id="speaker"></small><span id="role"></span>
+        </div>
+        <p id="line"></p>
+        <div id="guidance" hidden></div>
+      </div>
       <div hidden id="choices">
         <button id="name">Reveal my name</button>
         <button id="stranger">Stay disguised</button>

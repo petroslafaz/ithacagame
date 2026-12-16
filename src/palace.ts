@@ -1,3 +1,4 @@
+import { thought } from "./story.ts";
 import { outcomes, escort, type Village } from "./village.ts";
 import type { Episode, Line } from "./story.ts";
 
@@ -94,7 +95,7 @@ export function scene07(p: Palace): Episode {
           "The stable doors",
           "An old hound lies on the manure heap. At the sound of your voice, his head lifts.",
         ],
-        ["Odysseus · To himself", "Argos."],
+        thought("Argos."),
         [
           "The stable doors",
           "His ears fall back. His tail brushes the straw. He hasn’t the strength to come to you.",

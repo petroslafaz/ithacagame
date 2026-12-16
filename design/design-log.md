@@ -1,10 +1,29 @@
 # Ithaca · Design log
 
-**15 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
+**16 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 
 **Current question** — Can a player explain what they gain by staying anonymous and what they gain by being recognised?
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
+
+## Whose thought is it?
+
+**16 December · I14 · v0.13.1 preview** · [At the table](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.1&arrival=A) · [Other arrival](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.1&arrival=B) · [From the beach](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.1&arrival=shore) · [Previous version](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Source](https://github.com/petroslafaz/ithacagame/tree/experiment/reflection)
+
+**Producer feedback.** Petros heard “Your son Telemachus” as Eumaeus continuing to speak. That could give away the disguise in the player's mind.
+
+**Try it.** Tap Continue twice. Eumaeus finishes speaking. After a 340 ms pause, a parchment card fades in over 180 ms. Odysseus wonders in his own voice whether he will recognise his son. A divider separates that private thought from the errand limit. No extra tap or turn. Reduced motion skips the transition. This preview has separate saves.
+
+<details>
+<summary>Speech and thought on a phone</summary>
+
+<img src="experiments/013/speech.jpg" alt="Eumaeus speaking about his absent master in the dark dialogue box" width="260"> <img src="experiments/013/thought.jpg" alt="Odysseus thinking privately about his son above the errand instructions" width="260">
+
+[Landscape view](experiments/013/thought-wide.jpg)
+
+</details>
+
+**Scripted checks.** Both arrivals reached free exploration with the clock unchanged. The story tests passed. Mobile Chromium covered a rapid second input, reduced motion, narrow portrait and landscape. These checks verify presentation and timing. Ask a fresh player “What did Eumaeus say, and what does he know about his guest?” before explaining the design.
 
 ## The Face of a King is playable
 
@@ -140,6 +159,7 @@ These IDs carry forward the 13 December tracker. The spreadsheet’s version tar
 | I11 | Opening · Feel the cost of skipping Athena | Compare the two arrivals and a return visit. Preserve the open stairs. |
 | I12 | Farm · Know when a walk commits me to leaving | Compare approaching the man by the pen with taking the road from Options. Can a player predict when the reunion will be lost? |
 | I13 | Farm · Know whether proof is still possible | After a doubted claim and a repair, reconcile the prayer with the available actions. Decide between a second chance and a clear refusal. |
+| I14 | Farm · Tell what others can hear | After the welcome, can a player say whose son is expected and whether Eumaeus mentioned him? |
 
 **I01 study** — In A, the journal mentions an unnamed messenger. In B, change only that line to “The weaver might know who carries messages to Telemachus.” Keep the road notice, map, markers and costs fixed. Try three fresh players per version. Record help given and whether the flock route still feels available.
 
@@ -163,6 +183,7 @@ The first eleven rows come from the tracker and Git history. Outcome counts belo
 | v0.11 | `f3145b0` on Pages | The Living Farm playtest runs alongside v0.10. |
 | v0.12 | `6685bbb` on Pages | The Stranger tests the same early climb with and without a visible reaction. |
 | v0.13 | `be22dbb` on Pages | The Face of a King compares two welcomes and keeps a separate full beach start. |
+| v0.13.1 | `a68ece7` on Pages | Private thoughts have a pause and a labelled parchment card. The farm guidance sits separately. |
 
 ## How to update
 

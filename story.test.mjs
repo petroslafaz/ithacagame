@@ -765,6 +765,14 @@ const seated = (guise) => {
     episode(c).lines[1][1],
     guise === "masked" ? /set a place/ : /his name/,
   );
+  const [, welcome, reflection] = episode(c).lines;
+  assert.equal(welcome[0], "Eumaeus");
+  assert.equal(welcome[2], undefined);
+  assert.equal(reflection[0], "Odysseus");
+  assert.equal(reflection[2], "thought");
+  assert.match(reflection[1], /^My son Telemachus/);
+  assert.doesNotMatch(reflection[1], /errands|east road/);
+  assert.match(reflection[3], /three errands.*east road/);
   advance(c);
   assert.match(account(c)[0].journey, /Story so far/);
   assert.equal(c.turn, 0);

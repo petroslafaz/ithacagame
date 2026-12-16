@@ -1,3 +1,4 @@
+import { thought } from "./story.ts";
 import type { Audience, NightOption } from "./audience.ts";
 import type { Episode, Line } from "./story.ts";
 
@@ -293,7 +294,7 @@ export function decide20(
     return [];
   }
   if (id === "heifer" && !m.grain)
-    return [["Odysseus", "The mill is on the left, by the wheat sacks."]];
+    return [thought("The mill is on the left, by the wheat sacks.")];
   spend(m);
   let text = "";
   switch (id) {
@@ -308,10 +309,9 @@ export function decide20(
             "The miller",
             "Thunder in a cloudless sky! Father Zeus, let this be the last time I grind wheat for the suitors.",
           ],
-          [
-            "Odysseus",
+          thought(
             "A sign from Zeus and a voice to confirm it. I can remind the suitors of this omen.",
-          ],
+          ),
         ];
       }
       m.milled = m.grain = true;
