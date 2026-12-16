@@ -6,6 +6,14 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Story desk on a phone
+
+**16 December · I15 · v0.13.3** · [Open Story desk](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=A&desk=1) · [Arrival A](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=B) · [Beach](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=shore) · [Screens and test record](experiments/013-ink.md)
+
+Petros reviews mainly on a phone. **Pause → Story desk** shows why Eumaeus’s words change, previews the consequences of naming yourself and lets you try a local rewrite. In **First choice**, switch between **No disguise** and **Disguise later** with **Reveal my name** selected.
+
+Ink now supplies the welcome and first yard conversation. In 24 scripted comparisons, the text, choices, journal and game state matched v0.13.2 through the farm ending. This build has separate saves. Drafts stay in this browser. The producer’s review is still open.
+
 ## Two places by the fire
 
 **16 December · v0.13.2 fix** · [Arrival A](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.2&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.2&arrival=B) · [Source](https://github.com/petroslafaz/ithacagame/tree/experiment/fireside)
@@ -177,6 +185,7 @@ These IDs carry forward the 13 December tracker. The spreadsheet’s version tar
 | I12 | Farm · Know when a walk commits me to leaving | Compare approaching the man by the pen with taking the road from Options. Can a player predict when the reunion will be lost? |
 | I13 | Farm · Know whether proof is still possible | After a doubted claim and a repair, reconcile the prayer with the available actions. Decide between a second chance and a clear refusal. |
 | I14 | Farm · Tell what others can hear | After the welcome, can a player say whose son is expected and whether Eumaeus mentioned him? |
+| I15 | Producer · Review the story on a phone | Can Petros compare two choices and try a line in context without changing his run? |
 
 **I01 study** — In A, the journal mentions an unnamed messenger. In B, change only that line to “The weaver might know who carries messages to Telemachus.” Keep the road notice, map, markers and costs fixed. Try three fresh players per version. Record help given and whether the flock route still feels available.
 
@@ -202,6 +211,7 @@ The first eleven rows come from the tracker and Git history. Outcome counts belo
 | v0.13 | `be22dbb` on Pages | The Face of a King compares two welcomes and keeps a separate full beach start. |
 | v0.13.1 | `a68ece7` on Pages | Private thoughts have a pause and a labelled parchment card. The farm guidance sits separately. |
 | v0.13.2 | `039008d` on Pages | Odysseus and Eumaeus stand apart when resting at the hut and asking for the cloak. |
+| v0.13.3 | `5c442f4` on Pages | Ink pilot and in-game Story desk for Eumaeus’s welcome and the first yard question. |
 
 ## How to update
 
