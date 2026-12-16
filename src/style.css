@@ -520,7 +520,11 @@ dialog {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(#c9eefacc, transparent 54%, #d7fff928);
+  background: linear-gradient(#d9eef2e6, #dcecee66 70%, #d7fff94d);
+  transition: opacity 2.4s ease;
+}
+#mist.gone {
+  opacity: 0;
 }
 #notes p {
   font-size: 15px;

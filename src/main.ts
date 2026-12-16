@@ -650,6 +650,11 @@ function restore(c: Chapter) {
       chapter.stage === "shore" ? start : new T.Vector3(5.16, top, -4.87),
     );
   hero.root.rotation.y = 0.69;
+  if (chapter.stage === "shore")
+    notify(
+      "You wake wrapped in the linen and rug the Phaeacians laid over you. The ship is gone.",
+      7,
+    );
   script = [];
   focus = undefined;
   lighting(
@@ -792,7 +797,7 @@ el("resumeSave").onclick = () => {
 };
 function detour() {
   if (!active() || selected) return;
-  if (chapter.stage === "shore" || chapter.stage === "gifts")
+  if (chapter.stage === "gifts")
     return { text: "Climb now · Leave the gifts", point: points.stairs };
   if (chapter.village && !chapter.village.response)
     return { text: "Walk past the goatherd", point: { x: 25.5, z: -5 } };
@@ -1226,7 +1231,9 @@ function journal() {
   el("story").textContent = chapter.result
     ? endings[chapter.result][1]
     : task.book === 13
-      ? "Twenty years away. What has become of my house?"
+      ? chapter.stage === "shore"
+        ? "Where have they left me? I know nothing of this shore."
+        : "Twenty years away. What has become of my house?"
       : free()
         ? "Who can I trust before nightfall?"
         : "My son’s safety depends on secrecy.";
@@ -1636,6 +1643,14 @@ function walk(dt: number) {
     if (!dx && !dz) continue;
     const next = { x: pos.x + dx, z: pos.z + dz };
     if (!pass(pos, next)) continue;
+    if (
+      chapter.stage === "shore" &&
+      height(next.x, next.z) > 0.2 &&
+      pos.y < top
+    ) {
+      notify("The mist hides the way. You do not know this shore.", 3);
+      continue;
+    }
     if (task.book === 13 && height(next.x, next.z) > 0.2) {
       climbAhead(chapter);
       gifts.flash(t, pos);
@@ -1718,7 +1733,7 @@ function routeHint() {
   if (approaching || script.length) return "";
   if (!chapter.village && chapter.stage !== "end" && pos.x > 14)
     return "Town ahead · Leave now and miss the reunion";
-  if (task.book === 13 && step(pos.x, pos.z))
+  if (task.book === 13 && chapter.stage !== "shore" && step(pos.x, pos.z))
     return "Climb now and leave your gifts behind";
   if (chapter.village && !chapter.village.response && pos.x > 20)
     return "Stop at the fountain or walk past the goatherd";
@@ -1814,9 +1829,11 @@ function updateUI() {
                     : "Eumaeus’s Farm"
                   : pos.y > 0
                     ? "Coastal Steps"
-                    : "Phorcys Bay";
+                    : chapter.stage === "shore"
+                      ? "An unknown shore"
+                      : "Phorcys Bay";
   if (el("place").textContent !== place) el("place").textContent = place;
-  el("mist").hidden = chapter.stage !== "shore";
+  el("mist").classList.toggle("gone", chapter.stage !== "shore");
 }
 function render(now: number) {
   requestAnimationFrame(render);

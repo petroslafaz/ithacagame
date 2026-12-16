@@ -69,7 +69,7 @@ export function scenes(c: Chapter) {
       lines: [
         [
           od,
-          "The Phaeacians left me sleeping on this shore. Friend, what land is this?",
+          "Friend, you are the first I have met on this shore. Do not harm me or these goods. What land is this?",
         ],
         [
           "Shepherd",
