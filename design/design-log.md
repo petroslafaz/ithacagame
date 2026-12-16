@@ -6,9 +6,26 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Two places by the fire
+
+**16 December · v0.13.2 fix** · [Arrival A](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.2&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.2&arrival=B) · [Source](https://github.com/petroslafaz/ithacagame/tree/experiment/fireside)
+
+**Producer report.** Petros saw Eumaeus walk into Odysseus as night fell. Odysseus stopped within reach of the hut. Eumaeus then headed for a fixed spot inside that same area.
+
+**Try it.** Choose **Options → Rest at the hut → Rest until morning**. The close-up now waits for a guest on the left and a host on the right. They hold those places through the cloak exchange. The preview keeps the existing saves, dialogue and action costs.
+
+<details>
+<summary>Nightfall before and after, reproduced on an emulated phone</summary>
+
+<img src="experiments/013/nightfall-before.jpg" alt="Eumaeus partly hidden behind Odysseus at nightfall" width="260"> <img src="experiments/013/nightfall.jpg" alt="Odysseus and Eumaeus facing one another beside the fire" width="260">
+
+</details>
+
+**Scripted checks.** The story suite passed. Mobile Chromium passed both a direct rest in portrait and a return from the well in landscape with a checkpoint reload. The test measures the horizontal gap between the characters at the rest prompt, at nightfall and during the cloak exchange. Run it with `FIRESIDE=1 FACE_OUT=/tmp/ithaca node face.mjs` after `FACE_OUT=/tmp/ithaca npm run standalone`. This covers the fireside scenes. Movement elsewhere still needs its own checks.
+
 ## Whose thought is it?
 
-**16 December · I14 · v0.13.1 preview** · [At the table](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.1&arrival=A) · [Other arrival](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.1&arrival=B) · [From the beach](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.1&arrival=shore) · [Previous version](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Source](https://github.com/petroslafaz/ithacagame/tree/experiment/reflection)
+**16 December · I14 · v0.13.1 preview** · [At the table](https://petroslafaz.github.io/ithacagame/reflection/0.13.1/?v=0.13.1&arrival=A) · [Other arrival](https://petroslafaz.github.io/ithacagame/reflection/0.13.1/?v=0.13.1&arrival=B) · [From the beach](https://petroslafaz.github.io/ithacagame/reflection/0.13.1/?v=0.13.1&arrival=shore) · [Previous version](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Source](https://github.com/petroslafaz/ithacagame/tree/experiment/reflection)
 
 **Producer feedback.** Petros heard “Your son Telemachus” as Eumaeus continuing to speak. That could give away the disguise in the player's mind.
 
@@ -184,6 +201,7 @@ The first eleven rows come from the tracker and Git history. Outcome counts belo
 | v0.12 | `6685bbb` on Pages | The Stranger tests the same early climb with and without a visible reaction. |
 | v0.13 | `be22dbb` on Pages | The Face of a King compares two welcomes and keeps a separate full beach start. |
 | v0.13.1 | `a68ece7` on Pages | Private thoughts have a pause and a labelled parchment card. The farm guidance sits separately. |
+| v0.13.2 | `039008d` on Pages | Odysseus and Eumaeus stand apart when resting at the hut and asking for the cloak. |
 
 ## How to update
 
