@@ -236,7 +236,9 @@ export function routines(route: ReturnType<typeof navigator>) {
       z = hero.z - 0.55;
       speed = 5;
     } else if (stage === "farm") {
-      if (chapter.welcomeAs && selected === "hearth") {
+      const byFire =
+        selected === "rest" || (chapter.welcomeAs && selected === "hearth");
+      if (byFire) {
         x = hostAtFire.x;
         z = hostAtFire.z;
         speed = 3.5;
@@ -257,14 +259,10 @@ export function routines(route: ReturnType<typeof navigator>) {
           wait = 2;
         }
       }
-      if (
-        stay ||
-        (dist(f, hero) < 1.26 && !(chapter.welcomeAs && selected === "hearth"))
-      )
-        speed = 0;
+      if (stay || (dist(f, hero) < 1.26 && !byFire)) speed = 0;
     } else if (stage === "cloak" || stage === "voyage") {
-      x = 4.92;
-      z = -6.33;
+      x = hostAtFire.x;
+      z = hostAtFire.z;
       speed = 3;
     } else if (
       ["visit", "bond", "missed", "reveal", "embrace"].includes(stage)

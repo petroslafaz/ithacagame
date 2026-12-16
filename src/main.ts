@@ -219,7 +219,7 @@ const arrival =
 const newRun = () => freshChapter(!!trial, face);
 if (trial) {
   document.querySelector("#menu small")!.textContent = face
-    ? "VERSION 0.13.1 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
+    ? "VERSION 0.13.2 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
     : "VERSION 0.12 · THE STRANGER · " + trial;
   el("restart").textContent = arrival
     ? "Play from the beach"
@@ -929,8 +929,15 @@ const near = (p: T.Vector3) =>
 const seatSide = new T.Vector3(30.25, top, -85.03);
 const basinSide = new T.Vector3(37.04, top, -80.68);
 const guestAtFire = new T.Vector3(5.41, top, -5.97);
+// Keep the hut marker at the door, but stage both sides of the conversation
+// at the fire. Rest, its feedback and the cloak exchange share these marks.
+const byFire = () =>
+  task.target === "rest" ||
+  (task.target === "house" && chapter.stage === "cloak") ||
+  (face && task.target === "hearth");
+const withinReach = () => near(target()) || (byFire() && near(guestAtFire));
 const standingSpot = () =>
-  face && task.target === "hearth"
+  byFire()
     ? guestAtFire
     : task.target === "well"
       ? points.well
@@ -947,10 +954,8 @@ const ready = () =>
   !finished() &&
   (!free() || !!selected) &&
   (!approaching || inPosition()) &&
-  near(target()) &&
-  (!face ||
-    task.target !== "hearth" ||
-    dist(villagers.farmer, villagers.hostAtFire) < 0.18) &&
+  withinReach() &&
+  (!byFire() || dist(villagers.farmer, villagers.hostAtFire) < 0.18) &&
   (task.target !== "well" || dist(villagers.farmer, wellGuest) < 0.14) &&
   (task.target !== "farmer" || dist(villagers.farmer, target()) < 0.2) &&
   (chapter.stage !== "dogs" || pos.y === top);
@@ -1256,7 +1261,7 @@ function progress(second?: boolean) {
   paint();
 }
 const dialogueTarget = () =>
-  face && task.target === "hearth"
+  byFire()
     ? villagers.hostAtFire
     : task.target === "well"
       ? villagers.farmer
@@ -1632,7 +1637,7 @@ function clearActiveSave() {
 }
 el("restart").onclick = () => {
   if (arrival) {
-    location.assign("?v=0.13.1&arrival=shore");
+    location.assign("?v=0.13.2&arrival=shore");
     return;
   }
   if (trial) clearActiveSave();
@@ -1926,7 +1931,7 @@ function updateUI() {
   el("resumeSave").hidden =
     chapter.stage !== "shore" || !save || !!script.length || approaching;
   const title = approaching
-    ? selected?.id === "well" && !path.length
+    ? (selected?.id === "well" || byFire()) && !path.length
       ? "Eumaeus is coming…"
       : "Walking…"
     : chapter.contest
@@ -2028,11 +2033,9 @@ function render(now: number) {
       !path.length &&
       approaching &&
       !(
-        near(target()) &&
+        withinReach() &&
         inPosition() &&
-        (task.target === "well" ||
-          task.target === "farmer" ||
-          (face && task.target === "hearth"))
+        (task.target === "well" || task.target === "farmer" || byFire())
       )
     ) {
       approaching = false;

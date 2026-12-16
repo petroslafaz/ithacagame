@@ -61,7 +61,7 @@ const state = (key) =>
 const routes = (name) => tap('#routes [data-id="' + name + '"]');
 async function visit(key) {
   const url = new URL(base);
-  url.searchParams.set("v", "0.13.1");
+  url.searchParams.set("v", "0.13.2");
   url.searchParams.set("arrival", key);
   const res = await page.goto(url.href);
   assert(res.ok());
@@ -156,17 +156,34 @@ async function arrival(key) {
   await tap("#leave");
   assert.equal((await state(key)).turn, 0);
 }
+// Measure the gap between visible Three.js actors in the close-up.
+async function checkFire(label) {
+  const gap = await page.evaluate(() => {
+    const actors = window.farmScene.children;
+    const player = actors.find(
+      (o) => o.visible && ["king", "beggar"].includes(o.name),
+    );
+    const host = actors.find((o) => o.visible && o.name === "farmer");
+    return host.position.x - player.position.x;
+  });
+  console.log(label, "horizontal gap", gap);
+  assert(gap > 1.45, label + " needs two distinct silhouettes");
+}
 async function act(id, second = false) {
   await tap("#goal");
   await routes(id);
   await page.waitForSelector("#choices");
   console.log(id, await line());
+  if (id === "rest") await checkFire("Rest prompt");
   await shot(id);
   await tap(second ? "#stranger" : "#name");
   await page.waitForSelector("#next");
   console.log(await line());
-  if (process.env.SHOTS) await frames(7);
-  await shot(id + "-result");
+  if (process.env.SHOTS || id === "rest") await frames(7);
+  if (id === "rest") await checkFire("Nightfall");
+  await shot(
+    id + "-result" + (id === "rest" ? "-" + page.viewportSize().width : ""),
+  );
   await next(1);
 }
 async function well() {
@@ -175,7 +192,36 @@ async function well() {
   await page.locator("#places [data-id=well]").waitFor();
 }
 try {
-  if (process.env.REFLECTION) {
+  if (process.env.FIRESIDE) {
+    await page.addInitScript(() => {
+      window.__THREE_DEVTOOLS__ = new EventTarget();
+      window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
+        if (detail.isScene) window.farmScene ??= detail;
+      });
+    });
+    for (const key of ["A", "B"]) {
+      await visit(key);
+      await next(3);
+      if (key === "B") {
+        await page.setViewportSize({ width: 844, height: 390 });
+        await well();
+        await act("well", true);
+      }
+      await act("rest");
+      assert.equal((await state(key)).stage, "cloak");
+      await shot("after-rest-" + key);
+      if (key === "B") await page.reload();
+      await tap("#goal");
+      await page.waitForSelector("#next");
+      assert.match(await line(), /cold night/);
+      await frames(6);
+      await checkFire("Cloak");
+      await shot("cloak-" + key);
+      await next(2);
+      assert.match(await line(), /Sparta/);
+    }
+    assert.deepEqual(errors, []);
+  } else if (process.env.REFLECTION) {
     for (const key of ["A", "B"]) await arrival(key);
     assert.deepEqual(errors, []);
     console.log(
