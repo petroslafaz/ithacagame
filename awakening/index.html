@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#193852" />
+    <title>Ithaca · The awakening</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-B7NmNzEO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DJ4W3O5v.css">
+  </head>
+  <body>
+    <canvas id="sea" aria-label="Phorcys Bay"></canvas>
+    <div id="vignette"></div>
+    <section id="cover">
+      <div class="title">
+        <svg
+          viewBox="0 0 192 63"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path
+            d="M3 38h39m108 0h39M75 36a21 21 0 0 1 42 0Z"
+            fill="currentColor"
+          />
+          <path
+            d="M96 1v8m-12-5 3 7m-15 0 6 6m-13 3 7 4m-10 6 7 2m39-28-3 7m15 0-6 6m13 3-7 4m10 6-7 2M68 43q7-5 14 0t14 0 14 0 14 0M77 50q5-3 10 0t10 0 10 0 7 0M88 56q8 4 16 0"
+          />
+        </svg>
+        <h1>ITHACA</h1>
+        <em>The homecoming of Odysseus</em>
+      </div>
+      <div class="start">
+        <button id="begin">Begin the journey <span>›</span></button
+        ><button id="resume" hidden>Continue</button>
+        <p>Based on Homer’s Odyssey</p>
+      </div>
+    </section>
+    <div id="prologue"></div>
+    <header hidden>
+      <button id="book" aria-label="Journal">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" />
+        </svg></button
+      ><button id="pause" aria-label="Pause">
+        <svg viewBox="0 0 24 24">
+          <path d="M8 5V19M16 5V19" stroke-width="3" />
+        </svg>
+      </button>
+    </header>
+    <button id="card" hidden><small></small><span></span><b>›</b></button>
+    <button id="action" hidden></button>
+    <output id="fps" hidden></output>
+    <dialog>
+      <h2></h2>
+      <p></p>
+      <div id="settings">
+        <button id="audio">Sound · Off</button
+        ><button id="counter">Show frame rate</button
+        ><button id="again">Back to title</button>
+        <a href="../ink/?v=0.13.3&amp;arrival=shore">Open original beach ↗</a>
+      </div>
+      <button id="back">Back to the beach</button>
+    </dialog>
+  </body>
+</html>
