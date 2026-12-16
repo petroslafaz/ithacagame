@@ -6,6 +6,16 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## The whole story in one Ink file
+
+**16 December · I15 · v0.13.4** · [Play the story](https://petroslafaz.github.io/ithacagame/story/?v=0.13.4) · [Ithaca.ink](https://petroslafaz.github.io/ithacagame/story/Ithaca.ink) · [Compiled JSON](https://petroslafaz.github.io/ithacagame/story/Ithaca.json) · [Source and checks](https://github.com/petroslafaz/ithacagame/tree/experiment/ink-player/player)
+
+Petros wants to test the story independently in an Ink player. Can you follow the consequences of an early decision without walking through the island again? Start at Phorcys Bay for the full run, or use **Chapters** to compare Eumaeus’s two welcomes. The phone reader saves locally and **Undo** takes back one choice.
+
+**Scope.** This is a standalone copy of the v0.13.3 story at `503c37d` through the Book 21 contest. It follows the game’s jump from Book 17 to 19. Travel and observation become choices. Later starts supply a past. Earlier farm dialogue is separate. Edits, drafts and saves do not sync with the 3D game.
+
+**Scripted checks.** The inkjs compiler produced no warnings. Across 320 seeded runs and targeted routes we reached all 37 chapter outcomes, including eight contest endings. We checked selected farm and contest choices against the simulation. In Chromium on the public page, both downloads matched the build. Reload, undo, Argos, and declaring your name with and without your son’s backing passed at phone size. We also checked the ending on a laptop layout. Review on Petros’s phone and in his own Ink player remains open.
+
 ## Story desk on a phone
 
 **16 December · I15 · v0.13.3** · [Open Story desk](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=A&desk=1) · [Arrival A](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=B) · [Beach](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=shore) · [Screens and test record](experiments/013-ink.md)
@@ -212,6 +222,7 @@ The first eleven rows come from the tracker and Git history. Outcome counts belo
 | v0.13.1 | `a68ece7` on Pages | Private thoughts have a pause and a labelled parchment card. The farm guidance sits separately. |
 | v0.13.2 | `039008d` on Pages | Odysseus and Eumaeus stand apart when resting at the hut and asking for the cloak. |
 | v0.13.3 | `5c442f4` on Pages | Ink pilot and in-game Story desk for Eumaeus’s welcome and the first yard question. |
+| v0.13.4 | `c993fa0` on Pages | Standalone Ink story, compiled download and phone player with undo and resume. |
 
 ## How to update
 
