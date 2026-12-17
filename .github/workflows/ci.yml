@@ -1,0 +1,70 @@
+name: CI and Pages
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run standalone
+      - name: Story tests (headless)
+        run: |
+          npm run test:story
+          npm run test:palace
+          npm run test:night
+          npm run test:morning
+          npm run test:contest
+      - name: Browser tests (Playwright)
+        run: |
+          npx playwright install --with-deps chromium
+          export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
+          npm run test:chapter
+          npm run test:village
+          npm run test:controls
+      - name: Publish
+        if: github.actor != 'github-actions[bot]'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          if [ "$BRANCH" = "main" ]; then
+            node publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
+          else
+            SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
+            node publish.mjs "h/$SLUG" "Preview $SLUG from ${GITHUB_SHA::7}"
+            echo "Preview: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_EVENT_REPOSITORY_NAME:-${GITHUB_REPOSITORY#*/}}/h/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  cleanup:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove the preview of the closed branch
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
+          node unpublish.mjs "h/$SLUG"
