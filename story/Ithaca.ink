@@ -38,6 +38,7 @@ VAR f_empty = false
 VAR f_listening = false
 VAR f_proof = false
 VAR v_escort = false
+VAR v_exposed = false
 VAR v_response = ""
 VAR v_used = 0
 VAR v_water = false
@@ -614,6 +615,7 @@ Telemachus · {f_result == "household":Eumaeus can let you in by the servants’
 // BOOK 17   •   The road and the market
 
 === sample_village ===
+~ f_gifts = true
 ~ f_bare = false
 ~ f_met = true
 ~ f_tale = true
@@ -621,6 +623,7 @@ Story so far · Telemachus knows your name. Eumaeus walks beside you.
 -> village
 
 === village ===
+~ v_exposed = not f_gifts
 ~ v_escort = f_result == "secret" or f_result == "household" or f_result == "rumour"
 17 · The road to town
 {f_result:
@@ -695,6 +698,7 @@ Weaver · {v_water:My dye pot’s dry. Is that water for me? I’ll remember wha
 
 === baker ===
 Baker · The suitors want their bread. Will you take this basket to the servants’ door? They’ll let you through with it.
+{v_exposed:Baker · Fishermen at Phorcys Bay found a chest of foreign gold under an olive tree. Bronze, too, in a pile. Nobody dares claim it. The suitors have heard.}
 + [Carry the bread]
     ~ v_bread = true
     ~ v_used += 1
@@ -707,6 +711,7 @@ Baker · The suitors want their bread. Will you take this basket to the servants
 + [Listen quietly]
     ~ v_heard = true
     {v_response == "quiet" and v_used == 0:Melanthius eats with Eurymachus. His shepherds are still outside. Follow them now, before the feast.|The goatherd sits beside Eurymachus. The servants will believe anything he tells them.}
+    {v_exposed:Two men argue by the spring. “Tripods, I tell you, and cloaks like no Ithacan loom makes. Left on the beach at Phorcys.” “Then someone landed there in the night. A stranger, with friends who sail by night.”}
     ~ v_used += 1
     -> market
 + {v_ally} [{f_result == "missed":Send word to my son|{v_watched:Dispel the rumour|Ask for an escort}}]
@@ -797,6 +802,9 @@ Story so far · Your son knows you. You enter as a guest with Eumaeus.
     {v_arrival == "alone":
         ~ p_attention = 1
     }
+}
+{v_exposed and v_arrival != "bread" and v_arrival != "shadow" and v_arrival != "welcome":
+    ~ p_attention += 1
 }
 17 · The stable doors
 + [Look by the stables · Argos] -> argos
@@ -969,6 +977,7 @@ Odysseus thinks · Athena urges me to ask each man for bread. Who will give a st
     }
     ~ p_heard = true
     Hands fill your wallet with bread and meat. Only Antinous gives nothing. The room falls silent.
+    {v_exposed:Eurymachus drinks from a bronze cup, hammered thin as no Ithacan smith works it. Antinous wears a teal cloak with a gold clasp. A suitor mutters, “Strange, how that beggar came from the bay.”}
     -> hall_return
 + [Keep exploring] -> hall
 
@@ -987,7 +996,7 @@ A servant · I can pass a few words upstairs. Once you leave, there’s no comin
 + [Keep exploring] -> hall
 
 === chief ===
-Antinous · Another beggar at the feast? Get out before I give you something to remember.
+Antinous · {v_exposed:Beggars and foreign treasure both washing up at Phorcys Bay. I wonder if it’s one story. Get out before I give you something to remember.|Another beggar at the feast? Get out before I give you something to remember.}
 + [Answer him]
     {not p_alms:
         ~ p_attention += 1

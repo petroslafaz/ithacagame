@@ -45,10 +45,11 @@ export const outcomes = {
   ],
 };
 export type Arrival = keyof typeof outcomes;
-export function newVillage(from: Outcome, rumour = false) {
+export function newVillage(from: Outcome, rumour = false, exposed = false) {
   return {
     from,
     rumour,
+    exposed,
     response: null as null | "quiet" | "challenge" | "passed",
     used: 0,
     water: false,
@@ -185,7 +186,9 @@ export function choices(v: Village) {
         "Baker",
         "Help the baker",
         "Take the kitchen delivery",
-        "The suitors want their bread. Will you take this basket to the servants’ door? They’ll let you through with it.",
+        v.exposed
+          ? "The suitors want their bread. Take this basket to the servants’ door? And keep your voice down. Fishermen found a chest of foreign gold and a heap of bronze under an olive tree at Phorcys Bay. No one dares claim it, and the suitors have heard."
+          : "The suitors want their bread. Will you take this basket to the servants’ door? They’ll let you through with it.",
         "Carry the bread",
       );
     if (
@@ -282,6 +285,9 @@ export function act(v: Village, id: Errand, second = false): string | null {
           v.response === "quiet" && v.used === 0
             ? "Melanthius eats with Eurymachus. His shepherds are still outside. Follow them now, before the feast."
             : "The goatherd sits beside Eurymachus. The servants will believe anything he tells them.";
+      if (!second && v.exposed)
+        text +=
+          " Two men argue by the spring. “Tripods, I tell you, and cloaks no Ithacan loom ever made. Left on the sand at Phorcys.” “Then someone landed there in the night.”";
       else if (v.from === "missed") {
         v.message = true;
         text =

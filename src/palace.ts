@@ -43,6 +43,7 @@ export function palaceState(v: Village) {
   if (!v.arrival) throw Error("Reach the palace before entering");
   return {
     arrival: v.arrival,
+    exposed: v.exposed && !["bread", "shadow", "welcome"].includes(v.arrival),
     companion: escort(v) && v.arrival !== "shadow" && v.arrival !== "bread",
     stage: "argos" as "argos" | "yard" | "hall" | "insult" | "reply" | "end",
     wine: "none" as "none" | "held" | "gift" | "decoy",
@@ -59,7 +60,11 @@ export function palaceState(v: Village) {
     confronted: false,
     sonKnows: v.from !== "missed",
     message: v.message,
-    attention: v.arrival === "seen" ? 2 : v.arrival === "alone" ? 1 : 0,
+    attention:
+      (v.arrival === "seen" ? 2 : v.arrival === "alone" ? 1 : 0) +
+      (v.exposed && !["bread", "shadow", "welcome"].includes(v.arrival)
+        ? 1
+        : 0),
     fate: null as Fate | null,
     log: [] as string[],
   };
@@ -340,7 +345,9 @@ export function courtChoices(p: Palace) {
       "Face Antinous",
       p.alms ? "He alone refused you" : "Draw the room’s attention",
       "Antinous",
-      "Another beggar at the feast? Get out before I give you something to remember.",
+      p.exposed
+        ? "Beggars and foreign treasure, both washing up at Phorcys Bay. I wonder if it is one story. Get out before I give you something to remember."
+        : "Another beggar at the feast? Get out before I give you something to remember.",
       "Answer him",
       "Confrontation",
     );
@@ -462,7 +469,10 @@ export function decideCourt(
           p.attention++;
       }
       text =
-        "Hands fill your wallet with bread and meat. Only Antinous gives nothing. The room falls silent.";
+        "Hands fill your wallet with bread and meat. Only Antinous gives nothing. The room falls silent." +
+        (p.exposed
+          ? " Eurymachus drinks from a bronze cup no Ithacan smith could hammer so thin. Antinous wears a teal cloak with a gold clasp. A suitor mutters that this beggar came up from the bay."
+          : "");
       break;
     case "chief":
       if (!p.alms) p.attention++;

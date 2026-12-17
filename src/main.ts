@@ -88,6 +88,7 @@ import {
   watch,
   impressions,
   endings,
+  exposed,
   type Opportunity,
   type Action,
 } from "./farm";
@@ -771,7 +772,7 @@ function startVillage(source?: Chapter) {
   delete c.audience;
   delete c.morning;
   delete c.contest;
-  c.village = newVillage(c.result!, c.word === "spread");
+  c.village = newVillage(c.result!, c.word === "spread", exposed(c));
   restore(c);
   checkpoint();
 }
@@ -1664,7 +1665,11 @@ function walk(dt: number) {
       takeRoad(chapter);
       if (!chapter.result) continue;
       checkpoint();
-      chapter.village = newVillage(chapter.result, chapter.word === "spread");
+      chapter.village = newVillage(
+        chapter.result,
+        chapter.word === "spread",
+        exposed(chapter),
+      );
       lighting(false);
       refresh();
       checkpoint();

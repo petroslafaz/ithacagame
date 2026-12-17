@@ -49,6 +49,7 @@ export type Farm = ReturnType<typeof farmState>;
 export const watch = (c: Farm) =>
   ["Afternoon", "Late afternoon", "Dusk", "Nightfall"][c.turn];
 export const trusted = (c: Farm) => c.helped && c.suspicion === 0;
+export const exposed = (c: Farm) => c.rushed && !c.rope;
 export const wary = (c: Farm) => c.suspicion > 0 || c.word === "spread";
 export const proof = (c: Farm) => trusted(c) && c.observed;
 export const confidant = (c: Farm) => c.claim === "known";

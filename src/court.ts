@@ -562,6 +562,25 @@ export function makeCourt(beggar: ReturnType<typeof human>) {
     servant: human("servant"),
     diner: human("baker"),
   };
+  const cloak = group(men.chief.root, 0, 1.2, 0.1);
+  ball(cloak, "#128489", 0, 0, -0.05, 0.7, 0.8, 0.42);
+  ball(cloak, "#ffb643", 0.26, 0.5, 0.2, 0.1);
+  bake(cloak, undefined, false);
+  const cauldron = group(scene, 35.9, top, -57.4);
+  cauldron.scale.setScalar(1.5);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * 2 * Math.PI) / 3;
+    stick(
+      cauldron,
+      "#a8692b",
+      [0.4 * sin(a), 0, 0.4 * cos(a)],
+      [0.2 * sin(a), 0.75, 0.2 * cos(a)],
+      0.06,
+    );
+  }
+  ball(cauldron, "#c98536", 0, 1.0, 0, 0.52, 0.4, 0.52);
+  cyl(cauldron, "#e8b04a", 0, 1.32, 0, 0.5, 0.5, 0.06);
+  bake(cauldron, undefined, false);
   const harp = group(men.singer.root, 0, 1.04, 0.57, -0.04);
   ball(harp, gold, 0, 0, 0, 0.45, 0.19, 0.12);
   for (let s of [-1, 1])
@@ -598,6 +617,7 @@ export function makeCourt(beggar: ReturnType<typeof human>) {
   ) => {
     root.visible = !!p;
     jug.visible = !contest && p?.wine === "held";
+    cloak.visible = cauldron.visible = !!p?.exposed && !contest;
     if (!p) return;
     if (p !== previous) {
       previous = p;
