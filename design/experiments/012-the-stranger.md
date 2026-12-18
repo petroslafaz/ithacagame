@@ -4,7 +4,7 @@
 
 ## Producer playtest · 15 December 2026
 
-**[Play A](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=A) · [Play B](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=B) · [Published build](https://github.com/petroslafaz/ithacagame/commit/6685bbb)**
+**[Play A](https://petroslafaz.github.io/odysseygame/stranger/?v=0.12&trial=A) · [Play B](https://petroslafaz.github.io/odysseygame/stranger/?v=0.12&trial=B) · [Published build](https://github.com/petroslafaz/odysseygame/commit/6685bbb)**
 
 Start at the bay. Walk up the stairs in your own face and settle the dogs. Pause as the farm opens up. Try the same route in the other link. Each has its own save. Use **Pause → Restart on the beach** for a fresh attempt. The farm shortcut skips the decision.
 
@@ -72,7 +72,7 @@ Three independent AI reviewers read the proposal and v0.11 before implementation
 
 Athena is available at the shore during the farm errands. The player can still reach Telemachus without her disguise. The choice of appearance ends at the farm boundary. To preserve the existing town and palace chapters, Athena supplies a disguise before town for anyone who still needs one. The new dialogue and this boundary are provisional.
 
-**Reproduce from the [experiment branch](https://github.com/petroslafaz/ithacagame/tree/experiment/the-stranger).** Run `npm run test:story` for four arrivals, the early claim in both locations, both kinds of repair, the skiff and the reunion. Run `STRANGER_OUT=/tmp/stranger npm run standalone` then `STRANGER_OUT=/tmp/stranger node stranger.mjs` for the mobile check. Set `GAME_URL=https://petroslafaz.github.io/ithacagame/stranger/` to test the public links. Set `SHOTS` to a folder to capture the beach and farm at two times of day.
+**Reproduce from the [experiment branch](https://github.com/petroslafaz/odysseygame/tree/experiment/the-stranger).** Run `npm run test:story` for four arrivals, the early claim in both locations, both kinds of repair, the skiff and the reunion. Run `STRANGER_OUT=/tmp/stranger npm run standalone` then `STRANGER_OUT=/tmp/stranger node stranger.mjs` for the mobile check. Set `GAME_URL=https://petroslafaz.github.io/odysseygame/stranger/` to test the public links. Set `SHOTS` to a folder to capture the beach and farm at two times of day.
 
 ## Scripted evidence
 

@@ -1,6 +1,6 @@
 # Ithaca
 
-**[Play Ithaca in your browser](https://petroslafaz.github.io/ithacagame/?v=0.13.3)**
+**[Play Ithaca in your browser](https://petroslafaz.github.io/odysseygame/?v=0.13.3)**
 
 After twenty years away, Odysseus wakes on a shore he barely recognises. Who can you trust with your name?
 

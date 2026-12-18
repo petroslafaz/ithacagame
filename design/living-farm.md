@@ -2,7 +2,7 @@
 
 **Question** — Can a player find privacy and predict who will hear them?
 
-Start at the farm with `?farm=1`. Walk with a tap or the arrow keys. Use **Pause → Replay from the farm** for a fresh trial. The farm link resumes the experiment in its own save slot. Keep [v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) as the comparison.
+Start at the farm with `?farm=1`. Walk with a tap or the arrow keys. Use **Pause → Replay from the farm** for a fresh trial. The farm link resumes the experiment in its own save slot. Keep [v0.10](https://petroslafaz.github.io/odysseygame/?v=0.10) as the comparison.
 
 **Give the player only this prompt**
 

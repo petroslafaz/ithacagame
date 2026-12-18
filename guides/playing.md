@@ -1,6 +1,6 @@
 # Playing Ithaca
 
-[Play the game](https://petroslafaz.github.io/ithacagame/?v=0.13.3) · [Project overview](../README.md) · [Build history](../design/design-log.md#build-history)
+[Play the game](https://petroslafaz.github.io/odysseygame/?v=0.13.3) · [Project overview](../README.md) · [Build history](../design/design-log.md#build-history)
 
 This guide covers the main game through the bow contest. The separate farm experiments change some encounters. **The chapter notes below contain spoilers.**
 

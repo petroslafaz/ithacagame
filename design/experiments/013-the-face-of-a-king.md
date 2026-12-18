@@ -6,7 +6,7 @@
 
 ## Try one welcome first
 
-**[Arrival A](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=B) · [Full beach start](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=shore)**
+**[Arrival A](https://petroslafaz.github.io/odysseygame/face/?v=0.13&arrival=A) · [Arrival B](https://petroslafaz.github.io/odysseygame/face/?v=0.13&arrival=B) · [Full beach start](https://petroslafaz.github.io/odysseygame/face/?v=0.13&arrival=shore)**
 
 The matched links start just after the dogs, with hidden gifts and three errands left. They have separate saves. Choose **Pause → Replay the welcome** to start that visit again. On the beach, use **Resume journey** to load a saved checkpoint.
 
@@ -58,7 +58,7 @@ Athena disguises Odysseus before he reaches the farm in [Book 13](https://www.gu
 
 ## Build note · 15 December
 
-**[Source](https://github.com/petroslafaz/ithacagame/tree/experiment/face-of-a-king) · [Pages revision](https://github.com/petroslafaz/ithacagame/commit/be22dbb)**
+**[Source](https://github.com/petroslafaz/odysseygame/tree/experiment/face-of-a-king) · [Pages revision](https://github.com/petroslafaz/odysseygame/commit/be22dbb)**
 
 The original plan above is preserved. Both guests receive bread. Eumaeus lowers his gaze to the empty place in A. In B he stops with the loaf raised and looks at the guest. The stool stays visible. At the hearth, the two men stand on opposite sides of the fire. Only recognition at the well brings them together in an embrace.
 
@@ -115,7 +115,7 @@ npm ci
 npm run test:story
 FACE_OUT=/tmp/ithaca-face npm run standalone
 FACE_OUT=/tmp/ithaca-face node face.mjs
-GAME_URL=https://petroslafaz.github.io/ithacagame/face/ CHECK_LINKS=1 node face.mjs
+GAME_URL=https://petroslafaz.github.io/odysseygame/face/ CHECK_LINKS=1 node face.mjs
 ```
 
 ### Models and usage
