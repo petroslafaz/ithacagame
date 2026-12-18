@@ -528,16 +528,12 @@ export function climbAhead(c: Chapter) {
     return;
   c.stage = "dogs";
   c.rushed = true;
+  // Athena never disguises you unasked. Climbing early is climbing as you are.
+  c.guise ??= "bare";
   if (!c.giftsHidden) c.suspicion++;
-  if (c.guise) {
-    c.log.push(
-      "You climbed in your own face." +
-        (c.giftsHidden ? "" : " The gifts still lie on the shore."),
-    );
-    return;
-  }
   c.log.push(
-    "Athena disguised you on the steps. A beggar with a chest of gold draws questions. Return to the cave for the rope to hide the gifts.",
+    "You climbed in your own face." +
+      (c.giftsHidden ? "" : " The gifts still lie on the shore."),
   );
 }
 export function takeRoad(c: Chapter) {

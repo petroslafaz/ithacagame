@@ -1840,7 +1840,7 @@ function walk(dt: number) {
       refresh();
       if (!trial)
         notify(
-          "Athena lends you a disguise. Your gold still lies on the beach.",
+          "You climb as you are. Your gold still lies on the beach.",
           5,
         );
     }

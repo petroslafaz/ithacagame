@@ -210,13 +210,16 @@ for (const [name, route] of Object.entries(routes)) {
 }
 
 // KNOWN differences. Each is asserted so that a change shows up here.
-// 1. The legacy farm study (?farm, freshChapter()) has no own-face start.
-//    Climbing early gives Athena's disguise on the steps; Ink says own face.
+// 1. (Closed.) The farm study (?farm, freshChapter()) used to give Athena's
+//    disguise on an early climb. It now climbs in your own face like the rest.
 {
   const c = freshChapter();
   climbAhead(c);
-  assert.match(c.log.at(-1), /^Athena disguised you on the steps/);
-  assert.equal(c.guise, undefined);
+  assert.equal(c.guise, "bare");
+  assert.equal(
+    c.log.at(-1),
+    "You climbed in your own face. The gifts still lie on the shore.",
+  );
 }
 // 2. The Stranger (the main page, freshChapter(true)) plays the older gate
 //    scene ("Quick thinking, stranger"). Ink has only the Face of a King welcome.
@@ -248,5 +251,5 @@ for (const [name, route] of Object.entries(routes)) {
   assert(ink.labels().includes("Climb as I am"));
 }
 console.log(
-  `${checked} beach-to-farm routes agree between Ink and the 3D story code. 3 known differences held.`,
+  `${checked} beach-to-farm routes agree between Ink and the 3D story code. 2 known differences held.`,
 );
