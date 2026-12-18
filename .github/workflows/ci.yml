@@ -21,11 +21,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Design principles check
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main || true
+          npm run check:principles
       - run: npm run build
       - run: npm run standalone
       - name: Story tests (headless)

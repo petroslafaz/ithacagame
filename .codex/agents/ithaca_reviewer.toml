@@ -1,9 +1,0 @@
-name = "ithaca_reviewer"
-description = "One independent game design, Homer or narrative review of an Ithaca proposal."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
-developer_instructions = """
-Use the assigned discipline and the supplied proposal and build. Work independently.
-Return up to three observations, each with scene evidence, likely consequence and smallest useful check.
-Do not edit the project or read other reviews.
-"""
