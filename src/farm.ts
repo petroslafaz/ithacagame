@@ -1,4 +1,5 @@
 import { firstQuestion } from "./eumaeus.ts";
+import { nameSpoken, actionDone, townNote } from "./rumour.ts";
 export type Action =
   | "shepherd"
   | "pen"
@@ -339,8 +340,7 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
           text = c.guise
             ? "“I’ve heard too many tales of my master.” Eumaeus draws back. No one else heard your name."
             : "“I’ve fed too many false kings.” Eumaeus draws back. No one else heard your name.";
-        } else if (listening(c)) {
-          c.word = "overheard";
+        } else if (nameSpoken(c, () => listening(c))) {
           text =
             opening?.reveal.result ??
             (c.guise
@@ -404,12 +404,8 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
     return text;
   }
   c.turn++;
-  if (c.turn >= 2 && c.word === "overheard") {
-    c.word = "spread";
-    text +=
-      " Too late. The lad took your name to town. A suitor watches the road.";
-  } else if (c.turn === 2 && c.word !== "stopped")
-    text += " The farmhand has left for town.";
+  const after = actionDone(c);
+  if (after) text += " " + after;
   c.log.push(text);
   return text;
 }
@@ -442,16 +438,7 @@ export function impressions(c: Farm) {
         : c.guise === "bare"
           ? "He was a baby when you left. Will he know you?"
           : "He hasn’t seen through your disguise.";
-  const town =
-    c.word === "spread"
-      ? "The suitors have heard a rumour of your return."
-      : c.word === "overheard"
-        ? "The lad knows your name. Reach the skiff before dusk."
-        : c.word === "stopped"
-          ? "The farmhand agreed to keep quiet."
-          : c.privateClaim
-            ? "Only Eumaeus heard you at the well. The road is quiet."
-            : "No word of your return has reached town.";
+  const town = townNote(c);
   return [
     ["Eumaeus", farmer],
     ["Telemachus", son],

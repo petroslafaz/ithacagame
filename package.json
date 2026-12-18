@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "ink": "node ink.mjs",
-    "test:ink": "node ink.mjs --check && node --experimental-strip-types ink.test.mjs",
+    "test:ink": "node ink.mjs --check && node --experimental-strip-types ink.test.mjs && node --experimental-strip-types rumour.test.mjs",
     "predev": "npm run ink",
     "prebuild": "npm run ink",
     "dev": "vite",
