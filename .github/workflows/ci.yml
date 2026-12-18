@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test:
-    if: github.event_name != 'pull_request'
+  publish:
+    if: github.event_name != 'pull_request' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,22 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run standalone
-      - name: Story tests (headless)
-        run: |
-          npm run test:story
-          npm run test:palace
-          npm run test:night
-          npm run test:morning
-          npm run test:contest
-      - name: Browser tests (Playwright)
-        run: |
-          npx playwright-core install --with-deps chromium
-          export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
-          npm run test:chapter
-          npm run test:village
-          npm run test:controls
-      - name: Publish
-        if: github.actor != 'github-actions[bot]'
+      - name: Publish (tests run in parallel and can still fail the commit)
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
@@ -53,8 +38,38 @@ jobs:
           else
             SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
             node publish.mjs "h/$SLUG" "Preview $SLUG from ${GITHUB_SHA::7}"
-            echo "Preview: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_EVENT_REPOSITORY_NAME:-${GITHUB_REPOSITORY#*/}}/h/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
+            echo "Preview: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/h/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  test:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [palace, night, morning, contest, chapter, village-controls]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run standalone
+      - name: Install Chromium
+        run: npx playwright-core install --with-deps chromium
+      - name: Run ${{ matrix.suite }}
+        run: |
+          export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
+          case "${{ matrix.suite }}" in
+            palace) npm run test:story && npm run test:palace ;;
+            night) npm run test:night ;;
+            morning) npm run test:morning ;;
+            contest) npm run test:contest ;;
+            chapter) npm run test:chapter ;;
+            village-controls) npm run test:village && npm run test:controls ;;
+          esac
 
   cleanup:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
