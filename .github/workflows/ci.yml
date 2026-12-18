@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [palace, night, morning, contest, chapter, village-controls]
+        suite: [palace, night, morning, contest, farm, village-controls]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -92,7 +92,7 @@ jobs:
             night) npm run test:night ;;
             morning) npm run test:morning ;;
             contest) npm run test:contest ;;
-            chapter) npm run test:chapter ;;
+            farm) npm run test:farm ;;
             village-controls) npm run test:village && npm run test:controls ;;
           esac
 
