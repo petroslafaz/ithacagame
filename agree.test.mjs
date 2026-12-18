@@ -15,7 +15,7 @@ import {
   account,
   episode,
 } from "./src/story.ts";
-import { options, resolve, discoverWell } from "./src/farm.ts";
+import { options, resolve, discoverWell, impressions } from "./src/farm.ts";
 
 const compiler = new Compiler(readFileSync("narrative/Ithaca.ink", "utf8"));
 const compiled = compiler.Compile();
@@ -125,7 +125,8 @@ const farmActions = [
   ["shepherd", "well:2", "hearth", "rest"],
 ];
 
-let checked = 0;
+let checked = 0,
+  journalChecks = 0;
 for (const [name, route] of Object.entries(routes)) {
   for (const called of [false, true]) {
     for (const actions of farmActions) {
@@ -203,6 +204,18 @@ for (const [name, route] of Object.entries(routes)) {
           `${where}: ${expected} vs ${reply}`,
         );
         same(ink, c, `${where} after ${action}`, farmShared);
+        // The journal line the world's rumour state produces. The game now
+        // asks Ink (narrative/rumour.ink) for it; this story must say the same.
+        if (ink.labels().some((l) => l.startsWith("Look around"))) {
+          const notes = ink.pick("Look around");
+          const town = squash(impressions(c)[2][1]);
+          assert(
+            notes.includes("Word in town · " + town),
+            `${where} after ${action}: town note "${town}" vs "${notes}"`,
+          );
+          ink.pick("Keep exploring");
+          journalChecks++;
+        }
       }
       checked++;
     }
@@ -250,6 +263,7 @@ for (const [name, route] of Object.entries(routes)) {
     ink.pick(l);
   assert(ink.labels().includes("Climb as I am"));
 }
+assert(journalChecks > 0, "the journal line was never compared");
 console.log(
-  `${checked} beach-to-farm routes agree between Ink and the 3D story code. 2 known differences held.`,
+  `${checked} beach-to-farm routes agree between Ink and the 3D story code. 2 known differences held. Journal "Word in town" compared ${journalChecks} times.`,
 );

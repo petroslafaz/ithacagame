@@ -18,6 +18,8 @@
 
 **Still open.** The unseen-gifts Ink and the gifts experiment are not on `main`, so the check does not cover them yet. The gifts experiment is rebuilt on this baseline next.
 
+**18 December · Ink drives the farmhand rumour (preview)** · The first place where Ink, not TypeScript, decides what happens in the farm world. When Odysseus speaks his name aloud, the world says whether the farmhand is in earshot and `narrative/rumour.ink` decides he has overheard. When the action ends, Ink moves the rumour on to town, and the watcher on the road walks toward the gate because `chapter.word` becomes "spread". The journal line "Word in town" is an Ink function. `src/rumour.ts` is the one place that copies state in and out. Hypothesis: Ink can own world-facing consequences while TypeScript keeps positions and movement. Checks: `rumour.test.mjs` compares all 64 combinations with the old TypeScript rules, `npm run test:agree` now also compares the journal line 58 times against `Ithaca.ink`, and the farm browser suites pass. No story text changed. Judged by: Petros plays the preview and says whether the farm feels the same.
+
 ## The whole story in one Ink file
 
 **16 December · I15 · v0.13.4** · [Play the story](https://petroslafaz.github.io/odysseygame/story/?v=0.13.4) · [Ithaca.ink](https://petroslafaz.github.io/odysseygame/story/Ithaca.ink) · [Compiled JSON](https://petroslafaz.github.io/odysseygame/story/Ithaca.json) · [Source and checks](https://github.com/petroslafaz/odysseygame/tree/experiment/ink-player/player)

@@ -1,4 +1,5 @@
 import { welcome } from "./eumaeus.ts";
+import { roadTaken } from "./rumour.ts";
 import type { Contest, Place21 } from "./contest.ts";
 import type { Morning, Place20 } from "./morning.ts";
 import type { Audience, Place19 } from "./audience.ts";
@@ -540,7 +541,7 @@ export function takeRoad(c: Chapter) {
   if (!["farm", "cloak", "message", "visit"].includes(c.stage)) return;
   c.stage = "end";
   c.earlyRoad = c.waiting = true;
-  if (c.word === "overheard") c.word = "spread";
+  roadTaken(c);
   c.result = "missed";
   c.log.push(
     "You chose the road before the reunion. The weaver in town might help you reach your son.",
