@@ -793,3 +793,90 @@ details strong {
 #routes button[data-id="dais"] {
   border-color: #e4b16e;
 }
+
+/* Private voice. The heading and type change remain legible without colour. */
+#sprig {
+  display: none;
+}
+#speech.thought {
+  --ink: #322842;
+  color: var(--ink);
+  background: linear-gradient(115deg, #fff6dc, #f6e4bf);
+  border: 1px solid #8a663b;
+  box-shadow:
+    0 12px 35px #17122f55,
+    inset 0 0 0 5px #faebcb,
+    inset 0 0 0 6px #be955c99;
+}
+.thought #voice {
+  align-items: center;
+  gap: 3px 8px;
+}
+.thought #sprig {
+  display: block;
+  width: 26px;
+  color: #736228;
+}
+.thought #speaker {
+  font:
+    600 14px/1.3 "Cinzel",
+    serif;
+  color: #49386b;
+  letter-spacing: 0.04em;
+}
+.thought #role {
+  color: #674f31;
+  margin-left: auto;
+}
+.thought #line {
+  font:
+    italic 21px/1.37 Georgia,
+    "Times New Roman",
+    serif;
+  color: var(--ink);
+  margin: 10px 0;
+}
+#guidance {
+  border-top: 1px solid #b79561a8;
+  padding: 10px 0 4px;
+  color: #55482f;
+  font-size: 14px;
+  line-height: 1.43;
+}
+.thought #next,
+.thought #leave {
+  color: #49386b;
+}
+.thought #next {
+  padding: 8px 0 2px 14px;
+}
+.thought #choices button {
+  border-color: #907d61;
+  background: #fffbef99;
+}
+.thought #choices button:hover,
+.thought #choices button:focus-visible {
+  color: #fff8e4;
+  background: #4b3a7a;
+}
+@media (max-height: 500px) {
+  .thought #line {
+    font-size: 17px;
+    line-height: 1.2;
+    margin: 5px 0;
+  }
+  .thought #speaker {
+    font-size: 12px;
+  }
+  .thought #sprig {
+    width: 21px;
+  }
+  .thought #next {
+    padding: 7px;
+  }
+  #guidance {
+    padding: 5px 0 0;
+    font-size: 13px;
+    line-height: 1.28;
+  }
+}

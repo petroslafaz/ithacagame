@@ -22,7 +22,8 @@ Run `npm test` in a second terminal while the preview is running on port 3000. F
 | --- | --- | --- |
 | `OFFLINE=1 npm test` | Single-file game with the browser offline | |
 | `npm run test:controls` | Encounter, lighting, orientation and pinch gestures | `GAME_URL` for a deployed build |
-| `npm run test:chapter` | Five farm outcomes with touch, keyboard and reload | `SHORT=1` for the uneasy alliance and trusted household, `EXTRA=1` for the other three |
+| `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it as the `farm` suite |
+| `npm run test:chapter` | Legacy v0.10 farm clock. It no longer matches the farm and is not run in CI | Retire when the farm is reworked |
 | `npm run test:village` | Kitchen and main gate in landscape and portrait | `LEGACY=1` for a v0.5 rumour, following the flock and recognition |
 | `npm run test:palace` | Hall and service passage, replay and reload in both orientations | `LEGACY=1` for a v0.6 village save |
 | `npm run test:night` | Interview, reload, portrait replay and frame rate toggle | `LEGACY=1` for a v0.7 checkpoint |

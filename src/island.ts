@@ -107,7 +107,9 @@ export function allowed(x: number, z: number) {
   }
   if (x > 1 && x < 8.55 && z < -7.32) return false;
   if (x > 9.3 && x < 14.8 && z < -6.35 && z > -10.85) return false;
-  if ((z > 2.5 && x > rim(z) + 0.4) || (x < rim(z) && z < -6.65)) return false;
+  const terrace = x >= 9.66 && x <= 15.78 && z <= 4.73;
+  if ((!terrace && z > 2.5 && x > rim(z) + 0.4) || (x < rim(z) && z < -6.65))
+    return false;
   const s = Math.abs(side(x, z)),
     u = Math.abs(run(x, z));
   if (

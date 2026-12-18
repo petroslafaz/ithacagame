@@ -1,3 +1,4 @@
+import { thought } from "./story.ts";
 import type { Outcome, Opportunity } from "./farm.ts";
 import type { Episode } from "./story.ts";
 
@@ -101,10 +102,9 @@ export function villageScene(v: Village): Episode {
             ? "Where are you taking that beggar, swineherd? To eat the scraps from our tables?"
             : "A beggar bound for the king’s house? Even my goats would turn their noses up at you.",
         ],
-        [
-          "Odysseus",
+        thought(
           "He kicks my hip as he passes. I hold my ground. The whole square is listening.",
-        ],
+        ),
       ],
       choices: ["Endure in silence", "Call out his cruelty"],
     };

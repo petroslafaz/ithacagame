@@ -1,3 +1,5 @@
+import { entries } from "./eumaeus";
+import { storyDesk, wording } from "./desk";
 import { role, dramatis } from "./people";
 import { makeAssembly } from "./assembly";
 import {
@@ -84,6 +86,12 @@ import {
 } from "./village";
 import {
   options,
+  yardOpening,
+  wellSide,
+  wellGuest,
+  besideWell,
+  discoverWell,
+  listening,
   resolve,
   watch,
   impressions,
@@ -94,11 +102,14 @@ import {
 import { farmProps } from "./props";
 import { athena } from "./athena";
 import { homecoming } from "./return";
-import { routines } from "./routines";
+import { wellTerrace } from "./well";
+import { routines, strawHat } from "./routines";
 import {
   climbAhead,
   takeRoad,
   freshChapter,
+  welcomeStart,
+  thought,
   episode,
   advance,
   account,
@@ -150,6 +161,7 @@ skiff();
 farm();
 nature();
 square();
+wellTerrace();
 bake(land);
 breeze();
 const draw = prepare(renderer, sun, cam);
@@ -189,7 +201,7 @@ const prints = footsteps(),
   illuminate = evening(),
   guide = athena(),
   ship = homecoming(),
-  villagers = routines(),
+  villagers = routines(islandRoute),
   gifts = offering(),
   props = farmProps(),
   locals = townspeople(beggar),
@@ -197,7 +209,26 @@ const prints = footsteps(),
 let assembly: ReturnType<typeof makeAssembly> | undefined;
 let yard: ReturnType<typeof makeYard> | undefined;
 let hearth: ReturnType<typeof makeHearth> | undefined;
-let chapter = freshChapter(),
+const params = new URLSearchParams(location.search);
+const farmTest = params.has("farm") || document.body.hasAttribute("data-farm");
+const trial = farmTest ? null : params.get("trial") === "A" ? "A" : "B";
+const face =
+  !farmTest &&
+  (document.body.hasAttribute("data-face") || params.has("arrival"));
+const arrival =
+  face && (params.get("arrival") === "A" || params.get("arrival") === "B")
+    ? params.get("arrival")
+    : null;
+const newRun = () => freshChapter(!!trial, face);
+if (trial) {
+  document.querySelector("#menu small")!.textContent = face
+    ? "VERSION 0.13.3 · THE FACE OF A KING" + (arrival ? " · " + arrival : "")
+    : "VERSION 0.12 · THE STRANGER · " + trial;
+  el("restart").textContent = arrival
+    ? "Play from the beach"
+    : "Restart on the beach";
+}
+let chapter = newRun(),
   task = episode(chapter),
   script: Line[] = [],
   index = 0;
@@ -248,7 +279,8 @@ const points: Record<Target, T.Vector3> = {
   goddess: shepherd.root.position,
   gifts: gifts.spot,
   stairs: new T.Vector3(4.9, top, -4.9),
-  farmer: villagers.farmer,
+  farmer: villagers.meeting,
+  well: new T.Vector3(wellSide.x, top, wellSide.z),
   pen: new T.Vector3(11.9, top, -6.38),
   house: new T.Vector3(3.44, top, -7.24),
   sea: ship.view,
@@ -256,7 +288,7 @@ const points: Record<Target, T.Vector3> = {
   grove: new T.Vector3(9, top, -1.34),
   rest: new T.Vector3(3.44, top, -7.24),
   hearth: new T.Vector3(6.15, top, -7.17),
-  shoreline: new T.Vector3(9.26, top, -4.42),
+  shoreline: strawHat,
   rope: gifts.spot,
   visitor: new T.Vector3(3.86, top, -5.44),
 };
@@ -342,8 +374,7 @@ function refresh() {
             : free()
               ? options(chapter)
               : [];
-  points.shoreline =
-    chapter.turn === 0 ? new T.Vector3(9.26, top, -4.42) : boat;
+  points.shoreline = listening(chapter) ? strawHat : boat;
   el("places").replaceChildren();
   el("routes").replaceChildren();
   for (const o of available) {
@@ -354,7 +385,9 @@ function refresh() {
       "label" in o
         ? o.label
         : {
+            shepherd: chapter.metAthena ? "Athena" : "Shepherd",
             farmer: "Eumaeus",
+            well: "Private word",
             grove: "Observe",
             pen: "Pen",
             hearth: "Fire",
@@ -369,7 +402,11 @@ function refresh() {
     row.dataset.id = o.id;
     const hint = document.createElement("span");
     const who = role(
-      "speaker" in o ? o.speaker : o.id === "farmer" ? "Eumaeus" : "",
+      "speaker" in o
+        ? o.speaker
+        : o.id === "farmer" || o.id === "well"
+          ? "Eumaeus"
+          : "",
     );
     hint.textContent =
       (who && !who.startsWith("You ·") ? who + " · " : "") + o.hint;
@@ -381,6 +418,19 @@ function refresh() {
     el("routes").append(row);
   }
   if (chapter.stage === "farm") {
+    if (!available.some((o) => o.id === "well")) {
+      const trail = document.createElement("button");
+      trail.dataset.id = "trail";
+      trail.innerHTML = chapter.foundWell
+        ? "Return to the well<span>Behind the olive trees · Free</span>"
+        : "Follow the stepping stones<span>See where they lead · Free</span>";
+      trail.onclick = () => {
+        panel.close();
+        stop();
+        path = route(pos, points.well);
+      };
+      el("routes").append(trail);
+    }
     const road = document.createElement("button");
     road.dataset.id = "road";
     road.innerHTML =
@@ -457,27 +507,57 @@ function select(o: Option) {
             : 14,
     title: o.name,
     target: o.id,
-    lines: [
-      [
-        "speaker" in o
-          ? o.speaker
-          : o.id === "farmer" || o.id === "hearth"
-            ? "Eumaeus"
-            : o.name,
-        o.prompt,
-      ],
-    ],
+    // Odysseus weighs these actions silently before the player commits.
+    lines: (
+      "speaker" in o
+        ? o.speaker === "Odysseus"
+        : ["grove", "rope", "pen", "rest"].includes(o.id)
+    )
+      ? [thought(o.prompt)]
+      : [
+          [
+            "speaker" in o
+              ? o.speaker
+              : o.id === "shepherd"
+                ? "Athena"
+                : o.id === "farmer" || o.id === "hearth" || o.id === "well"
+                  ? "Eumaeus"
+                  : o.name,
+            o.prompt,
+          ],
+        ],
     choices: [o.yes, o.no],
   };
+  if (o.id === "farmer") {
+    const yard = yardOpening(chapter);
+    if (yard) entries.set(task.lines[0], yard.entry);
+  }
   approach();
 }
 function farmMarkers() {
   el("places").hidden = !!script.length || !free();
   if (el("places").hidden) return;
   const occupied: { x: number; y: number }[] = [];
+  const nearby =
+    chapter.stage === "farm"
+      ? available
+          .filter(
+            (o) =>
+              dist(points[o.id], pos) < 3.68 &&
+              (o.id !== "well" || besideWell(pos)),
+          )
+          .sort((a, b) => dist(points[a.id], pos) - dist(points[b.id], pos))
+          .slice(0, 2)
+      : null;
   for (const { id } of available) {
     const b = badge[id]!,
       point = points[id].clone();
+    if (nearby && (!nearby.some((o) => o.id === id) || approaching)) {
+      b.hidden = true;
+      continue;
+    }
+    // Put the label over the well rather than over Odysseus on the path.
+    if (id === "well") point.set(13.95, top + 1.62, 1.61);
     point.y += [
       "signal",
       "appeal",
@@ -500,6 +580,7 @@ function farmMarkers() {
       "singer",
       "jars",
       "farmer",
+      "shepherd",
       "shoreline",
       "loom",
       "baker",
@@ -535,21 +616,24 @@ function farmMarkers() {
     }
   }
 }
-const slot = "ithaca-010";
+// Pages shares one origin across every build, so a preview at /h/<branch>/
+// gets its own save namespace and cannot touch the main game's progress.
+const buildNamespace = /\/h\/([^/]+)\//.exec(location.pathname)?.[1];
+const baseSlot = face
+  ? "ithaca-ink-0133-" + (arrival ?? "shore")
+  : trial
+    ? "ithaca-stranger-012-" + trial
+    : "ithaca-living-farm-011";
+const slot = buildNamespace ? baseSlot + "@" + buildNamespace : baseSlot;
+
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,
   save: Chapter | undefined,
   completed = new Set<string>();
 try {
-  const data = JSON.parse(
-    localStorage.getItem(slot) ||
-      localStorage.getItem("ithaca-09") ||
-      localStorage.getItem("ithaca-08") ||
-      localStorage.getItem("ithaca-07") ||
-      localStorage.getItem("ithaca-06") ||
-      localStorage.getItem("ithaca-05") ||
-      "{}",
-  );
+  const experiment = localStorage.getItem(slot);
+
+  const data = JSON.parse(experiment || "{}");
   if (
     data.chapter &&
     Array.isArray(data.chapter.log) &&
@@ -568,6 +652,7 @@ function checkpoint() {
     previous[chapter.result] = structuredClone(chapter);
   }
   save = structuredClone(chapter);
+  save.savedAtWell = chapter.stage === "farm" && besideWell(pos);
   if (!chapter.village) farmSave = save;
   try {
     localStorage.setItem(
@@ -647,7 +732,11 @@ function restore(c: Chapter) {
     else pos.set(17, top, -5.16);
   } else
     pos.copy(
-      chapter.stage === "shore" ? start : new T.Vector3(5.16, top, -4.87),
+      chapter.stage === "shore"
+        ? start
+        : chapter.stage === "farm" && chapter.savedAtWell
+          ? points.well
+          : new T.Vector3(5.16, top, -4.87),
     );
   hero.root.rotation.y = 0.69;
   script = [];
@@ -659,7 +748,8 @@ function restore(c: Chapter) {
   updateUI();
   paint();
   panel.close();
-  if (chapter.palace && task.automatic) speak(task.lines, target());
+  if ((chapter.palace || chapter.stage === "rescue") && task.automatic)
+    speak(task.lines, target());
 }
 function palaceEntry(source?: Chapter) {
   const c = source?.village?.arrival ? structuredClone(source) : freshChapter();
@@ -774,7 +864,15 @@ el("depart").onclick = () => startVillage(chapter);
 el("skip").onclick = () =>
   startVillage(chapter.result ? chapter : save?.result ? save : undefined);
 function replay() {
-  const c = freshChapter();
+  if (face) {
+    // During the short welcome, reload should restart it, not the previous visit.
+    clearActiveSave();
+    const bare = arrival ? arrival === "B" : chapter.welcomeAs === "bare";
+    restore(welcomeStart(bare ? "bare" : "masked"));
+    return;
+  }
+  const c = newRun();
+  if (trial) c.guise = "masked";
   c.stage = "farm";
   c.called = chapter.called;
   restore(c);
@@ -794,6 +892,8 @@ function detour() {
   if (!active() || selected) return;
   if (chapter.stage === "shore" || chapter.stage === "gifts")
     return { text: "Climb now · Leave the gifts", point: points.stairs };
+  if (trial && chapter.stage === "disguise")
+    return { text: "Climb as I am", point: points.stairs };
   if (chapter.village && !chapter.village.response)
     return { text: "Walk past the goatherd", point: { x: 25.5, z: -5 } };
   if (["message", "visit", "cloak"].includes(chapter.stage))
@@ -839,12 +939,24 @@ const near = (p: T.Vector3) =>
 // Stand to one side during the close-ups so both faces stay in shot.
 const seatSide = new T.Vector3(30.25, top, -85.03);
 const basinSide = new T.Vector3(37.04, top, -80.68);
+const guestAtFire = new T.Vector3(5.41, top, -5.97);
+// Keep the hut marker at the door, but stage both sides of the conversation
+// at the fire. Rest, its feedback and the cloak exchange share these marks.
+const byFire = () =>
+  task.target === "rest" ||
+  (task.target === "house" && chapter.stage === "cloak") ||
+  (face && task.target === "hearth");
+const withinReach = () => near(target()) || (byFire() && near(guestAtFire));
 const standingSpot = () =>
-  task.target === "queen"
-    ? seatSide
-    : task.target === "basin"
-      ? basinSide
-      : undefined;
+  byFire()
+    ? guestAtFire
+    : task.target === "well"
+      ? points.well
+      : task.target === "queen"
+        ? seatSide
+        : task.target === "basin"
+          ? basinSide
+          : undefined;
 function inPosition() {
   const spot = standingSpot();
   return !spot || dist(pos, spot) < 0.23;
@@ -853,7 +965,10 @@ const ready = () =>
   !finished() &&
   (!free() || !!selected) &&
   (!approaching || inPosition()) &&
-  near(target()) &&
+  withinReach() &&
+  (!byFire() || dist(villagers.farmer, villagers.hostAtFire) < 0.18) &&
+  (task.target !== "well" || dist(villagers.farmer, wellGuest) < 0.14) &&
+  (task.target !== "farmer" || dist(villagers.farmer, target()) < 0.2) &&
   (chapter.stage !== "dogs" || pos.y === top);
 function stop() {
   held.clear();
@@ -865,9 +980,21 @@ const choice = () =>
   active() && task.choices && index === script.length - 1
     ? task.choices
     : undefined;
-const waiting = () => active() && t - began < (task.delay ?? 0);
+let reflection: Animation | undefined;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const waiting = () =>
+  reflection?.playState === "running" ||
+  (active() && t - began < (task.delay ?? 0));
 function paint() {
-  el("speech").hidden = !script.length;
+  reflection?.cancel();
+  reflection = undefined;
+  const speech = el("speech");
+  speech.hidden = !script.length;
+  const inner = script[index]?.[2] === "thought";
+  speech.classList.toggle("thought", inner);
+  const guidance = script[index]?.[3];
+  el("guidance").hidden = !guidance;
+  el("guidance").textContent = guidance ?? "";
   const other = detour();
   el("leave").hidden = !other && !(free() && selected?.second && active());
   el("leave").textContent = other?.text || "Keep exploring";
@@ -885,22 +1012,40 @@ function paint() {
     el("stranger").textContent = answers[1];
   }
   const [speaker, line] = script[index];
-  el("speaker").textContent =
-    speaker +
-    (free() && selected && active()
-      ? " · " +
-        ("cost" in selected
-          ? selected.cost
-          : selected.id === "rest"
-            ? "Ends day"
-            : selected.id === "rope" || (selected.id === "pen" && chapter.rope)
-              ? "Free"
-              : "1 action")
-      : "");
-  el("role").textContent = role(speaker);
-  el("line").textContent = line;
-  el("next").textContent =
-    index < script.length - 1
+  const cost =
+    free() && selected && active()
+      ? "cost" in selected
+        ? selected.cost
+        : selected.id === "rest"
+          ? "Ends day"
+          : selected.id === "shepherd" ||
+              selected.id === "rope" ||
+              (selected.id === "pen" && chapter.rope)
+            ? "Free"
+            : "1 action"
+      : "";
+  el("speaker").textContent = inner
+    ? "Odysseus’s thoughts"
+    : speaker + (cost ? " · " + cost : "");
+  el("role").textContent = inner ? cost : role(speaker);
+  // A quiet beat only at a handover, never on every action prompt.
+  if (
+    inner &&
+    index > 0 &&
+    script[index - 1][2] !== "thought" &&
+    !reducedMotion.matches
+  ) {
+    reflection = speech.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: 340,
+      duration: 180,
+      easing: "ease-out",
+      fill: "backwards",
+    });
+  }
+  el("line").textContent = wording(script[index]) ?? line;
+  el("next").textContent = guidance
+    ? "Explore ›"
+    : index < script.length - 1
       ? "Continue ›"
       : chapter.contest?.ending
         ? "Journal ›"
@@ -919,6 +1064,7 @@ function paint() {
 }
 function lock() {
   const busy = waiting();
+  el("leave").toggleAttribute("disabled", reflection?.playState === "running");
   for (const id of ["next", "name", "stranger"])
     el(id).toggleAttribute("disabled", busy);
 }
@@ -1082,11 +1228,14 @@ function progress(second?: boolean) {
     return;
   }
   if (main && selected && !("cost" in selected) && free()) {
+    const previousTurn = chapter.turn;
+    if (selected.id === "shepherd") chapter.metAthena = true;
     const feedback = resolve(chapter, selected.id, !!second);
+    if (selected.id === "shepherd" && feedback) gifts.flash(t, pos);
     advance(chapter);
     refresh();
     checkpoint();
-    if (chapter.stage === "cloak") lighting(true);
+    if (chapter.turn !== previousTurn) lighting(chapter.stage === "cloak");
     if (feedback) {
       speak([[watch(chapter), feedback]], old!);
       return;
@@ -1107,7 +1256,11 @@ function progress(second?: boolean) {
     const stage = chapter.stage;
     if (stage === "smile") gifts.flash(t, points.goddess);
     if (stage === "disguise") gifts.flash(t, points.gifts);
-    if (stage === "beggar" || stage === "reveal" || stage === "return")
+    if (
+      stage === "beggar" ||
+      (stage === "reveal" && chapter.guise !== "bare") ||
+      stage === "return"
+    )
       gifts.flash(t, pos);
     if (stage === "cloak" || stage === "return") lighting(true);
     if (stage === "welcome") lighting(false);
@@ -1118,6 +1271,12 @@ function progress(second?: boolean) {
   }
   paint();
 }
+const dialogueTarget = () =>
+  byFire()
+    ? villagers.hostAtFire
+    : task.target === "well"
+      ? villagers.farmer
+      : target();
 function interact() {
   if (panel.open) return;
   if (script.length) {
@@ -1135,11 +1294,11 @@ function interact() {
       approach();
       return;
     }
-    speak(task.lines, target());
+    speak(task.lines, dialogueTarget());
     return;
   }
   const item = scenery.find(([p]) => near(p));
-  if (item) speak([["Odysseus", item[2]]], item[0]);
+  if (item) speak([thought(item[2])], item[0]);
 }
 function approach() {
   if (script.length || panel.open) return;
@@ -1165,11 +1324,13 @@ el("next").onclick = el("action").onclick = interact;
 el("marker").onclick = approach;
 el("goal").onclick = () => (free() ? chooseRoute() : approach());
 const disguised = () =>
-  chapter.stage === "beggar" ||
-  task.book === 14 ||
-  task.book === 15 ||
-  (task.book === 16 && !["reveal", "embrace"].includes(chapter.stage)) ||
-  chapter.stage === "end";
+  chapter.guise === "bare"
+    ? chapter.stage === "return" || chapter.stage === "end"
+    : chapter.stage === "beggar" ||
+      task.book === 14 ||
+      task.book === 15 ||
+      (task.book === 16 && !["reveal", "embrace"].includes(chapter.stage)) ||
+      chapter.stage === "end";
 function journal() {
   el("episode").textContent = chapter.result
     ? endings[chapter.result][0]
@@ -1461,18 +1622,53 @@ function menu(notes: boolean) {
       ? "Take the road to town"
       : "Start at village · Secret reunion";
   el("skip").hidden = !chapter.result && chapter.stage !== "shore";
-  el("replay").textContent =
-    chapter.stage === "shore" ? "Start at the farm" : "Replay from the farm";
+  el("replay").textContent = face
+    ? "Replay the welcome"
+    : chapter.stage === "shore"
+      ? "Start at the farm"
+      : "Replay from the farm";
   el("menu").hidden = notes;
   el("notes").hidden = !notes;
   if (notes) journal();
   panel.showModal();
   panel.scrollTop = 0;
 }
+const desk = el("desk");
+el("openDesk").hidden = !face;
+el("openDesk").onclick = () => {
+  el("menu").hidden = true;
+  desk.hidden = false;
+  panel.scrollTop = 0;
+  storyDesk(desk, chapter, script[index], () => {
+    if (script.length)
+      el("line").textContent = wording(script[index]) ?? script[index][1];
+  });
+};
+panel.addEventListener("close", () => {
+  desk.hidden = true;
+  desk.replaceChildren();
+});
 el("journal").onclick = () => menu(true);
 el("pause").onclick = () => menu(false);
 el("close").onclick = el("resume").onclick = () => panel.close();
-el("restart").onclick = () => restore(freshChapter());
+function clearActiveSave() {
+  // Keep completed journeys available for comparison.
+  save = farmSave = undefined;
+  try {
+    localStorage.setItem(
+      slot,
+      JSON.stringify({ completed: [...completed], journeys: previous }),
+    );
+  } catch {}
+}
+el("restart").onclick = () => {
+  if (arrival) {
+    location.assign("?v=0.13.3&arrival=shore");
+    return;
+  }
+  if (trial) clearActiveSave();
+  restore(newRun());
+};
 el("sky").onclick = () => lighting(!night);
 el("audio").onclick = () =>
   el("audio").setAttribute("aria-pressed", String(toggle()));
@@ -1483,6 +1679,7 @@ addEventListener("keydown", (e) => {
     progress(key === "2");
     return;
   }
+  if (panel.open && !desk.hidden) return;
   if (key == "escape") {
     e.preventDefault();
     menu(false);
@@ -1554,6 +1751,7 @@ const camera = followCamera(
           e,
           points[o.id],
           o.id === "farmer" ||
+            o.id === "shepherd" ||
             o.id === "shoreline" ||
             "court" in o ||
             "night" in o ||
@@ -1638,12 +1836,13 @@ function walk(dt: number) {
     if (!pass(pos, next)) continue;
     if (task.book === 13 && height(next.x, next.z) > 0.2) {
       climbAhead(chapter);
-      gifts.flash(t, pos);
+      if (!trial) gifts.flash(t, pos);
       refresh();
-      notify(
-        "Athena lends you a disguise. Your gold still lies on the beach.",
-        5,
-      );
+      if (!trial)
+        notify(
+          "Athena lends you a disguise. Your gold still lies on the beach.",
+          5,
+        );
     }
     if (!chapter.village && next.x > 17.94) {
       takeRoad(chapter);
@@ -1655,7 +1854,9 @@ function walk(dt: number) {
       checkpoint();
       notify(
         chapter.earlyRoad
-          ? "You left before the reunion. The weaver may help you reach your son."
+          ? chapter.guise === "bare"
+            ? "Athena masks you for town. You missed your son. The weaver may help."
+            : "You left before the reunion. The weaver may help you reach your son."
           : "The road to town. Stop at the fountain or walk past.",
         5,
       );
@@ -1695,6 +1896,10 @@ function walk(dt: number) {
     pos.x = next.x;
     pos.z = next.z;
     pos.y = height(pos.x, pos.z);
+    if (chapter.stage === "farm" && besideWell(pos) && discoverWell(chapter)) {
+      checkpoint();
+      if (!selected) refresh();
+    }
     if (chapter.morning && crossLane(chapter.morning, pos.x, pos.z)) {
       refresh();
       checkpoint();
@@ -1716,7 +1921,17 @@ function notify(text: string, duration = 4) {
 }
 function routeHint() {
   if (approaching || script.length) return "";
-  if (!chapter.village && chapter.stage !== "end" && pos.x > 14)
+  if (chapter.stage === "farm" && besideWell(pos)) {
+    if (chapter.privateClaim && chapter.claim === "known")
+      return "Bread for two. Eumaeus has kept your secret.";
+    if (!chapter.tale && chapter.claim === "none")
+      return "Behind the wall, the voices in the yard fade.";
+  }
+  if (
+    !chapter.village &&
+    chapter.stage !== "end" &&
+    (pos.x > 16 || (pos.x > 14 && pos.z < -2.9))
+  )
     return "Town ahead · Leave now and miss the reunion";
   if (task.book === 13 && step(pos.x, pos.z))
     return "Climb now and leave your gifts behind";
@@ -1743,7 +1958,9 @@ function updateUI() {
   el("resumeSave").hidden =
     chapter.stage !== "shore" || !save || !!script.length || approaching;
   const title = approaching
-    ? "Walking…"
+    ? (selected?.id === "well" || byFire()) && !path.length
+      ? "Eumaeus is coming…"
+      : "Walking…"
     : chapter.contest
       ? phase21(chapter.contest) + (free() ? " · Options" : "")
       : chapter.morning && free()
@@ -1809,9 +2026,11 @@ function updateUI() {
                       ? "Market Square"
                       : "Palace Road"
                 : pos.y === top
-                  ? pos.x > 6.4 && pos.z > -3
-                    ? "Olive Grove"
-                    : "Eumaeus’s Farm"
+                  ? besideWell(pos)
+                    ? "Olive Well"
+                    : pos.x > 6.4 && pos.z > -3
+                      ? "Olive Grove"
+                      : "Eumaeus’s Farm"
                   : pos.y > 0
                     ? "Coastal Steps"
                     : "Phorcys Bay";
@@ -1820,7 +2039,9 @@ function updateUI() {
 }
 function render(now: number) {
   requestAnimationFrame(render);
-  const dt = Math.min((now - last) / 1000, 0.15);
+  // On a cold launch the first frame can predate scene creation. Never
+  // integrate a negative step into actors already at their destination.
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.15));
   last = now;
   frame(now, panel.open);
   if (panel.open) return;
@@ -1834,14 +2055,28 @@ function render(now: number) {
       !script.length &&
       ((approaching && ready()) || (chapter.stage === "dogs" && pos.y === top))
     )
-      speak(task.lines, target());
-    else if (!path.length && approaching) {
+      speak(task.lines, dialogueTarget());
+    else if (
+      !path.length &&
+      approaching &&
+      !(
+        withinReach() &&
+        inPosition() &&
+        (task.target === "well" || task.target === "farmer" || byFire())
+      )
+    ) {
       approaching = false;
       if (selected) refresh();
     }
   }
   const stage = chapter.stage,
-    speaker = script[index]?.[0];
+    speaker = script[index]?.[2] === "thought" ? undefined : script[index]?.[0];
+  const recognising =
+    !!chapter.welcomeAs &&
+    chapter.claim === "known" &&
+    focus === villagers.farmer &&
+    !active() &&
+    !!script.length;
   villagers.update(
     t,
     dt,
@@ -1850,9 +2085,20 @@ function render(now: number) {
     speaker,
     selected?.id === "farmer" && (approaching || !!script.length),
     chapter,
-    selected && !("cost" in selected) ? selected.id : undefined,
+    face && focus === villagers.hostAtFire
+      ? "hearth"
+      : selected && !("cost" in selected)
+        ? selected.id
+        : undefined,
+    !face && trial === "B",
+    stage === "rescue" && face ? index - (chapter.suppliedArrival ? 0 : 1) : -1,
+    recognising,
   );
-  shepherd.root.visible = stage === "shore";
+  const returning = stage === "farm" && chapter.guise === "bare";
+  const atShore =
+    returning &&
+    (chapter.metAthena || (selected?.id === "shepherd" && !!script.length));
+  shepherd.root.visible = stage === "shore" || (returning && !atShore);
   shepherd.root.rotation.y = Math.atan2(
     pos.x - points.shepherd.x,
     pos.z - points.shepherd.z,
@@ -1860,15 +2106,15 @@ function render(now: number) {
   shepherd.pose(t, 0, dt, speaker === "Shepherd");
   if (stage === "rescue" || stage === "return" || stage === "welcome")
     hero.root.rotation.y = Math.atan2(target().x - pos.x, target().z - pos.z);
-  if (task.book === 13 || stage === "visit")
+  if (task.book === 13 || stage === "visit" || atShore)
     guide.root.position.copy(
-      task.book === 13 ? points.goddess : points.visitor,
+      task.book === 13 || atShore ? points.goddess : points.visitor,
     );
   guide.update(
     t,
     pos,
     speaker === "Athena",
-    stage === "shore" || (task.book !== 13 && stage !== "visit"),
+    stage === "shore" || (task.book !== 13 && stage !== "visit" && !atShore),
   );
   ship.update(t, stage === "voyage" ? t - began : -1);
   gifts.update(
@@ -1878,7 +2124,7 @@ function render(now: number) {
       stage === "shore" ||
       stage === "smile" ||
       stage === "gifts" ||
-      (chapter.rushed && !chapter.rope)
+      (chapter.rushed && !chapter.giftsHidden && !chapter.rope)
     ),
   );
   prints.update(t, moved, hero);
@@ -1892,8 +2138,8 @@ function render(now: number) {
     dt,
     speaker === "Odysseus",
     false,
-    false,
-    stage === "embrace",
+    stage === "rescue" && !chapter.called && !face,
+    stage === "embrace" || recognising,
   );
   beggar.pose(
     t,
@@ -1901,8 +2147,9 @@ function render(now: number) {
     dt,
     speaker === "Odysseus",
     false,
-    (stage === "rescue" && !chapter.called) ||
+    (stage === "rescue" && !chapter.called && !face) ||
       (chapter.audience?.stage === "bath" && active()),
+    recognising,
   );
   for (const dog of dogs)
     dog.update(t, dt, stage, stage === "dogs" && active(), pos, villagers.son);
@@ -1953,7 +2200,7 @@ function render(now: number) {
           : chapter.village
             ? chapter.village.used * 0.12
             : free()
-              ? chapter.turn * 0.28
+              ? [0, 0.3, 0.69][chapter.turn]
               : 0,
   );
   for (const move of animals) move(t);
@@ -1964,11 +2211,36 @@ function render(now: number) {
     cursor.position.set(x, height(x, z) + 0.06, z);
     cursor.scale.setScalar(1 + 0.15 * sin(t * 5));
   }
-  camera.update(pos, dt, focus, focus === ship.view, focus === points.argos);
+  camera.update(
+    pos,
+    dt,
+    focus,
+    focus === ship.view,
+    focus === points.argos,
+    chapter.stage === "farm" && listening(chapter) && selected?.id === "farmer"
+      ? villagers.hand
+      : undefined,
+    chapter.stage === "farm" && pos.y === top,
+    (face || chapter.guise === "bare") && !chapter.turn,
+  );
   cam.updateMatrixWorld();
   marker();
   distanceToSea(pos.x);
   updateUI();
-  draw(!!chapter.palace);
+  draw(!!chapter.palace, chapter.stage === "farm");
 }
 requestAnimationFrame(render);
+
+// A shareable farm playtest. Reload resumes this experiment only.
+if (farmTest || arrival) {
+  if (save) restore(save);
+  else replay();
+}
+
+if (face && params.get("desk") === "1") {
+  // Draw the island once before pausing behind the producer's overlay.
+  requestAnimationFrame(() => {
+    menu(false);
+    el("openDesk").click();
+  });
+}

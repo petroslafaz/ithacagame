@@ -6,6 +6,14 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## One baseline on main
+
+**18 December · v0.13.3 on `main`** · Petros decided that v0.13.3 (`503c37d`, the beach, stairs and farm) is the visual and game baseline, and that The Awakening (v0.14) is shelved. `main` now carries that game together with the process documents, CI and CLAUDE.md, so new work starts from the game we prefer. The Pages builds, including `/awakening/`, stay where they are.
+
+**Changed with it.** Each preview under `/h/<branch>/` keeps its progress in its own save slot, because every build on Pages shares one browser origin. The main game page is published only after all test suites pass. Branch previews still publish right after the build. The old v0.10 farm-clock test no longer matches the farm, so CI now runs the living farm, The Stranger, The Face of a King and Story desk checks instead. The game design lenses from PR 3 are on `main`, in the principles and working method.
+
+**Still open.** The Ink story and the 3D game are kept in step by hand. A check that compares key decisions across both, starting with "leave the gifts", comes next. The gifts experiment is rebuilt on this baseline after that.
+
 ## The whole story in one Ink file
 
 **16 December · I15 · v0.13.4** · [Play the story](https://petroslafaz.github.io/ithacagame/story/?v=0.13.4) · [Ithaca.ink](https://petroslafaz.github.io/ithacagame/story/Ithaca.ink) · [Compiled JSON](https://petroslafaz.github.io/ithacagame/story/Ithaca.json) · [Source and checks](https://github.com/petroslafaz/ithacagame/tree/experiment/ink-player/player)

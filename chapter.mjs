@@ -25,7 +25,12 @@ page.on("console", (m) => {
 page.setDefaultTimeout(30000);
 async function tap(id) {
   const link = await page.waitForSelector(id + ":not(:disabled)");
-  if (id.includes("#routes") || id === "#retry" || id === "#close")
+  if (
+    id.includes("#routes") ||
+    id === "#retry" ||
+    id === "#close" ||
+    id === "#replay"
+  )
     await link.scrollIntoViewIfNeeded();
   const b = await link.boundingBox();
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
