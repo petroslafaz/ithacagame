@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Story } from "inkjs";
-import compiled from "./narrative/eumaeus.json" with { type: "json" };
-import * as story from "./src/story.ts";
-import * as farm from "./src/farm.ts";
-import { entries } from "./src/eumaeus.ts";
+import compiled from "../../narrative/eumaeus.json" with { type: "json" };
+import * as story from "../../src/story.ts";
+import * as farm from "../../src/farm.ts";
+import { entries } from "../../src/eumaeus.ts";
 
 const ids = [
   ...readFileSync("narrative/eumaeus.ink", "utf8").matchAll(/# id:([\w-]+)/g),

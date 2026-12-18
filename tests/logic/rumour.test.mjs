@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Story } from "inkjs";
 import { Compiler } from "inkjs/full";
-import { nameSpoken, actionDone, roadTaken, townNote } from "./src/rumour.ts";
+import { nameSpoken, actionDone, roadTaken, townNote } from "../../src/rumour.ts";
 
 const words = ["quiet", "overheard", "stopped", "spread"];
 const farm = (word, turn, privateClaim = false) => ({

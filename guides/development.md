@@ -23,7 +23,6 @@ Run `npm test` in a second terminal while the preview is running on port 3000. F
 | `OFFLINE=1 npm test` | Single-file game with the browser offline | |
 | `npm run test:controls` | Encounter, lighting, orientation and pinch gestures | `GAME_URL` for a deployed build |
 | `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it as the `farm` suite |
-| `npm run test:chapter` | Legacy v0.10 farm clock. It no longer matches the farm and is not run in CI | Retire when the farm is reworked |
 | `npm run test:village` | Kitchen and main gate in landscape and portrait | `LEGACY=1` for a v0.5 rumour, following the flock and recognition |
 | `npm run test:palace` | Hall and service passage, replay and reload in both orientations | `LEGACY=1` for a v0.6 village save |
 | `npm run test:night` | Interview, reload, portrait replay and frame rate toggle | `LEGACY=1` for a v0.7 checkpoint |
@@ -40,7 +39,7 @@ The island is laid out by hand. The Three.js scene uses original meshes, seeded 
 
 GitHub Pages serves the root of `gh-pages`. A normal push to `main` updates the source and documentation without publishing the game.
 
-**Preserve the live experiments.** `publish.mjs` replaces only the folder it is given on `gh-pages`, so previews and earlier experiments stay. CI publishes main and previews; `npm run deploy` is the manual root deploy from a clean `main`.
+**Preserve the live experiments.** `scripts/publish.mjs` replaces only the folder it is given on `gh-pages`, so previews and earlier experiments stay. CI publishes main and previews; `npm run deploy` is the manual root deploy from a clean `main`.
 
 Verify the main game in a fresh browser with `GAME_URL=https://petroslafaz.github.io/odysseygame/ npm test`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
 
