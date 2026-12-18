@@ -10,7 +10,7 @@ import {
   r,
   clamp,
   type Point,
-} from "./art";
+} from "./world/art";
 const top = 2.55;
 
 export const dusk = { value: 0 };

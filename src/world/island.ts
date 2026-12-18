@@ -1,4 +1,4 @@
-import { dusk } from "./lighting";
+import { dusk } from "../lighting";
 import * as T from "three";
 import {
   land,

@@ -14,8 +14,8 @@ import {
   climbAhead,
   account,
   episode,
-} from "../../src/story.ts";
-import { options, resolve, discoverWell, impressions } from "../../src/farm.ts";
+} from "../../src/story/story.ts";
+import { options, resolve, discoverWell, impressions } from "../../src/story/farm.ts";
 
 const compiler = new Compiler(readFileSync("narrative/Ithaca.ink", "utf8"));
 const compiled = compiler.Compile();

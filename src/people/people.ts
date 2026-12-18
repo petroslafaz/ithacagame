@@ -1,4 +1,4 @@
-import type { Chapter } from "./story.ts";
+import type { Chapter } from "../story/story.ts";
 
 // Names are introduced by episode. Keep the shepherd's identity private.
 const cast: Record<string, [number, string]> = {

@@ -1,6 +1,6 @@
 import { dusk } from "./lighting";
 import * as T from "three";
-import { scene } from "./art";
+import { scene } from "./world/art";
 
 // The view translates and zooms without rotating. On software WebGL, cache the
 // static scenery once at this angle, retaining the live ocean and actor passes.

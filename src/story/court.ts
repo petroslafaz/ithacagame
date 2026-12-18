@@ -14,10 +14,10 @@ import {
   choose,
   PI,
   tau,
-} from "./art";
-import { pot } from "./scenery";
-import { top } from "./island";
-import { human } from "./actors";
+} from "../world/art";
+import { pot } from "../world/scenery";
+import { top } from "../world/island";
+import { human } from "../people/actors";
 import { guarded, stations, type Palace } from "./palace";
 
 const cream = "#ffe4ac",

@@ -1,5 +1,5 @@
 import { Story } from "inkjs";
-import script from "../narrative/eumaeus.json" with { type: "json" };
+import script from "../../narrative/eumaeus.json" with { type: "json" };
 import type { Line } from "./story.ts";
 
 type Visit = "masked" | "bare" | "late" | "guarded";

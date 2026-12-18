@@ -13,8 +13,8 @@ import {
   cos,
   PI,
   tau,
-} from "./art";
-import { top } from "./island";
+} from "../world/art";
+import { top } from "../world/island";
 
 export function human(
   role:
