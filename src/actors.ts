@@ -36,6 +36,7 @@ export function human(
     | "bard"
     | "guest"
     | "antinous",
+  dawn = false,
 ) {
   const player = role === "beggar",
     woman = role === "queen" || role === "nurse" || role === "maid",
@@ -240,10 +241,27 @@ export function human(
   ball(head, hair, 0, 0.03, -0.053, 0.446, 0.472, 0.427);
   ball(head, skin, 0, -0.015, 0.093, 0.381, 0.403, 0.358);
   if (!youth) ball(head, hair, 0, -0.242, 0.215, 0.379, 0.337, 0.302);
+  const eyes = group(head);
   for (let s of [-1, 1]) {
     ball(head, skin, s * 0.372, -0.006, 0.09, 0.086, 0.124, 0.079);
-    ball(head, "#211828", s * 0.157, 0.034, 0.41, 0.037, 0.065, 0.033);
-    ball(head, "#fff3c5", s * 0.16, 0.06, 0.436, 0.011);
+    ball(
+      dawn ? eyes : head,
+      "#211828",
+      s * 0.157,
+      0.034,
+      dawn ? 0.431 : 0.41,
+      dawn ? 0.05 : 0.037,
+      0.065,
+      0.033,
+    );
+    ball(
+      dawn ? eyes : head,
+      "#fff3c5",
+      s * 0.16,
+      0.06,
+      dawn ? 0.467 : 0.436,
+      0.011,
+    );
     ball(
       head,
       role !== "farmer" ? hair : "#817060",
@@ -346,7 +364,9 @@ export function human(
                           : role === "shepherd"
                             ? "#348777"
                             : role === "king"
-                              ? "#a41235"
+                              ? dawn
+                                ? "#383372"
+                                : "#a41235"
                               : "#b64621";
     cyl(
       head,
@@ -455,8 +475,28 @@ export function human(
     stick(dropped, "#efac53", [0, 0, 0.48], [0, 0, 0.59], 0.058);
   }
   if (player) bake(dropped, undefined, false);
+  if (dawn) {
+    head.remove(eyes);
+    bake(eyes, undefined, false);
+    for (let i = 0; i < 18; i++) {
+      const a = (i * tau) / 18;
+      ball(
+        head,
+        i % 3 ? "#362332" : "#4b2b2b",
+        sin(a) * 0.325,
+        0.381,
+        cos(a) * 0.32,
+        0.134,
+        0.125,
+        0.121,
+      );
+    }
+    ball(head, hair, 0, 0.425, -0.25, 0.286, 0.235, 0.284);
+    cyl(head, "#ffbd48", 0, 0.248, 0, 0.483, 0.492, 0.078, 18);
+  }
   bake(body, undefined, false);
   bake(head, undefined, false);
+  if (dawn) head.add(eyes);
   const shadow = shade(0, 0, 0, 0.68, 0.51, 0.55);
   let gait = 0,
     walk = 0,
@@ -524,7 +564,17 @@ export function human(
     shadow.position.copy(root.position);
     shadow.position.y += 0.025;
   }
-  return { root, pose, head, arm: arms[0], right: arms[1] };
+  return {
+    root,
+    pose,
+    head,
+    arm: arms[0],
+    right: arms[1],
+    eyes,
+    legs,
+    torso,
+    shadow,
+  };
 }
 export function pigs() {
   return [

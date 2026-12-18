@@ -1,3 +1,8 @@
+import {
+  arrival as fromShore,
+  islandSlot,
+  shoreSlot,
+} from "../awakening/entry";
 import { entries } from "./eumaeus";
 import { storyDesk, wording } from "./desk";
 import { role, dramatis } from "./people";
@@ -616,11 +621,14 @@ function farmMarkers() {
     }
   }
 }
-const slot = face
-  ? "ithaca-ink-0133-" + (arrival ?? "shore")
-  : trial
-    ? "ithaca-stranger-012-" + trial
-    : "ithaca-living-farm-011";
+const opening = document.body.hasAttribute("data-awakening");
+const slot = opening
+  ? islandSlot
+  : face
+    ? "ithaca-ink-0133-" + (arrival ?? "shore")
+    : trial
+      ? "ithaca-stranger-012-" + trial
+      : "ithaca-living-farm-011";
 
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,
@@ -651,6 +659,7 @@ function checkpoint() {
   save.savedAtWell = chapter.stage === "farm" && besideWell(pos);
   if (!chapter.village) farmSave = save;
   try {
+    if (opening) localStorage.setItem(shoreSlot, "resume");
     localStorage.setItem(
       slot,
       JSON.stringify({
@@ -1658,6 +1667,10 @@ function clearActiveSave() {
   } catch {}
 }
 el("restart").onclick = () => {
+  if (opening) {
+    location.assign("../");
+    return;
+  }
   if (arrival) {
     location.assign("?v=0.13.3&arrival=shore");
     return;
@@ -2228,7 +2241,22 @@ function render(now: number) {
 requestAnimationFrame(render);
 
 // A shareable farm playtest. Reload resumes this experiment only.
-if (farmTest || arrival) {
+if (opening) {
+  const stage = params.get("from");
+  if (stage === "resume" && save) restore(save);
+  else {
+    const route =
+      stage === "dogs" || stage === "disguise" || stage === "gifts"
+        ? stage
+        : "shore";
+    restore(fromShore(route));
+  }
+  if (stage !== "resume")
+    try {
+      localStorage.setItem(shoreSlot, "island:" + stage);
+    } catch {}
+  el("restart").textContent = "Back to the title";
+} else if (farmTest || arrival) {
   if (save) restore(save);
   else replay();
 }
