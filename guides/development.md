@@ -49,3 +49,7 @@ git diff --name-status FETCH_HEAD HEAD:docs
 For a release using `npm run deploy`, build and test the standalone page, commit it with the source and any experiment pages to preserve, then check the diff above. Proceed only from a clean `main` with all intended paths accounted for. The command rebuilds and pushes the source and any changed Pages tree together.
 
 Verify the main game in a fresh browser with `GAME_URL=https://petroslafaz.github.io/ithacagame/ npm test`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
+
+## Publishing
+
+GitHub Actions (`.github/workflows/ci.yml`) builds, runs the story and browser tests, then publishes. A push to `main` replaces only the root game page on `gh-pages`. A push to any other branch publishes a preview at `/h/<branch-name>/` (slashes become dashes) and prints the link in the run summary. Closing a pull request deletes that branch's preview. Other folders on `gh-pages`, such as `/awakening/`, are never touched. `npm run deploy` does the same root publish by hand from a clean `main`.
