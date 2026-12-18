@@ -96,6 +96,18 @@ jobs:
             village-controls) npm run test:village && npm run test:controls ;;
           esac
 
+  # One check that stands for every suite. Require this one name in the
+  # branch rule, so adding or renaming a suite never changes the rule.
+  tests-passed:
+    needs: test
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every suite passed
+        run: |
+          echo "Suites: ${{ needs.test.result }}"
+          [ "${{ needs.test.result }}" = "success" ]
+
   cleanup:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
