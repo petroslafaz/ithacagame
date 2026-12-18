@@ -28,7 +28,7 @@ Ink is for judging the story and its consequences. The 3D game decides how it fe
 | **Experiment** | One hypothesis with one question, in `design/experiments/NNN-name.md`. |
 | **Episode** | A self-contained stretch of play tied to books of the poem. |
 | **Build** | A version of the game published on its own Pages folder. Never overwrite an earlier build. |
-| **Pages folder** | A path under petroslafaz.github.io/ithacagame/ where a build or preview lives. |
+| **Pages folder** | A path under petroslafaz.github.io/odysseygame/ where a build or preview lives. |
 | **Preview** | A build published automatically from a branch, under `h/<branch>/`. |
 | **Scripted check** | A headless test run by a script. No model judgement. |
 | **Playtest** | Someone plays a build with no help. Petros's play decides keep, revise or discard. |

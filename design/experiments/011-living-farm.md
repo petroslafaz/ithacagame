@@ -2,7 +2,7 @@
 
 **I10 · Pilot complete, human question open · 15 December 2026**
 
-[Play v0.11](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Published revision](https://github.com/petroslafaz/ithacagame/commit/f3145b0) · [Original checks](../design-log.md#the-living-farm) · [Next proposal](012-the-stranger.md)
+[Play v0.11](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Published revision](https://github.com/petroslafaz/odysseygame/commit/f3145b0) · [Original checks](../design-log.md#the-living-farm) · [Next proposal](012-the-stranger.md)
 
 ## Can I tell who will hear me?
 

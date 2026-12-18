@@ -1,6 +1,6 @@
 # Ithaca · Design log
 
-**16 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
+**16 December 2026** · [Play v0.10](https://petroslafaz.github.io/odysseygame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 
 **Current question** — Can a player explain what they gain by staying anonymous and what they gain by being recognised?
 
@@ -20,7 +20,7 @@
 
 ## The whole story in one Ink file
 
-**16 December · I15 · v0.13.4** · [Play the story](https://petroslafaz.github.io/ithacagame/story/?v=0.13.4) · [Ithaca.ink](https://petroslafaz.github.io/ithacagame/story/Ithaca.ink) · [Compiled JSON](https://petroslafaz.github.io/ithacagame/story/Ithaca.json) · [Source and checks](https://github.com/petroslafaz/ithacagame/tree/experiment/ink-player/player)
+**16 December · I15 · v0.13.4** · [Play the story](https://petroslafaz.github.io/odysseygame/story/?v=0.13.4) · [Ithaca.ink](https://petroslafaz.github.io/odysseygame/story/Ithaca.ink) · [Compiled JSON](https://petroslafaz.github.io/odysseygame/story/Ithaca.json) · [Source and checks](https://github.com/petroslafaz/odysseygame/tree/experiment/ink-player/player)
 
 Petros wants to test the story independently in an Ink player. Can you follow the consequences of an early decision without walking through the island again? Start at Phorcys Bay for the full run, or use **Chapters** to compare Eumaeus’s two welcomes. The phone reader saves locally and **Undo** takes back one choice.
 
@@ -30,7 +30,7 @@ Petros wants to test the story independently in an Ink player. Can you follow th
 
 ## Story desk on a phone
 
-**16 December · I15 · v0.13.3** · [Open Story desk](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=A&desk=1) · [Arrival A](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=B) · [Beach](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=shore) · [Screens and test record](experiments/013-ink.md)
+**16 December · I15 · v0.13.3** · [Open Story desk](https://petroslafaz.github.io/odysseygame/ink/?v=0.13.3&arrival=A&desk=1) · [Arrival A](https://petroslafaz.github.io/odysseygame/ink/?v=0.13.3&arrival=A) · [Arrival B](https://petroslafaz.github.io/odysseygame/ink/?v=0.13.3&arrival=B) · [Beach](https://petroslafaz.github.io/odysseygame/ink/?v=0.13.3&arrival=shore) · [Screens and test record](experiments/013-ink.md)
 
 Petros reviews mainly on a phone. **Pause → Story desk** shows why Eumaeus’s words change, previews the consequences of naming yourself and lets you try a local rewrite. In **First choice**, switch between **No disguise** and **Disguise later** with **Reveal my name** selected.
 
@@ -38,7 +38,7 @@ Ink now supplies the welcome and first yard conversation. In 24 scripted compari
 
 ## Two places by the fire
 
-**16 December · v0.13.2 fix** · [Arrival A](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.2&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/reflection/?v=0.13.2&arrival=B) · [Source](https://github.com/petroslafaz/ithacagame/tree/experiment/fireside)
+**16 December · v0.13.2 fix** · [Arrival A](https://petroslafaz.github.io/odysseygame/reflection/?v=0.13.2&arrival=A) · [Arrival B](https://petroslafaz.github.io/odysseygame/reflection/?v=0.13.2&arrival=B) · [Source](https://github.com/petroslafaz/odysseygame/tree/experiment/fireside)
 
 **Producer report.** Petros saw Eumaeus walk into Odysseus as night fell. Odysseus stopped within reach of the hut. Eumaeus then headed for a fixed spot inside that same area.
 
@@ -55,7 +55,7 @@ Ink now supplies the welcome and first yard conversation. In 24 scripted compari
 
 ## Whose thought is it?
 
-**16 December · I14 · v0.13.1 preview** · [At the table](https://petroslafaz.github.io/ithacagame/reflection/0.13.1/?v=0.13.1&arrival=A) · [Other arrival](https://petroslafaz.github.io/ithacagame/reflection/0.13.1/?v=0.13.1&arrival=B) · [From the beach](https://petroslafaz.github.io/ithacagame/reflection/0.13.1/?v=0.13.1&arrival=shore) · [Previous version](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Source](https://github.com/petroslafaz/ithacagame/tree/experiment/reflection)
+**16 December · I14 · v0.13.1 preview** · [At the table](https://petroslafaz.github.io/odysseygame/reflection/0.13.1/?v=0.13.1&arrival=A) · [Other arrival](https://petroslafaz.github.io/odysseygame/reflection/0.13.1/?v=0.13.1&arrival=B) · [From the beach](https://petroslafaz.github.io/odysseygame/reflection/0.13.1/?v=0.13.1&arrival=shore) · [Previous version](https://petroslafaz.github.io/odysseygame/face/?v=0.13&arrival=A) · [Source](https://github.com/petroslafaz/odysseygame/tree/experiment/reflection)
 
 **Producer feedback.** Petros heard “Your son Telemachus” as Eumaeus continuing to speak. That could give away the disguise in the player's mind.
 
@@ -74,7 +74,7 @@ Ink now supplies the welcome and first yard conversation. In 24 scripted compari
 
 ## The Face of a King is playable
 
-**15 December · I11 · [Arrival A](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=A) · [Arrival B](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=B) · [Start on the beach](https://petroslafaz.github.io/ithacagame/face/?v=0.13&arrival=shore) · [Test record](experiments/013-the-face-of-a-king.md)**
+**15 December · I11 · [Arrival A](https://petroslafaz.github.io/odysseygame/face/?v=0.13&arrival=A) · [Arrival B](https://petroslafaz.github.io/odysseygame/face/?v=0.13&arrival=B) · [Start on the beach](https://petroslafaz.github.io/odysseygame/face/?v=0.13&arrival=shore) · [Test record](experiments/013-the-face-of-a-king.md)**
 
 Both visitors get bread. The same welcome can now lead to news of Penelope or a chance to prove your identity in private. A later disguise preserves the memory of that meeting. The earlier experiment remains playable.
 
@@ -94,7 +94,7 @@ After the interrupted v0.12 visits, we could recover the routes but could not ve
 
 ## The Stranger is playable
 
-**15 December · I11 · [Play A](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=A) · [Play B](https://petroslafaz.github.io/ithacagame/stranger/?v=0.12&trial=B) · [Test record](experiments/012-the-stranger.md)**
+**15 December · I11 · [Play A](https://petroslafaz.github.io/odysseygame/stranger/?v=0.12&trial=A) · [Play B](https://petroslafaz.github.io/odysseygame/stranger/?v=0.12&trial=B) · [Test record](experiments/012-the-stranger.md)**
 
 Climb without asking the shepherd and you arrive as yourself. Disguise affects who can overhear you. Eumaeus offers bread either way. A return to the shore is free and cannot undo a disclosure. Only B adds a second look from the farmhand. Both shift the portrait camera slightly to keep the listener in frame at the top step.
 
@@ -168,7 +168,7 @@ A player who understands the danger and deliberately keeps walking has made a me
 
 ## The Living Farm
 
-**14 December · I10 · [Published playtest](https://github.com/petroslafaz/ithacagame/commit/f3145b0)**
+**14 December · I10 · [Published playtest](https://github.com/petroslafaz/odysseygame/commit/f3145b0)**
 The regular game remains v0.10. The farm has a separate save.
 
 **Question** — Can the same words land differently because of where you stand?

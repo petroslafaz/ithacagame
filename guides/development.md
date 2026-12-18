@@ -49,7 +49,7 @@ git diff --name-status FETCH_HEAD HEAD:docs
 
 For a release using `npm run deploy`, build and test the standalone page, commit it with the source and any experiment pages to preserve, then check the diff above. Proceed only from a clean `main` with all intended paths accounted for. The command rebuilds and pushes the source and any changed Pages tree together.
 
-Verify the main game in a fresh browser with `GAME_URL=https://petroslafaz.github.io/ithacagame/ npm test`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
+Verify the main game in a fresh browser with `GAME_URL=https://petroslafaz.github.io/odysseygame/ npm test`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
 
 ## Publishing
 
