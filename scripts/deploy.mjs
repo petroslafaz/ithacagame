@@ -4,4 +4,4 @@ import { execFileSync } from "node:child_process";
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
 if (git("branch", "--show-current") !== "main" || git("status", "--porcelain"))
   throw new Error("Commit everything on main before deploying.");
-execFileSync("node", ["publish.mjs", ".", "Publish Ithaca from " + git("rev-parse", "--short", "HEAD")], { stdio: "inherit" });
+execFileSync("node", ["scripts/publish.mjs", ".", "Publish Ithaca from " + git("rev-parse", "--short", "HEAD")], { stdio: "inherit" });

@@ -92,10 +92,10 @@ async function finish(expected) {
 }
 try {
   if (process.env.LEGACY) {
-    const { freshChapter } = await import("./src/story.ts");
-    const { newVillage, atSpring, act } = await import("./src/village.ts");
+    const { freshChapter } = await import("../../src/story.ts");
+    const { newVillage, atSpring, act } = await import("../../src/village.ts");
     const { palaceState, decideCourt, proceed } =
-      await import("./src/palace.ts");
+      await import("../../src/palace.ts");
     const village = newVillage("secret");
     atSpring(village, false);
     act(village, "gate");
@@ -105,7 +105,7 @@ try {
     proceed(palace);
     proceed(palace, false);
     const { audienceState, decide19, advance19 } =
-      await import("./src/audience.ts");
+      await import("../../src/audience.ts");
     const audience = audienceState(palace);
     decide19(audience, "queen", false);
     advance19(audience, true);

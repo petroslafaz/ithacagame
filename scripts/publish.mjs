@@ -1,5 +1,5 @@
 // Publishes site/index.html to one folder of the gh-pages branch and leaves
-// every other folder alone. Usage: node publish.mjs <folder|.> [message]
+// every other folder alone. Usage: node scripts/publish.mjs <folder|.> [message]
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";

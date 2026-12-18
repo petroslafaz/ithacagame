@@ -42,7 +42,7 @@ jobs:
         run: |
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
           SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
-          node publish.mjs "h/$SLUG" "Preview $SLUG from ${GITHUB_SHA::7}"
+          node scripts/publish.mjs "h/$SLUG" "Preview $SLUG from ${GITHUB_SHA::7}"
           echo "Preview: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/h/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
 
   # The main game page only changes after every suite has passed.
@@ -64,7 +64,7 @@ jobs:
       - name: Publish the main game
         run: |
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
-          node publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
+          node scripts/publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
 
   test:
     if: github.event_name != 'pull_request'
@@ -119,4 +119,4 @@ jobs:
         run: |
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
           SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
-          node unpublish.mjs "h/$SLUG"
+          node scripts/unpublish.mjs "h/$SLUG"

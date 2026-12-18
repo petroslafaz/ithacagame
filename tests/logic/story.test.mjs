@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { account, advance, episode, freshChapter } from "./src/story.ts";
+import { account, advance, episode, freshChapter } from "../../src/story.ts";
 import {
   options,
   resolve,
@@ -10,7 +10,7 @@ import {
   besideWell,
   wellSide,
   impressions,
-} from "./src/farm.ts";
+} from "../../src/farm.ts";
 
 function enterFarm(called = false) {
   const c = freshChapter();
@@ -185,7 +185,7 @@ import {
   comparison,
   outcomes,
   watched,
-} from "./src/village.ts";
+} from "../../src/village.ts";
 function walkToTown(from, protest = false) {
   const town = newVillage(from);
   assert.equal(choices(town).length, 0);
@@ -258,7 +258,7 @@ import {
   account07,
   scene07,
   endings07,
-} from "./src/palace.ts";
+} from "../../src/palace.ts";
 const reached = new Set();
 function palace(from = "secret", entry = ["gate"]) {
   const town = walkToTown(from);
@@ -363,7 +363,7 @@ import {
   account19,
   outcomes19,
   watched19,
-} from "./src/audience.ts";
+} from "../../src/audience.ts";
 function interview19(
   source,
   preparations = [],
@@ -461,7 +461,7 @@ import {
   account20,
   results20,
   scene20,
-} from "./src/morning.ts";
+} from "../../src/morning.ts";
 const mornings = [
   atDawn,
   interview19(serving, [], true, true, false, true),
@@ -572,15 +572,15 @@ mornings.forEach(exploreDawn);
 assert.deepEqual([...dawnResults].sort(), Object.keys(results20).sort());
 console.log("All seven morning endings reached across", morningPaths, "paths");
 
-import { climbAhead, takeRoad } from "./src/story.ts";
-import { passSpring } from "./src/village.ts";
+import { climbAhead, takeRoad } from "../../src/story.ts";
+import { passSpring } from "../../src/village.ts";
 import {
   contestState,
   choices21,
   decide21,
   results21,
   account21,
-} from "./src/contest.ts";
+} from "../../src/contest.ts";
 const rushed = freshChapter();
 climbAhead(rushed);
 assert.equal(rushed.stage, "dogs");
@@ -755,7 +755,7 @@ for (const route of ["bare", "hidden", "masked"]) {
 }
 
 // v0.13 matched starts supply the approach, keeping the guest's first face.
-import { welcomeStart } from "./src/story.ts";
+import { welcomeStart } from "../../src/story.ts";
 const seated = (guise) => {
   const c = welcomeStart(guise);
   assert.equal(c.stage, "rescue");

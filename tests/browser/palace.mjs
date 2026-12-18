@@ -29,9 +29,8 @@ async function tap(id) {
     id.includes("#routes") ||
     id === "#depart" ||
     id === "#skip" ||
-    id === "#enterNight" ||
-    id === "#jumpNight" ||
-    id === "#fpsToggle" ||
+    id === "#enterPalace" ||
+    id === "#jumpPalace" ||
     id === "#close"
   )
     await link.scrollIntoViewIfNeeded();
@@ -43,11 +42,11 @@ async function check(name) {
   if (
     process.env.SHOTS ||
     (process.env.VIEWS &&
-      ["night", "queen", "scar", "portrait"].includes(name) &&
-      (name === "night" || page.viewportSize().width < 500))
+      ["yard", "hall"].includes(name) &&
+      page.viewportSize().width > 500)
   ) {
     await page.waitForTimeout(850);
-    await page.screenshot({ path: "/tmp/i8-" + name + ".jpg", quality: 92 });
+    await page.screenshot({ path: "/tmp/i7-" + name + ".jpg", quality: 92 });
   }
 }
 async function lines(n) {
@@ -61,47 +60,30 @@ async function goal(speaker) {
   await page.waitForSelector("#speech");
   assert.equal(await page.textContent("#speaker"), speaker);
 }
-async function select(id, second = false) {
-  console.log("Approaching", id);
+async function choose(id, alternative = false) {
+  console.log("Going to", id);
   await tap("#goal");
   await tap('#routes [data-id="' + id + '"]');
   await page.waitForSelector("#choices");
   await check(id);
-  await tap(second ? "#stranger" : "#name");
+  await tap(alternative ? "#stranger" : "#name");
+  if (id !== "chief" && id !== "passage") await lines(1);
 }
-async function interview(second = false) {
-  await select("queen", second);
-  await lines(1);
-  await page.waitForSelector("#choices");
-  await tap("#stranger");
-  await lines(1);
-  await goal("Eurycleia");
-  await lines(1);
-  await check("scar");
+async function farewell() {
+  await check("arrival");
+  await goal("The stable doors");
   await lines(2);
-  await page.waitForSelector("#choices");
-  await tap("#name");
-  await lines(1);
-  await goal("Penelope");
-  await lines(2);
-  await tap("#name");
-  await page.waitForSelector("#notes");
-  console.log("Ending", await page.textContent("#episode"));
+  await check("argos");
+  await lines(4);
+  await check("yard");
 }
 try {
   if (process.env.LEGACY) {
-    const { freshChapter } = await import("./src/story.ts");
-    const { newVillage, atSpring, act } = await import("./src/village.ts");
-    const { palaceState, decideCourt, proceed } =
-      await import("./src/palace.ts");
+    const { freshChapter } = await import("../../src/story.ts");
+    const { newVillage, atSpring, act } = await import("../../src/village.ts");
     const village = newVillage("secret");
     atSpring(village, false);
     act(village, "gate");
-    const palace = palaceState(village);
-    proceed(palace);
-    for (const id of ["door", "guests", "chief"]) decideCourt(palace, id);
-    proceed(palace);
-    proceed(palace, false);
     const chapter = {
       ...freshChapter(),
       stage: "end",
@@ -109,10 +91,9 @@ try {
       met: true,
       tale: true,
       village,
-      palace,
     };
     await page.addInitScript(
-      (data) => localStorage.setItem("ithaca-07", data),
+      (data) => localStorage.setItem("ithaca-06", data),
       JSON.stringify({ chapter }),
     );
   }
@@ -127,42 +108,43 @@ try {
     await page.goto("https://ithaca.test/");
   }
   await page.waitForSelector("canvas");
-  assert(await page.isHidden("#fps"));
-  await tap("#pause");
-  await tap("#fpsToggle");
-  assert.equal(await page.getAttribute("#fpsToggle", "aria-pressed"), "true");
   if (process.env.LEGACY) {
-    await tap("#resume");
     await tap("#resumeSave");
     await tap("#goal");
-    await tap("#enterNight");
-  } else await tap("#jumpNight");
-  await page.waitForFunction(() =>
-    /^[1-9]\d* FPS$/.test(document.querySelector("#fps").textContent),
-  );
-  await check("night");
-  await select("thread");
+    assert.equal(await page.textContent("#episode"), "A guest at the gate");
+    await tap("#enterPalace");
+  } else {
+    await tap("#pause");
+    await tap("#jumpPalace");
+  }
+  await farewell();
+  await choose("door");
+  await check("hall");
+  await choose("guests");
+  await choose("chief");
   await lines(1);
+  await check("insult");
+  await lines(3);
+  await goal("Eumaeus");
+  await lines(1);
+  await tap("#name");
+  await page.waitForSelector("#notes");
+  assert.equal(await page.textContent("#episode"), "An audience at dusk");
+  await check("dusk");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await tap("#enterPalace");
+  await farewell();
+  await choose("jug");
+  await choose("herald");
   await page.reload();
   await tap("#resumeSave");
-  await page.waitForFunction(() =>
-    /^[1-9]\d* FPS$/.test(document.querySelector("#fps").textContent),
-  );
-  assert(await page.isVisible("#fps"));
-  await select("maid");
-  await lines(1);
-  await interview();
-  assert.equal(await page.textContent("#episode"), "A promise at dawn");
-  assert.equal(await page.locator("#entries summary").count(), 7);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await tap("#enterNight");
-  await check("portrait");
-  await page.keyboard.press("f");
-  assert(await page.isHidden("#fps"));
-  await interview(true);
-  assert.equal(await page.textContent("#episode"), "A whisper on the stairs");
+  await choose("side");
+  await choose("passage");
+  await page.waitForSelector("#notes");
+  assert.equal(await page.textContent("#episode"), "A servant’s invitation");
+  assert.equal(await page.locator("#entries summary").count(), 6);
   assert.deepEqual(errors, []);
-  console.log("Passed both night routes and frame counter checks");
+  console.log("Passed both palace routes");
 } catch (err) {
   await check("failed");
   throw err;

@@ -18,7 +18,7 @@
 
 **Still open.** The unseen-gifts Ink and the gifts experiment are not on `main`, so the check does not cover them yet. The gifts experiment is rebuilt on this baseline next.
 
-**18 December · Ink drives the farmhand rumour (preview)** · The first place where Ink, not TypeScript, decides what happens in the farm world. When Odysseus speaks his name aloud, the world says whether the farmhand is in earshot and `narrative/rumour.ink` decides he has overheard. When the action ends, Ink moves the rumour on to town, and the watcher on the road walks toward the gate because `chapter.word` becomes "spread". The journal line "Word in town" is an Ink function. `src/rumour.ts` is the one place that copies state in and out. Hypothesis: Ink can own world-facing consequences while TypeScript keeps positions and movement. Checks: `rumour.test.mjs` compares all 64 combinations with the old TypeScript rules, `npm run test:agree` now also compares the journal line 58 times against `Ithaca.ink`, and the farm browser suites pass. No story text changed. Judged by: Petros plays the preview and says whether the farm feels the same.
+**18 December · Ink drives the farmhand rumour (preview)** · The first place where Ink, not TypeScript, decides what happens in the farm world. When Odysseus speaks his name aloud, the world says whether the farmhand is in earshot and `narrative/rumour.ink` decides he has overheard. When the action ends, Ink moves the rumour on to town, and the watcher on the road walks toward the gate because `chapter.word` becomes "spread". The journal line "Word in town" is an Ink function. `src/rumour.ts` is the one place that copies state in and out. Hypothesis: Ink can own world-facing consequences while TypeScript keeps positions and movement. Checks: `tests/logic/rumour.test.mjs` compares all 64 combinations with the old TypeScript rules, `npm run test:agree` now also compares the journal line 58 times against `Ithaca.ink`, and the farm browser suites pass. No story text changed. Judged by: Petros plays the preview and says whether the farm feels the same.
 
 ## The whole story in one Ink file
 
@@ -53,7 +53,7 @@ Ink now supplies the welcome and first yard conversation. In 24 scripted compari
 
 </details>
 
-**Scripted checks.** The story suite passed. Mobile Chromium passed both a direct rest in portrait and a return from the well in landscape with a checkpoint reload. The test measures the horizontal gap between the characters at the rest prompt, at nightfall and during the cloak exchange. Run it with `FIRESIDE=1 FACE_OUT=/tmp/ithaca node face.mjs` after `FACE_OUT=/tmp/ithaca npm run standalone`. This covers the fireside scenes. Movement elsewhere still needs its own checks.
+**Scripted checks.** The story suite passed. Mobile Chromium passed both a direct rest in portrait and a return from the well in landscape with a checkpoint reload. The test measures the horizontal gap between the characters at the rest prompt, at nightfall and during the cloak exchange. Run it with `FIRESIDE=1 FACE_OUT=/tmp/ithaca node tests/browser/face.mjs` after `FACE_OUT=/tmp/ithaca npm run standalone`. This covers the fireside scenes. Movement elsewhere still needs its own checks.
 
 ## Whose thought is it?
 

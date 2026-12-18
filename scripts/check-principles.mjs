@@ -1,5 +1,5 @@
 // Guard for design/design-principles.md. Wording only: it cannot judge design.
-// Scans ADDED lines in src/*.ts and story/*.ink against a base (default origin/main),
+// Scans ADDED lines in src/*.ts and narrative/*.ink against a base (default origin/main),
 // so existing text is not flagged. Exit 1 on a hit.
 // Usage: node scripts/check-principles.mjs [base]
 // Escape hatch: put "principles-ok: <reason>" on the same line (a reason is required).
@@ -16,7 +16,7 @@ const rules = [
 
 let diff = "";
 try {
-  const paths = "-- 'src/*.ts' 'story/*.ink'";
+  const paths = "-- 'src/*.ts' 'narrative/*.ink'";
   diff = execSync(`git diff -U0 ${base}...HEAD ${paths}`, { encoding: "utf8", maxBuffer: 1 << 28 });
   diff += execSync(`git diff -U0 HEAD ${paths}`, { encoding: "utf8", maxBuffer: 1 << 28 });
 } catch (e) {

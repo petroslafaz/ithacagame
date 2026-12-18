@@ -26,8 +26,7 @@ The well meeting, farmhand and lookout are inventions. In Homer the early farm e
 
 - `npm run test:story` checks both versions of the first claim, early recognition, and all five farm outcomes with and without the well.
 - `FARM_OUT=/tmp/farm-playtest npm run standalone` also makes a self-contained farm entry point. The normal build still starts on the beach.
-- `node living-farm.mjs` runs simulated touch, cancellation, reload, public and private outcomes, and the return visit. Set `SHOTS` to a folder for portrait and landscape captures. Use `GAME_URL` pointing at the farm entry for an HTTP check in a fresh test browser.
-- `node chapter.mjs` exercises the five existing farm outcomes. Scripted routes test reachability. Only observation with fresh players can answer the study question.
+- `node tests/browser/living-farm.mjs` runs simulated touch, cancellation, reload, public and private outcomes, and the return visit. Set `SHOTS` to a folder for portrait and landscape captures. Use `GAME_URL` pointing at the farm entry for an HTTP check in a fresh test browser.
 
 ## First checks · 14 December
 
