@@ -37,7 +37,7 @@ jobs:
           npm run test:contest
       - name: Browser tests (Playwright)
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright-core install --with-deps chromium
           export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
           npm run test:chapter
           npm run test:village
