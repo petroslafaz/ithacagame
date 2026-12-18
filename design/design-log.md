@@ -1,10 +1,26 @@
 # Ithaca · Design log
 
-**16 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
+**18 December 2026** · [Play v0.10](https://petroslafaz.github.io/ithacagame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/ithacagame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 
 **Current question** — Can a player explain what they gain by staying anonymous and what they gain by being recognised?
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
+
+## The Awakening
+
+**18 December · I16 · v0.14 · Polish** · [New opening](https://petroslafaz.github.io/ithacagame/awakening/?v=0.14) · [Original beach](https://petroslafaz.github.io/ithacagame/ink/?v=0.13.3&arrival=shore) · [Test script](../awakening/test.mjs)
+
+**Question.** Does waking on the same beach as the title make you want to look around before taking the stairs? Petros suggested letting the title carry the atmosphere. Watch the ship, then tap **Begin the journey**. Try the chest or take the stairs straight away.
+
+**Scope.** A separate Three.js shore and save. The opening thought and two reflections about the gifts are draft game text. The shepherd scene uses the existing game script. At the top of the stairs the experiment loads its own copy of the previous island with your choices. Returning downhill from the farm shows the old beach. The Ink edition is unchanged.
+
+<details><summary>Original shore, new title and first thought on a phone-sized screen</summary>
+
+<img width="200" alt="Original beach" src="experiments/014/original.jpg"> <img width="200" alt="New title at sunrise" src="experiments/014/cover.jpg"> <img width="200" alt="Odysseus wakes" src="experiments/014/awake.jpg">
+
+</details>
+
+**Checks.** Playwright in touch Chromium at 390 × 844 checks reload, Continue and both arrivals at the dogs. Visual inspection caught a sleeping pose on resume and a missing disguised Odysseus. Both were corrected. Pacing, performance on a real phone and the producer’s decision remain open.
 
 ## The whole story in one Ink file
 
@@ -196,6 +212,7 @@ These IDs carry forward the 13 December tracker. The spreadsheet’s version tar
 | I13 | Farm · Know whether proof is still possible | After a doubted claim and a repair, reconcile the prayer with the available actions. Decide between a second chance and a clear refusal. |
 | I14 | Farm · Tell what others can hear | After the welcome, can a player say whose son is expected and whether Eumaeus mentioned him? |
 | I15 | Producer · Review the story on a phone | Can Petros compare two choices and try a line in context without changing his run? |
+| I16 | Opening · Wake up inside the title scene | Does the player pause to explore the shore before climbing? |
 
 **I01 study** — In A, the journal mentions an unnamed messenger. In B, change only that line to “The weaver might know who carries messages to Telemachus.” Keep the road notice, map, markers and costs fixed. Try three fresh players per version. Record help given and whether the flock route still feels available.
 
@@ -223,6 +240,7 @@ The first eleven rows come from the tracker and Git history. Outcome counts belo
 | v0.13.2 | `039008d` on Pages | Odysseus and Eumaeus stand apart when resting at the hut and asking for the cloak. |
 | v0.13.3 | `5c442f4` on Pages | Ink pilot and in-game Story desk for Eumaeus’s welcome and the first yard question. |
 | v0.13.4 | `c993fa0` on Pages | Standalone Ink story, compiled download and phone player with undo and resume. |
+| v0.14 | `1d04234` on Pages | The Awakening, an isolated title and playable shore with both routes to the farm. |
 
 ## How to update
 
