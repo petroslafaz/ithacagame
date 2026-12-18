@@ -12,7 +12,11 @@
 
 **Changed with it.** Each preview under `/h/<branch>/` keeps its progress in its own save slot, because every build on Pages shares one browser origin. The main game page is published only after all test suites pass. Branch previews still publish right after the build. The old v0.10 farm-clock test no longer matches the farm, so CI now runs the living farm, The Stranger, The Face of a King and Story desk checks instead. The game design lenses from PR 3 are on `main`, in the principles and working method.
 
-**Still open.** The Ink story and the 3D game are kept in step by hand. A check that compares key decisions across both, starting with "leave the gifts", comes next. The gifts experiment is rebuilt on this baseline after that.
+**Ink and 3D now checked against each other.** `narrative/Ithaca.ink` is the standalone story of v0.13.4 (from `experiment/ink-player`). `npm run test:agree` plays five beach routes through it and through `src/story.ts` and `src/farm.ts`: climbing at once, climbing with the gifts on the sand, climbing mid-hiding, climbing in your own face after hiding them, and taking Athena's disguise. Each is followed to the farm with the gate scene and farm errands. After every step the hidden state (own face, gifts hidden, suspicion, Athena met, farm consequences) and the words must match. It runs in CI with the `palace` suite, so `main` publishes only if it passes.
+
+**What the check found.** Astra's "Athena disguised you on the steps" came from the old farm study (`?farm`), which had no own-face start. Petros decided Athena never disguises you unasked, so the farm study now climbs in your own face too, and the check treats it like the other modes. Two differences are held on purpose and fail the test if they change: The Stranger (the main page) plays the older gate scene ("Quick thinking, stranger") that Ink does not have, and Ink offers "Climb as I am" after Athena has already changed the face, while the game moves straight on. Decide later whether to align or retire them.
+
+**Still open.** The unseen-gifts Ink and the gifts experiment are not on `main`, so the check does not cover them yet. The gifts experiment is rebuilt on this baseline next.
 
 ## The whole story in one Ink file
 

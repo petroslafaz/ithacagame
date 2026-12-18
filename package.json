@@ -17,6 +17,7 @@
     "test:village": "node --experimental-strip-types village.mjs",
     "test:chapter": "node chapter.mjs",
     "test:farm": "node living-farm.mjs && node stranger.mjs && node face.mjs && node desk.mjs",
+    "test:agree": "node --experimental-strip-types agree.test.mjs",
     "test:story": "node --experimental-strip-types story.test.mjs",
     "test:palace": "node --experimental-strip-types palace.mjs",
     "test:night": "node --experimental-strip-types night.mjs",
