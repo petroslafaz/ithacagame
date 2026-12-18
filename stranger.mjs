@@ -20,7 +20,7 @@ const base = process.env.GAME_URL || "https://ithaca.test/stranger/";
 if (!process.env.GAME_URL)
   await page.route("https://ithaca.test/**", (route) =>
     route.fulfill({
-      path: (process.env.STRANGER_OUT || "docs") + "/index.html",
+      path: (process.env.STRANGER_OUT || "site") + "/index.html",
       contentType: "text/html",
     }),
   );

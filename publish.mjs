@@ -1,4 +1,4 @@
-// Publishes docs/index.html to one folder of the gh-pages branch and leaves
+// Publishes site/index.html to one folder of the gh-pages branch and leaves
 // every other folder alone. Usage: node publish.mjs <folder|.> [message]
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, existsSync } from "node:fs";
@@ -12,8 +12,8 @@ if (!dest || !/^(\.|[a-z0-9][a-z0-9/_-]*)$/.test(dest))
   throw new Error("Give a folder such as h/my-branch, or . for the root.");
 const message = process.argv[3] || "Publish " + dest;
 const root = git(".", "rev-parse", "--show-toplevel");
-const source = join(root, "docs", "index.html");
-if (!existsSync(source)) throw new Error("Build docs/index.html first.");
+const source = join(root, "site", "index.html");
+if (!existsSync(source)) throw new Error("Build site/index.html first (npm run standalone).");
 const url = git(root, "remote", "get-url", "origin");
 
 for (let attempt = 1; ; attempt++) {

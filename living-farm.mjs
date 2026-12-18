@@ -60,7 +60,7 @@ try {
     await page.route("https://ithaca.test/**", (r) =>
       r.fulfill({
         contentType: "text/html",
-        body: readFileSync("docs/index.html"),
+        body: readFileSync("site/index.html"),
       }),
     );
   await page.goto(process.env.GAME_URL || "https://ithaca.test/?farm=1");
