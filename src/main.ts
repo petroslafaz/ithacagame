@@ -616,11 +616,15 @@ function farmMarkers() {
     }
   }
 }
-const slot = face
+// Pages shares one origin across every build, so a preview at /h/<branch>/
+// gets its own save namespace and cannot touch the main game's progress.
+const buildNamespace = /\/h\/([^/]+)\//.exec(location.pathname)?.[1];
+const baseSlot = face
   ? "ithaca-ink-0133-" + (arrival ?? "shore")
   : trial
     ? "ithaca-stranger-012-" + trial
     : "ithaca-living-farm-011";
+const slot = buildNamespace ? baseSlot + "@" + buildNamespace : baseSlot;
 
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,

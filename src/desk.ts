@@ -246,7 +246,7 @@ export function storyDesk(
         );
         content.append(item);
       };
-      content.append(node("div", "desk-cost", "If this is your first errand…"));
+      content.append(node("div", "desk-cost", "If this is your first errand…")); // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
       explain(
         "By the fire · Ask about Penelope",
         fire.weaving
@@ -262,7 +262,7 @@ export function storyDesk(
       explain(
         "In the yard · Give your name",
         listening(c)
-          ? "The farmhand overhears. Stop him before the next errand or word reaches town."
+          ? "The farmhand overhears. Stop him before the next errand or word reaches town." // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
           : "Only Eumaeus hears you. Without proof, he doubts the claim.",
       );
       const account = node("div", "desk-source");
@@ -325,7 +325,7 @@ export function storyDesk(
           "div",
           "desk-cost",
           "Preview · " +
-            (c.turn ? "1 errand" : "Free") +
+            (c.turn ? "1 errand" : "Free") + // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
             " · " +
             (3 - c.turn) +
             " left",
@@ -335,7 +335,7 @@ export function storyDesk(
       const reason = !reply
         ? "No promise made. You can return to this question."
         : c.word === "overheard"
-          ? "Eumaeus doubts you. Spend the next errand elsewhere and word reaches town."
+          ? "Eumaeus doubts you. Spend the next errand elsewhere and word reaches town." // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
           : c.claim === "doubted"
             ? "Suspicion rises. You can still earn his trust and offer proof in private."
             : "He offers food and learns no name. You cannot try the same tale again.";

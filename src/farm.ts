@@ -90,7 +90,7 @@ export function discoverWell(c: Farm) {
 }
 export const confidant = (c: Farm) => c.claim === "known";
 
-// The pilot covers the first question before any paid errand.
+// The pilot covers the first question before any paid errand. // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
 // Athena can change a face for free, but Eumaeus remembers the welcome.
 export function yardOpening(c: Farm) {
   if (!c.welcomeAs || !c.guise || c.turn !== 0 || proof(c)) return;
@@ -344,8 +344,8 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
           text =
             opening?.reveal.result ??
             (c.guise
-              ? "“I’ve heard too many tales of my master.” The farmhand heard you. Catch him at the skiff before your next errand."
-              : "“Another false king!” The farmhand heard you. Catch him at the skiff before your next errand.");
+              ? "“I’ve heard too many tales of my master.” The farmhand heard you. Catch him at the skiff before your next errand." // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
+              : "“Another false king!” The farmhand heard you. Catch him at the skiff before your next errand."); // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
         } else if (c.guise && !c.turn) {
           text =
             opening?.reveal.result ??

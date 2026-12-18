@@ -16,8 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    if: github.event_name != 'pull_request' && github.actor != 'github-actions[bot]'
+  # Branch previews publish right after the build so a phone can open them
+  # while the tests are still running.
+  preview:
+    if: github.event_name != 'pull_request' && github.actor != 'github-actions[bot]' && github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,18 +36,35 @@ jobs:
           npm run check:principles
       - run: npm run build
       - run: npm run standalone
-      - name: Publish (tests run in parallel and can still fail the commit)
+      - name: Publish the preview
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
-          if [ "$BRANCH" = "main" ]; then
-            node publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
-          else
-            SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
-            node publish.mjs "h/$SLUG" "Preview $SLUG from ${GITHUB_SHA::7}"
-            echo "Preview: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/h/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
+          node publish.mjs "h/$SLUG" "Preview $SLUG from ${GITHUB_SHA::7}"
+          echo "Preview: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/h/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
+
+  # The main game page only changes after every suite has passed.
+  publish-main:
+    needs: test
+    if: github.event_name == 'push' && github.ref_name == 'main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run standalone
+      - name: Publish the main game
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          node publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
 
   test:
     if: github.event_name != 'pull_request'
@@ -69,7 +88,7 @@ jobs:
         run: |
           export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
           case "${{ matrix.suite }}" in
-            palace) npm run test:story && npm run test:palace ;;
+            palace) npm run test:story && npm run test:ink && npm run test:palace ;;
             night) npm run test:night ;;
             morning) npm run test:morning ;;
             contest) npm run test:contest ;;
