@@ -8,9 +8,9 @@ Read this at the start of any design or implementation work. The backbone says w
 
 1. **Homer is the backbone, not the rails.** The poem tells us what the characters want and how the world pushes back. It does not tell the player what to do. Leaving the canonical path is allowed, and the player can still win, though not always in Homer's shape. Check [the backbone](homeric-backbone.md) section 4 before adding or changing a departure. Say whether a consequence is *Homer*, *inference* or *invented*.
 
-2. **No artificial mechanics.** There are no errands, fetch quests, points, XP, coins, collectables, timers that exist only to pressure the player, or "do three things to unlock" gates. If an action matters, it matters because a person in the world would care about it. If you cannot say who notices and why, cut it.
+2. **No artificial mechanics.** There are no errands, fetch quests, points, XP, coins, collectables, timers that exist only to pressure the player, or "do three things to unlock" gates. If an action matters, it matters because a person in the world would care about it. If you cannot say who notices and why, cut it. Value is endogenous: if the world does not care, neither does the game.
 
-3. **Consequences appear in the world.** The player learns what they did from what people say, wear, carry, avoid or do. Gossip on the road, a stolen cloak on a suitor's shoulders, a dog that will not bark, a servant who does not meet your eye. **No pop-ups, banners, toasts, score changes or "Suspicion increased" messages.** The journal may record what Odysseus has seen. It must not reveal hidden state.
+3. **Consequences appear in the world.** The player learns what they did from what people say, wear, carry, avoid or do. Gossip on the road, a stolen cloak on a suitor's shoulders, a dog that will not bark, a servant who does not meet your eye. **No pop-ups, banners, toasts, score changes or "Suspicion increased" messages.** The journal may record what Odysseus has seen. It must not reveal hidden state. Hidden state must never mean invisible results: every major choice shows a visible reaction within a few scenes.
 
 4. **Three pillars, kept hidden.** The game tracks **suspicion**, **mētis** and **xenia** as hidden variables. There are no meters, bars or numbers on screen. Tuning notes may use numbers. Players never see them. See the glossary for what each means. The existing brief also asks us to keep hospitality, trust, recognition and willingness to help distinct. Treat those as facets of xenia and suspicion, not as a fourth and fifth pillar.
 
@@ -29,6 +29,11 @@ Read this at the start of any design or implementation work. The backbone says w
 11. **Show before telling.** A scene should show what happened before anyone explains it. If a character announces a consequence, make sure the world has already hinted at it.
 
 12. **Test the story, then the feel.** Write story in a form where it can be read and played through. Then judge how it feels in the 3D game. Treat each feature as a hypothesis. See [working method](working-method.md).
+13. **Name the essential experience.** Every episode and scene states, in one sentence, what the player should feel. Judge a playtest against that sentence first. (Schell: Essential Experience.)
+
+14. **Plant a question, then answer it.** The player should always have something they are curious about, such as an unexplained silence or a missing item, and the game pays it off. This is what makes hidden variables feel like a world and not a black box. (Schell: Curiosity.)
+
+15. **Write down who knows what.** Each scene has a short who-knows-what list: what Odysseus knows, what each other person suspects or believes, and what changes if that shifts. Steer the player with goals, reactions and constraints, not invisible walls. (Schell: Secrets, Indirect Control.)
 
 ## Tests for a proposed feature
 
@@ -37,6 +42,9 @@ Ask these before building. A "no" to any is a reason to rethink.
 - Can I explain it with no number on screen?
 - Who in the world reacts to it, and how would a player see that?
 - What would Homer's characters do here, and is that recognisable?
+- What is the one-sentence essential experience?
+- What is the biggest risk, and what is the cheapest test of it?
+- Who knows what in this scene, and what does the player wonder about?
 - Is there another way to reach the same goal?
 - Does it add something to do, or a reason to do something? Prefer the second.
 - Would a pop-up, a point or a "quest complete" make it clearer? If yes, redesign the scene.

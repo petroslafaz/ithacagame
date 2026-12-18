@@ -4,6 +4,16 @@
 
 **One question per experiment.** Start with something a player did or said. Decide what would change our minds before writing code. Keep the discussion, evidence and eventual decision together in one Markdown file. Link it from the log using the existing idea ID.
 
+## Design lenses
+
+We borrow nine lenses from Jesse Schell's *The Art of Game Design*. Use them at three moments. They guide judgement and do not replace it. Names are given from memory, so check the wording against the book.
+
+1. **Before building (feature card).** Write three lines before the first scene: the **Essential Experience** (one sentence on what the player should feel), the **Problem Statement** (a problem to solve, not an errand), and the biggest risk with the cheapest test (**Risk Mitigation**).
+2. **While writing a scene (scene check).** Before porting to 3D, check five lenses: **Endogenous Value** (the world cares, no bolted-on reward), **Meaningful Choices** (options differ and show a visible result), **Curiosity** (a question is planted and will be paid off), **Secrets** (who knows what is written down) and **Indirect Control** (the cunning choice is the natural one, with no invisible walls).
+3. **After playing a build (playtest review).** Use the **Interest Curve**: note where interest rose, dipped and recovered across beach, farm and Telemachus, then judge the dip against the essential experience. Record the outcome in the design log.
+
+Optional: **Resonance** (does a departure from Homer still feel like the poem), **Flow** (pacing drags) and **Player** (who is this for).
+
 ## 1 · Write the smallest test
 
 Copy these headings into `design/experiments/NNN-short-name.md`. [The Stranger](experiments/012-the-stranger.md) is a worked proposal.
