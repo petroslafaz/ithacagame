@@ -40,7 +40,7 @@ const html = built
   );
 if (/(src="|href="|url\()\/assets\//.test(html))
   throw new Error("External asset reference");
-const output = process.env.FACE_OUT || process.env.STRANGER_OUT || "docs";
+const output = process.env.FACE_OUT || process.env.STRANGER_OUT || "site";
 mkdirSync(output, { recursive: true });
 writeFileSync(
   output + "/index.html",

@@ -19,7 +19,7 @@ try {
   if (process.env.OFFLINE) {
     await page.context().setOffline(true);
     await page.setContent(
-      readFileSync(new URL("./docs/index.html", import.meta.url), "utf8"),
+      readFileSync(new URL("./site/index.html", import.meta.url), "utf8"),
     );
   } else await page.goto(process.env.GAME_URL || "http://localhost:3000");
   await page.waitForSelector("canvas");

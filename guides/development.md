@@ -10,7 +10,7 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. Run `npm ci` once, then `
 | --- | --- |
 | `npm run build` | Type-check the source and build `dist/` for serving at a web root. |
 | `npm run preview -- --port 3000` | Serve that production build locally for `npm test`. |
-| `npm run standalone` | Build a self-contained `docs/index.html` with fonts and licence notices. This tracked file also works under the GitHub Pages repository path. |
+| `npm run standalone` | Build a self-contained `site/index.html` with fonts and licence notices. The output is not committed; CI publishes it to gh-pages. `dist/` is Vite's own output, so the single file goes to `site/`. |
 
 ## Tests
 
@@ -40,14 +40,7 @@ The island is laid out by hand. The Three.js scene uses original meshes, seeded 
 
 GitHub Pages serves the root of `gh-pages`. A normal push to `main` updates the source and documentation without publishing the game.
 
-**Preserve the live experiments.** The [deployment script](../deploy.mjs) replaces the entire Pages tree with the committed contents of `docs/`. An experiment present only on `gh-pages` would disappear. Before a release, compare the paths and preserve every published experiment, including `living-farm/`, `stranger/` and `face/`.
-
-```sh
-git fetch origin gh-pages
-git diff --name-status FETCH_HEAD HEAD:docs
-```
-
-For a release using `npm run deploy`, build and test the standalone page, commit it with the source and any experiment pages to preserve, then check the diff above. Proceed only from a clean `main` with all intended paths accounted for. The command rebuilds and pushes the source and any changed Pages tree together.
+**Preserve the live experiments.** `publish.mjs` replaces only the folder it is given on `gh-pages`, so previews and earlier experiments stay. CI publishes main and previews; `npm run deploy` is the manual root deploy from a clean `main`.
 
 Verify the main game in a fresh browser with `GAME_URL=https://petroslafaz.github.io/odysseygame/ npm test`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
 
