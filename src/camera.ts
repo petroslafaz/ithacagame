@@ -1,5 +1,5 @@
 import * as T from "three";
-import { clamp } from "./art";
+import { clamp } from "./world/art";
 
 export function followCamera(
   cam: T.OrthographicCamera,

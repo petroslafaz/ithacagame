@@ -90,10 +90,10 @@ async function interview(second = false) {
 }
 try {
   if (process.env.LEGACY) {
-    const { freshChapter } = await import("../../src/story.ts");
-    const { newVillage, atSpring, act } = await import("../../src/village.ts");
+    const { freshChapter } = await import("../../src/story/story.ts");
+    const { newVillage, atSpring, act } = await import("../../src/story/village.ts");
     const { palaceState, decideCourt, proceed } =
-      await import("../../src/palace.ts");
+      await import("../../src/story/palace.ts");
     const village = newVillage("secret");
     atSpring(village, false);
     act(village, "gate");

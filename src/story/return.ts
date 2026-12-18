@@ -12,7 +12,7 @@ import {
   bake,
   clamp,
   type Point,
-} from "./art";
+} from "../world/art";
 
 export function homecoming() {
   const ship = group(scene),

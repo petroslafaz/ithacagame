@@ -1,8 +1,8 @@
-import { group, ball, stick, bake, shade, scene, sin, cos } from "./art";
-import { top } from "./island";
-import { dist } from "./navigation";
+import { group, ball, stick, bake, shade, scene, sin, cos } from "../world/art";
+import { top } from "../world/island";
+import { dist } from "../world/navigation";
 import type { Vector3 } from "three";
-import type { Stage } from "./story";
+import type { Stage } from "../story/story";
 const kennels = [
   [9.97, -5.5],
   [6.42, -3.07],

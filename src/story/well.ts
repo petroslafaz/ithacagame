@@ -9,9 +9,9 @@ import {
   sin,
   cos,
   tau,
-} from "./art";
-import { top, solid, rocks } from "./island";
-import { pot } from "./scenery";
+} from "../world/art";
+import { top, solid, rocks } from "../world/island";
+import { pot } from "../world/scenery";
 
 // A little rock-cut terrace below the yard. The turn around the wall
 // screens the clearing from the farmhand at the pen.

@@ -1,7 +1,7 @@
 import * as T from "three";
-import { human } from "./actors";
-import { scene, group, box, bake, sin, cos } from "./art";
-import { top } from "./island";
+import { human } from "../people/actors";
+import { scene, group, box, bake, sin, cos } from "../world/art";
+import { top } from "../world/island";
 import { stops21, type Contest } from "./contest";
 
 export function makeAssembly() {

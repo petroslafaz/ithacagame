@@ -15,10 +15,10 @@ import {
   tau,
   PI,
 } from "./art";
-import { human } from "./actors";
+import { human } from "../people/actors";
 import { pot } from "./scenery";
 import { top } from "./island";
-import { stops20, type Morning } from "./morning";
+import { stops20, type Morning } from "../story/morning";
 
 const milk = "#ffe8b2",
   wood = "#88442b",

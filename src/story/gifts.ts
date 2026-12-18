@@ -1,4 +1,4 @@
-import { group, scene, ball, box, cyl, bake, cos, sin, shade } from "./art";
+import { group, scene, ball, box, cyl, bake, cos, sin, shade } from "../world/art";
 import * as T from "three";
 export function offering() {
   const cave = group(scene, 3.45, 0, 4.18, -0.68);

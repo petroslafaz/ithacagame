@@ -79,8 +79,8 @@ async function farewell() {
 }
 try {
   if (process.env.LEGACY) {
-    const { freshChapter } = await import("../../src/story.ts");
-    const { newVillage, atSpring, act } = await import("../../src/village.ts");
+    const { freshChapter } = await import("../../src/story/story.ts");
+    const { newVillage, atSpring, act } = await import("../../src/story/village.ts");
     const village = newVillage("secret");
     atSpring(village, false);
     act(village, "gate");

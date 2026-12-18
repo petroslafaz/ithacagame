@@ -13,7 +13,7 @@ Name the type of work before starting. If a request fits two types, split it. If
 | **Episode** | A new stretch of the story, such as the beggar at the hall | 1. Read the [backbone](homeric-backbone.md) for those books and label each beat *Homer*, *inference* or *invented*. 2. Write it in Ink and play it through. 3. Check it against the [principles](design-principles.md). 4. Port it to the 3D game in the v0.13 look. 5. Publish to a new Pages folder. 6. Send Petros a phone note. | Petros has played it and chose keep, revise or discard. |
 | **Rule change** | How gifts, suspicion or consequences work | Write it as a hypothesis in an [experiment file](working-method.md), play it in Ink, run the principle tests, port, publish | Same as an episode, and the experiment file records the decision and its reason. |
 
-Ink is for judging the story and its consequences. The 3D game decides how it feels, so Petros plays the 3D build before anything ships. The 3D game does not use Ink. Its story lives in `src/*.ts` and is kept in step with the separate Ink copy by hand, so say in the PR which side changed.
+Ink is for judging the story and its consequences. The 3D game decides how it feels, so Petros plays the 3D build before anything ships. The 3D game does not use Ink. Its story lives in `src/story/` and is kept in step with the separate Ink copy by hand, so say in the PR which side changed.
 
 ## What the checks can and cannot do
 

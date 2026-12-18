@@ -80,7 +80,7 @@ async function verify(text) {
 }
 try {
   if (process.env.LEGACY) {
-    const { freshChapter } = await import("../../src/story.ts");
+    const { freshChapter } = await import("../../src/story/story.ts");
     const chapter = {
       ...freshChapter(),
       stage: "end",

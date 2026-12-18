@@ -1,7 +1,7 @@
-import { entries } from "./eumaeus";
-import { storyDesk, wording } from "./desk";
-import { role, dramatis } from "./people";
-import { makeAssembly } from "./assembly";
+import { entries } from "./story/eumaeus";
+import { storyDesk, wording } from "./ui/desk";
+import { role, dramatis } from "./people/people";
+import { makeAssembly } from "./story/assembly";
 import {
   stops21,
   phase21,
@@ -15,8 +15,8 @@ import {
   account21,
   type Place21,
   type TrialOption,
-} from "./contest";
-import { makeYard } from "./yard";
+} from "./story/contest";
+import { makeYard } from "./world/yard";
 import {
   morningState,
   stops20,
@@ -33,8 +33,8 @@ import {
   account20,
   type Place20,
   type MorningOption,
-} from "./morning";
-import { makeHearth } from "./hearth";
+} from "./story/morning";
+import { makeHearth } from "./story/hearth";
 import {
   places,
   audienceState,
@@ -49,9 +49,9 @@ import {
   account19,
   type Place19,
   type NightOption,
-} from "./audience";
-import { frameCounter } from "./framerate";
-import { makeCourt } from "./court";
+} from "./story/audience";
+import { frameCounter } from "./ui/framerate";
+import { makeCourt } from "./story/court";
 import {
   palaceState,
   phase,
@@ -67,8 +67,8 @@ import {
   endings07,
   type Station,
   type CourtOption,
-} from "./palace";
-import { square, townspeople } from "./square";
+} from "./story/palace";
+import { square, townspeople } from "./world/square";
 import {
   stops,
   choices,
@@ -83,7 +83,7 @@ import {
   outcomes,
   type Place,
   type VillageChoice,
-} from "./village";
+} from "./story/village";
 import {
   options,
   yardOpening,
@@ -98,12 +98,12 @@ import {
   endings,
   type Opportunity,
   type Action,
-} from "./farm";
-import { farmProps } from "./props";
-import { athena } from "./athena";
-import { homecoming } from "./return";
-import { wellTerrace } from "./well";
-import { routines, strawHat } from "./routines";
+} from "./story/farm";
+import { farmProps } from "./world/props";
+import { athena } from "./people/athena";
+import { homecoming } from "./story/return";
+import { wellTerrace } from "./story/well";
+import { routines, strawHat } from "./people/routines";
 import {
   climbAhead,
   takeRoad,
@@ -117,19 +117,19 @@ import {
   type Target,
   type Chapter,
   type Episode,
-} from "./story";
-import { hounds } from "./hounds";
-import { offering } from "./gifts";
+} from "./story/story";
+import { hounds } from "./people/hounds";
+import { offering } from "./story/gifts";
 import { followCamera } from "./camera";
 
 import { evening } from "./lighting";
 import { bark, lyre, bronze, thunder } from "./sound";
 import { prepare } from "./render";
 import * as T from "three";
-import { scene, land, bake, breeze, sin, cos, time } from "./art";
-import { terrain, top, height, step } from "./island";
-import { nature, farm, skiff } from "./scenery";
-import { human, pigs, wildlife, footsteps } from "./actors";
+import { scene, land, bake, breeze, sin, cos, time } from "./world/art";
+import { terrain, top, height, step } from "./world/island";
+import { nature, farm, skiff } from "./world/scenery";
+import { human, pigs, wildlife, footsteps } from "./people/actors";
 
 const renderer = new T.WebGLRenderer({
   antialias: true,
@@ -174,7 +174,7 @@ shepherd.root.position.set(-2.15, 0, 0.03);
 hero.root.position.set(-0.68, 0, 2.68);
 hero.root.rotation.y = 0.69;
 import "./style.css";
-import { navigator, dist, pass, pick } from "./navigation";
+import { navigator, dist, pass, pick } from "./world/navigation";
 import { toggle, distanceToSea } from "./sound";
 
 const el = (id: string) => document.getElementById(id)!;

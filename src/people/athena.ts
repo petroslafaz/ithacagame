@@ -9,7 +9,7 @@ import {
   sin,
   bake,
   tau,
-} from "./art";
+} from "../world/art";
 import * as T from "three";
 
 // A diadem of olive leaves, a teal mantle and an owl perched on her wrist.

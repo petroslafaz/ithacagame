@@ -1,7 +1,7 @@
 import * as T from "three";
 import { group, scene, cyl, ball, stick, box, bake, cos, sin } from "./art";
 import { top } from "./island";
-import type { Chapter } from "./story";
+import type { Chapter } from "../story/story";
 // A personal place setting. The paired cups by the well appear only after proof.
 export function loaf(parent: T.Object3D) {
   const bread = group(parent);

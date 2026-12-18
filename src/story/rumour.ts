@@ -1,5 +1,5 @@
 import { Story } from "inkjs";
-import script from "../narrative/rumour.json" with { type: "json" };
+import script from "../../narrative/rumour.json" with { type: "json" };
 import type { Farm } from "./farm.ts";
 
 // Ink decides what the farmhand heard and what his silence or his news means.

@@ -18,8 +18,8 @@ import {
 } from "./art";
 import { top, solid, rocks } from "./island";
 import { pot } from "./scenery";
-import { human } from "./actors";
-import { escort, watched, type Village } from "./village";
+import { human } from "../people/actors";
+import { escort, watched, type Village } from "../story/village";
 const tile = ["#bd4820", "#d95824", "#f57b36", "#ce572a"],
   stone = ["#f2c58f", "#ffe6be", "#efbb86", "#ffdaa4"];
 const wood = "#783d26",

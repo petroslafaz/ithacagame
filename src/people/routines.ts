@@ -1,17 +1,17 @@
-import { escort } from "./village";
+import { escort } from "../story/village";
 import { Vector3 } from "three";
-import { loaf } from "./props";
+import { loaf } from "../world/props";
 import { human } from "./actors";
-import { dist, type navigator } from "./navigation";
-import { top, height } from "./island";
-import type { Stage, Chapter } from "./story";
+import { dist, type navigator } from "../world/navigation";
+import { top, height } from "../world/island";
+import type { Stage, Chapter } from "../story/story";
 import {
   wellGuest,
   wary,
   trusted,
   listening as inEarshot,
   type Action,
-} from "./farm";
+} from "../story/farm";
 
 const chores = [
   [7.78, -5.23],

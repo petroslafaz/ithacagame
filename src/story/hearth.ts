@@ -14,11 +14,11 @@ import {
   PI,
   tau,
   choose,
-} from "./art";
+} from "../world/art";
 import { places, watched19, type Audience } from "./audience";
-import { human } from "./actors";
-import { top } from "./island";
-import { pot } from "./scenery";
+import { human } from "../people/actors";
+import { top } from "../world/island";
+import { pot } from "../world/scenery";
 
 const brass = "#ffc356",
   wood = "#7d3926",

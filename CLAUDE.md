@@ -28,8 +28,8 @@ Polish and fixes need no experiment file and no principles reading beyond the he
 
 ## Known debt
 
-Older text already uses "errand" (`src/village.ts`, `src/morning.ts`, `src/palace.ts`). The check ignores existing lines. Remove them when those scenes are reworked. Do not copy the pattern.
+Older text already uses "errand" (`src/story/village.ts`, `src/story/morning.ts`, `src/story/palace.ts`). The check ignores existing lines. Remove them when those scenes are reworked. Do not copy the pattern.
 
 ## Where things are
 
-`src/*.ts` is the 3D game and its story. The Ink version (`Ithaca.ink`) is a separate copy kept in step by hand and is not yet on `main`; ask Petros where the current one is. `design/` holds the brief, principles, backbone, log and experiments.
+`src/` is the 3D game, in four folders: `world/` (island, scenery, props), `people/` (characters and routines), `story/` (chapters, scenes, the Ink adapters) and `ui/` (story desk, frame rate), plus `main.ts` and the renderer at the top. Tests are in `tests/` (`logic/` without a browser, `browser/` with Playwright) and tools in `scripts/`. The Ink version (`Ithaca.ink`) is a separate copy kept in step by hand and is not yet on `main`; ask Petros where the current one is. `design/` holds the brief, principles, backbone, log and experiments.

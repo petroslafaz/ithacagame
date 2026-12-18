@@ -1,12 +1,12 @@
-import { entries, type Entry } from "./eumaeus";
-import { resolve, yardOpening, listening, discoverWell } from "./farm";
+import { entries, type Entry } from "../story/eumaeus";
+import { resolve, yardOpening, listening, discoverWell } from "../story/farm";
 import {
   advance,
   episode,
   welcomeStart,
   type Chapter,
   type Line,
-} from "./story";
+} from "../story/story";
 import "./desk.css";
 
 const key = "ithaca-eumaeus-drafts-0133";
