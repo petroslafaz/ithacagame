@@ -1,5 +1,7 @@
 # How we test an idea
 
+First decide the [type of work](work-types.md). This page covers the experiment loop for an episode or a rule change. Check the idea against the [design principles](design-principles.md) before building.
+
 [Game brief](game-brief.md) · [Design log](design-log.md) · [Player motivations](player-attitudes.md)
 
 **One question per experiment.** Start with something a player did or said. Decide what would change our minds before writing code. Keep the discussion, evidence and eventual decision together in one Markdown file. Link it from the log using the existing idea ID.
@@ -15,10 +17,12 @@ Copy these headings into `design/experiments/NNN-short-name.md`. [The Stranger](
 | Hypothesis | If we change this, players will do or predict that, because… |
 | Change and constants | One difference between A and B. Name the route, costs, options and cues held fixed. |
 | Evidence to seek | Neutral prompt, first hesitation, sign of success, sign of failure, what counts as unobserved |
-| Models and usage | Record [settings and usage](#model-settings-and-usage) as each batch finishes. |
+| Models | Which model led and which ran any reviews or visits ([note](#model-settings-and-usage)) |
 | Results and decision | Separate the kinds of evidence below. Petros chooses keep, revise or discard, with a reason and date. Leave open until then. |
 
-## 2 · Ask for three independent reads
+## 2 · Ask for three independent reads (optional)
+
+Use this for an episode or a rule change that is hard to judge alone. Skip it for a fix or polish. Petros playing the build is the check that matters.
 
 Before implementation, give each reviewer the same proposal and relevant build, separately. Collect **up to three observations each** before sharing any of the other answers. Ask for a specific scene, the supporting evidence, the consequence they suspect and the smallest way to check it. Keep disagreements visible.
 
@@ -44,33 +48,4 @@ Keep previous versions playable. For approved playtests use a versioned link, a 
 
 ## Model settings and usage
 
-| Work | Requested model | Reasoning |
-| --- | --- | --- |
-| [Design and implementation](../.codex/agents/ithaca_builder.toml) | `gpt-6.3-astra` | High |
-| [Independent expert review](../.codex/agents/ithaca_reviewer.toml) | `gpt-6.2-sol` | Medium |
-| [Blind player visit](../.codex/agents/ithaca_player.toml) | `gpt-6-luna` | Low |
-| Scripted checks | Local scripts | No model calls |
-
-Use the builder setting when selecting the lead for an experiment. A running chat keeps its own model. Record any difference and avoid starting a second lead just to change models. Keep the same player model and effort across A and B.
-
-The [helper](agents.py) uses Python 3.11 or later. It reads the role files and prints arguments for one delegated task. It makes no paid calls. Check the available model list first. If a requested model is unavailable, record the substitution. Use another low-effort vision model for both variants if necessary. If none is available, flag the missing visits.
-
-```sh
-python3 design/agents.py reviewer homer_13 "Check the proposed scene against the assigned book and build."
-python3 design/agents.py player visit_01 "Get home as quickly as possible. Avoid unnecessary conversations."
-```
-
-Include the actual materials for each reviewer. For players add only neutral controls, the isolated browser entry and reporting instructions. Pass the returned JSON to the agent launcher. Each task starts without the parent conversation. A fresh save and a separate browser session are still necessary.
-
-### Experiment record
-
-Copy the table into each new experiment. Record attempts and completions separately. Split rows when settings change. Use **unavailable** for unreported fields. Keep actual usage separate from requested settings.
-
-| Work | Requested model and effort | Confirmed model and effort | Completed / attempted | Input | Cached input | Output | Credits | Source and scope |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lead | | | | | | | | |
-| Reviews | | | | | | | | |
-| Visits A | | | | | | | | |
-| Visits B | | | | | | | | |
-
-Use direct session counters where available. For a single local `codex exec --json` run, pipe its event stream through `python3 design/agents.py usage`. Only completed turns contribute counts. Mark interrupted or missing runs. Count cached input once within input. Keep session totals separate if they already include delegated work. Never infer credits from tokens. Keep raw event streams and personal details out of Git.
+No model is fixed per role. Record in each experiment which model and effort led the work and which, if any, ran reviews or blind visits. Keep the same player model and effort across A and B. Keep personal details and raw event streams out of Git. The earlier Codex role files and `agents.py` helper were removed on 18 December 2026.
