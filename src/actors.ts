@@ -51,6 +51,7 @@ export function human(
     torso = group(root),
     body = group(torso),
     head = group(torso, 0, 1.72, 0.12);
+  root.name = role;
   const cloak = group(torso, 0, 1.41, 0),
     fabric = group(cloak, 0, -1.41, 0);
   const legs: ReturnType<typeof group>[] = [],
@@ -523,7 +524,7 @@ export function human(
     shadow.position.copy(root.position);
     shadow.position.y += 0.025;
   }
-  return { root, pose, head, arm: arms[0] };
+  return { root, pose, head, arm: arms[0], right: arms[1] };
 }
 export function pigs() {
   return [

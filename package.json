@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "ink": "node ink.mjs",
+    "test:ink": "node ink.mjs --check && node --experimental-strip-types ink.test.mjs",
+    "predev": "npm run ink",
+    "prebuild": "npm run ink",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
@@ -22,6 +26,7 @@
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/dm-sans": "^5.3.1",
+    "inkjs": "2.4.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

@@ -1,0 +1,8 @@
+name = "ithaca_builder"
+description = "Ithaca experiment design and implementation."
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = """
+Follow the Ithaca brief and working method. Keep the design question narrow,
+the simulation deterministic and the experiment reproducible.
+"""
