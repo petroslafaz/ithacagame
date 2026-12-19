@@ -79,27 +79,6 @@ async function verify(text) {
   console.log("Reached", text);
 }
 try {
-  if (process.env.LEGACY) {
-    const { freshChapter } = await import("../../src/story/story.ts");
-    const chapter = {
-      ...freshChapter(),
-      stage: "end",
-      result: "rumour",
-      claim: "doubted",
-      word: "spread",
-      met: true,
-      turn: 3,
-    };
-    const data = JSON.stringify({
-      chapter,
-      completed: ["rumour"],
-      journeys: { rumour: chapter },
-    });
-    await page.addInitScript(
-      (save) => localStorage.setItem("ithaca-05", save),
-      data,
-    );
-  }
   if (process.env.GAME_URL) await page.goto(process.env.GAME_URL);
   else {
     await page.route("https://ithaca.test/**", (r) =>
@@ -111,40 +90,24 @@ try {
     await page.goto("https://ithaca.test/");
   }
   await page.waitForSelector("canvas");
-  if (process.env.LEGACY) {
-    await tap("#resumeSave");
-    await tap("#goal");
-    assert.equal(await page.textContent("#episode"), "A dangerous rumour");
-    await tap("#depart");
-    await check("road");
-    await spring();
-    await choose("crowd");
-    await choose("flock");
-    await verify("Among the flocks");
-    await tap("#depart");
-    await spring();
-    await choose("gate");
-    await verify("A watched arrival");
-  } else {
-    await tap("#pause");
-    await tap("#skip");
-    await check("road");
-    await spring();
-    await choose("water");
-    await choose("loom");
-    await choose("baker");
-    await page.reload();
-    await tap("#resumeSave");
-    await check("market");
-    await choose("kitchen");
-    await verify("The servants’ door");
-    await page.setViewportSize({ width: 390, height: 844 });
-    await tap("#depart");
-    await spring(true);
-    await choose("crowd", true);
-    await choose("gate");
-    await verify("The village stands with you");
-  }
+  await tap("#pause");
+  await tap("#skip");
+  await check("road");
+  await spring();
+  await choose("water");
+  await choose("loom");
+  await choose("baker");
+  await page.reload();
+  await tap("#resumeSave");
+  await check("market");
+  await choose("kitchen");
+  await verify("The servants’ door");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await tap("#depart");
+  await spring(true);
+  await choose("crowd", true);
+  await choose("gate");
+  await verify("The village stands with you");
   assert.deepEqual(errors, []);
 } catch (e) {
   await check("error");

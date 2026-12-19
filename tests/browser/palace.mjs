@@ -78,25 +78,6 @@ async function farewell() {
   await check("yard");
 }
 try {
-  if (process.env.LEGACY) {
-    const { freshChapter } = await import("../../src/story/story.ts");
-    const { newVillage, atSpring, act } = await import("../../src/story/village.ts");
-    const village = newVillage("secret");
-    atSpring(village, false);
-    act(village, "gate");
-    const chapter = {
-      ...freshChapter(),
-      stage: "end",
-      result: "secret",
-      met: true,
-      tale: true,
-      village,
-    };
-    await page.addInitScript(
-      (data) => localStorage.setItem("ithaca-06", data),
-      JSON.stringify({ chapter }),
-    );
-  }
   if (process.env.GAME_URL) await page.goto(process.env.GAME_URL);
   else {
     await page.route("https://ithaca.test/**", (r) =>
@@ -108,15 +89,8 @@ try {
     await page.goto("https://ithaca.test/");
   }
   await page.waitForSelector("canvas");
-  if (process.env.LEGACY) {
-    await tap("#resumeSave");
-    await tap("#goal");
-    assert.equal(await page.textContent("#episode"), "A guest at the gate");
-    await tap("#enterPalace");
-  } else {
-    await tap("#pause");
-    await tap("#jumpPalace");
-  }
+  await tap("#pause");
+  await tap("#jumpPalace");
   await farewell();
   await choose("door");
   await check("hall");

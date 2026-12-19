@@ -8,11 +8,9 @@ import {
   faces,
   bake,
   shade,
-  r,
   sin,
   cos,
   PI,
-  tau,
 } from "../world/art";
 import { top } from "../world/island";
 

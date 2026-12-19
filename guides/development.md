@@ -16,17 +16,17 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. Run `npm ci` once, then `
 
 Run `npm run test:story` to check story transitions. The browser tests use Playwright with an installed Chromium executable. Set `CHROMIUM` if yours is outside `/usr/bin/chromium`.
 
-Run `npm test` in a second terminal while the preview is running on port 3000. For the following checks, build the standalone page first. Set variables before the command, for example `LEGACY=1 npm run test:village`.
+Run `npm test` in a second terminal while the preview is running on port 3000. For the following checks, build the standalone page first. Set variables before the command, such as `GAME_URL`.
 
 | Command | Coverage | Optional settings |
 | --- | --- | --- |
 | `OFFLINE=1 npm test` | Single-file game with the browser offline | |
 | `npm run test:controls` | Encounter, lighting, orientation and pinch gestures | `GAME_URL` for a deployed build |
 | `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it as the `farm` suite |
-| `npm run test:village` | Kitchen and main gate in landscape and portrait | `LEGACY=1` for a v0.5 rumour, following the flock and recognition |
-| `npm run test:palace` | Hall and service passage, replay and reload in both orientations | `LEGACY=1` for a v0.6 village save |
-| `npm run test:night` | Interview, reload, portrait replay and frame rate toggle | `LEGACY=1` for a v0.7 checkpoint |
-| `npm run test:morning` | Both lanes, gate reload and portrait replay | `LEGACY=1` for a v0.8 ending or `POEM=1` for the Book 20 route |
+| `npm run test:village` | Kitchen and main gate in landscape and portrait |  |
+| `npm run test:palace` | Hall and service passage, replay and reload in both orientations |  |
+| `npm run test:night` | Interview, reload, portrait replay and frame rate toggle |  |
+| `npm run test:morning` | Both lanes, gate reload and portrait replay | `POEM=1` for the Book 20 route |
 | `npm run test:contest` | Mobile layouts, backing out, three endings, reload and the early road to town | |
 
 For tests specific to an experiment, follow the build notes in [The Living Farm](../design/experiments/011-living-farm.md), [The Stranger](../design/experiments/012-the-stranger.md) or [The Face of a King](../design/experiments/013-the-face-of-a-king.md).

@@ -12,7 +12,6 @@ import {
   choose,
   sin,
   cos,
-  tau,
   PI,
 } from "./art";
 import { human } from "../people/actors";
