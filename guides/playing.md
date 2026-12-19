@@ -24,7 +24,7 @@ You can also choose **Pause → Show frame rate**. The counter starts off and re
 
 With local storage available, the game keeps your latest checkpoint and the farm endings you’ve found in the same browser on the same site. Choose **Resume journey** on the beach or **Load checkpoint** in the pause menu. Starting or replaying a chapter replaces the current checkpoint. **Return to the beach** restarts the opening.
 
-The game can load earlier checkpoints from v0.5 through v0.9. In the village, the pause menu also keeps a separate farm checkpoint available.
+In the village, the pause menu also keeps a separate farm checkpoint available.
 
 The journal introduces the cast in **Who’s who** and collects earlier outcomes in **Your journey so far**. After each episode, **Homer’s account** lets you compare your choices with the poem.
 

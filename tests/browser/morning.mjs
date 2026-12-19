@@ -91,41 +91,6 @@ async function finish(expected) {
   console.log("Reached", expected);
 }
 try {
-  if (process.env.LEGACY) {
-    const { freshChapter } = await import("../../src/story/story.ts");
-    const { newVillage, atSpring, act } = await import("../../src/story/village.ts");
-    const { palaceState, decideCourt, proceed } =
-      await import("../../src/story/palace.ts");
-    const village = newVillage("secret");
-    atSpring(village, false);
-    act(village, "gate");
-    const palace = palaceState(village);
-    proceed(palace);
-    for (const id of ["door", "guests", "chief"]) decideCourt(palace, id);
-    proceed(palace);
-    proceed(palace, false);
-    const { audienceState, decide19, advance19 } =
-      await import("../../src/story/audience.ts");
-    const audience = audienceState(palace);
-    decide19(audience, "queen", false);
-    advance19(audience, true);
-    advance19(audience, false);
-    advance19(audience, false);
-    const chapter = {
-      audience,
-      ...freshChapter(),
-      stage: "end",
-      result: "secret",
-      met: true,
-      tale: true,
-      village,
-      palace,
-    };
-    await page.addInitScript(
-      (data) => localStorage.setItem("ithaca-08", data),
-      JSON.stringify({ chapter }),
-    );
-  }
   if (process.env.GAME_URL) await page.goto(process.env.GAME_URL);
   else {
     await page.route("https://ithaca.test/**", (r) =>
@@ -138,14 +103,8 @@ try {
   }
   await page.waitForSelector("canvas");
 
-  if (process.env.LEGACY) {
-    await tap("#resumeSave");
-    await tap("#goal");
-    await tap("#enterMorning");
-  } else {
-    await tap("#pause");
-    await tap("#jumpMorning");
-  }
+  await tap("#pause");
+  await tap("#jumpMorning");
   await check("yard");
   if (process.env.POEM) {
     await select("mill", true);

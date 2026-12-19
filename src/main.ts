@@ -97,7 +97,6 @@ import {
   impressions,
   endings,
   type Opportunity,
-  type Action,
 } from "./story/farm";
 import { farmProps } from "./world/props";
 import { athena } from "./people/athena";
@@ -116,7 +115,6 @@ import {
   type Line,
   type Target,
   type Chapter,
-  type Episode,
 } from "./story/story";
 import { hounds } from "./people/hounds";
 import { offering } from "./story/gifts";

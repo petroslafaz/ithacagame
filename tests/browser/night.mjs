@@ -89,33 +89,6 @@ async function interview(second = false) {
   console.log("Ending", await page.textContent("#episode"));
 }
 try {
-  if (process.env.LEGACY) {
-    const { freshChapter } = await import("../../src/story/story.ts");
-    const { newVillage, atSpring, act } = await import("../../src/story/village.ts");
-    const { palaceState, decideCourt, proceed } =
-      await import("../../src/story/palace.ts");
-    const village = newVillage("secret");
-    atSpring(village, false);
-    act(village, "gate");
-    const palace = palaceState(village);
-    proceed(palace);
-    for (const id of ["door", "guests", "chief"]) decideCourt(palace, id);
-    proceed(palace);
-    proceed(palace, false);
-    const chapter = {
-      ...freshChapter(),
-      stage: "end",
-      result: "secret",
-      met: true,
-      tale: true,
-      village,
-      palace,
-    };
-    await page.addInitScript(
-      (data) => localStorage.setItem("ithaca-07", data),
-      JSON.stringify({ chapter }),
-    );
-  }
   if (process.env.GAME_URL) await page.goto(process.env.GAME_URL);
   else {
     await page.route("https://ithaca.test/**", (r) =>
@@ -131,12 +104,7 @@ try {
   await tap("#pause");
   await tap("#fpsToggle");
   assert.equal(await page.getAttribute("#fpsToggle", "aria-pressed"), "true");
-  if (process.env.LEGACY) {
-    await tap("#resume");
-    await tap("#resumeSave");
-    await tap("#goal");
-    await tap("#enterNight");
-  } else await tap("#jumpNight");
+  await tap("#jumpNight");
   await page.waitForFunction(() =>
     /^[1-9]\d* FPS$/.test(document.querySelector("#fps").textContent),
   );
