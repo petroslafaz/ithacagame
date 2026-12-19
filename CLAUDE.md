@@ -9,8 +9,14 @@ Petros decides what is fun, what is faithful and what ships. A new Odysseus game
    - **No artificial mechanics.** No errands, quests, points, XP, coins, collectables, pressure timers or unlock gates. If you cannot say who in the world notices and why, cut it.
    - **Consequences show in the world** (gossip, clothing, a servant's look). No pop-ups, meters or "suspicion increased" messages.
    - Suspicion, mētis and xenia are hidden variables. Never show numbers or bars to players.
-2. Name the [type of work](design/work-types.md): fix, polish, episode or rule change. Follow its steps.
-3. Use the glossary words as defined in [design-principles.md](design-principles.md#domain-glossary) and [design/work-types.md](design/work-types.md).
+2. Restate the request before starting, in a few lines, using the [craft vocabulary](design/design-principles.md#craft-vocabulary). Petros need not use the terms: translate his plain feedback.
+   - **Where:** episode, scene, beat.
+   - **What:** the discipline (dialogue, narrative design, mechanics, staging, aesthetics and so on).
+   - **Why:** the intended player experience, and any lenses that apply ([design lenses](design/working-method.md#design-lenses)).
+   - **How:** the work type below.
+   - **Preserve:** what must not change (choices, consequences, timing, who knows what). If the change would alter these, say it is a rule change.
+3. Name the [type of work](design/work-types.md): fix, polish, episode or rule change. Follow its steps.
+4. Use the glossary words as defined in [design-principles.md](design-principles.md#domain-glossary) and [design/work-types.md](design/work-types.md).
 
 Polish and fixes need no experiment file and no principles reading beyond the headline rules.
 

@@ -78,11 +78,59 @@ Terms used about the game and the poem. The process glossary (kinds of work) is 
 | **The hall** | The megaron where the feasting and the final fight take place. |
 | **Episode** | A self-contained stretch of play tied to one or more books. |
 | **Scene** | One encounter inside an episode. |
-| **Beat** | A story event in the backbone. |
+| **Beat** | A significant event within a scene. A beat in the backbone is one of Homer's events. |
 | **Build** | A published version of the game on its own Pages folder. |
 | **Idea ID** | A stable ID in the [design log](design-log.md). Preserve them. |
 | **Experiment** | A one-question test, written as a Markdown file under `design/experiments/`. |
 | **Blind visit** | A playtest where the player sees only the game and a motivation. See [player attitudes](player-attitudes.md). |
+
+## Craft vocabulary
+
+Words for **making** the game, so a request like "improve the narrative" has one reading. You never need to use them. Say "I don't like how Eumaeus speaks here" and the agent translates.
+
+**Story terms.** Use each with the example in mind.
+
+| Term | Meaning | Example |
+| --- | --- | --- |
+| **Story** | What happens. | Odysseus returns and reclaims his household. |
+| **Episode** | A self-contained stretch of the story. | The stay at Eumaeus's farm. |
+| **Scene** | An encounter within an episode. | Telemachus arrives at dawn. |
+| **Beat** | A significant event within a scene. | Eumaeus drops his bowls. |
+| **Dialogue** | Words spoken by characters. | "Stay seated, stranger." |
+| **Thought** | A character's inner voice. | "I left him in his cradle." |
+| **Narration** | Words describing what happens. | "The dogs run towards the path without barking." |
+| **Choice** | An action open to the player. | Reveal yourself or stay silent. |
+| **Consequence** | How the world responds. | Telemachus doubts your identity. |
+
+**Story versus narrative.** *Story* is what happens. *Narrative* is how the player experiences and discovers it. The same event can arrive by a narrator, by Eumaeus announcing it, by the dogs recognising him first, or by watching another man embrace your son. The story barely changes and the experience changes a lot. *Narrative design* also decides how the player's actions shape that experience, such as whether Eumaeus introduces you warmly or stands between you and Telemachus because of yesterday's talk.
+
+**The Elemental Tetrad** (Schell). Four elements that shape one another. A change in one often needs a check on the others.
+
+| Element | In this game |
+| --- | --- |
+| **Story** (what happens) | Homer, characters, relationships, dialogue, alternative outcomes. |
+| **Mechanics** (what I can do) | Disguise, gossip, suspicion, recognition, choices, time. |
+| **Aesthetics** (how it feels) | The Mediterranean world, animation, lighting, sound, camera, typography. |
+| **Technology** (what enables it) | Three.js, Ink, TypeScript, the browser, the save system. |
+
+**From feedback to discipline.** The *What?* of a request.
+
+| What Petros says | Discipline |
+| --- | --- |
+| "Eumaeus wouldn't say that." | Dialogue and character voice |
+| "This sentence is too long." | Writing |
+| "I thought Eumaeus was speaking, but it was Odysseus thinking." | Narrative presentation |
+| "I don't understand why my son is in danger." | Narrative clarity |
+| "I want to discover the danger by overhearing someone." | Narrative design |
+| "The reunion happens too quickly." | Pacing |
+| "I want Eumaeus to drop the bowls when he sees Telemachus." | Staging and animation |
+| "What if I reveal myself before Eumaeus leaves?" | Branching narrative |
+| "Revealing myself should make the farmhand suspicious." | Mechanics |
+| "The camera should stay with Odysseus during the embrace." | Cinematography |
+| "The location feels too empty." | Environmental design |
+| "I don't feel like Odysseus." | Essential experience, which can touch all four elements |
+
+A polish of dialogue that adds a new test of Eumaeus's loyalty has become narrative design and probably a rule change. Say so when it happens.
 
 ## Open questions for Petros
 
