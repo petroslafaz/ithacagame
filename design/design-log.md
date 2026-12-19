@@ -6,6 +6,10 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Episode map
+
+19 December 2026. Petros asked what episodes, scenes and beats exist. Added [episode-map.md](episode-map.md): every scene and beat, labelled Homer, inference or invented. Episodes 13 to 16 are read in full; 17 to 21 are a skeleton to expand when those episodes are reworked.
+
 ## Craft vocabulary
 
 19 December 2026. Petros noticed that "improve the narrative" leaves too much to interpretation. Proposed and added: story terms, story versus narrative, Schell's Elemental Tetrad and a feedback-to-discipline table in the [glossary](design-principles.md#craft-vocabulary); Emotion, Character Transformation and The Story Machine as optional [lenses](working-method.md#design-lenses); and an intake rule in CLAUDE.md (Where, What, Why, How, Preserve). Beat now means an event within a scene. Open: Petros to confirm after using it.
