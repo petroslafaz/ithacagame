@@ -14,6 +14,8 @@ We borrow nine lenses from Jesse Schell's *The Art of Game Design*. Use them at 
 2. **While writing a scene (scene check).** Before porting to 3D, check five lenses: **Endogenous Value** (the world cares, no bolted-on reward), **Meaningful Choices** (options differ and show a visible result), **Curiosity** (a question is planted and will be paid off), **Secrets** (who knows what is written down) and **Indirect Control** (the cunning choice is the natural one, with no invisible walls).
 3. **After playing a build (playtest review).** Use the **Interest Curve**: note where interest rose, dipped and recovered across beach, farm and Telemachus, then judge the dip against the essential experience. Record the outcome in the design log.
 
+Optional for writing work, not required: **Emotion** (what should the player feel at this exact moment?), **Character Transformation** (how is this person changing through their encounters?) and **The Story Machine** (what stories can emerge from the player's interaction with our systems? Suits gifts and gossip). Emotion fits nearly every writing change.
+
 Optional: **Resonance** (does a departure from Homer still feel like the poem), **Flow** (pacing drags) and **Player** (who is this for).
 
 ## 1 · Write the smallest test

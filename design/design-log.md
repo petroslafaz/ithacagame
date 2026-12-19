@@ -6,6 +6,10 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Craft vocabulary
+
+19 December 2026. Petros noticed that "improve the narrative" leaves too much to interpretation. Proposed and added: story terms, story versus narrative, Schell's Elemental Tetrad and a feedback-to-discipline table in the [glossary](design-principles.md#craft-vocabulary); Emotion, Character Transformation and The Story Machine as optional [lenses](working-method.md#design-lenses); and an intake rule in CLAUDE.md (Where, What, Why, How, Preserve). Beat now means an event within a scene. Open: Petros to confirm after using it.
+
 ## One baseline on main
 
 **18 December · v0.13.3 on `main`** · Petros decided that v0.13.3 (`503c37d`, the beach, stairs and farm) is the visual and game baseline, and that The Awakening (v0.14) is shelved. `main` now carries that game together with the process documents, CI and CLAUDE.md, so new work starts from the game we prefer. The Pages builds, including `/awakening/`, stay where they are.
